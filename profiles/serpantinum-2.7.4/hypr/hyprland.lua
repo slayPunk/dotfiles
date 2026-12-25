@@ -9,3 +9,4 @@ require("serpantinum/autostart")
 
 -- Window appearance managed from Serpantinum Settings > Windows.
 dofile(os.getenv("HOME") .. "/.config/hypr/serpantinum/window-overrides.lua")
+require("serpantinum/low-load")

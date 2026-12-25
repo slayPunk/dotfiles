@@ -26,7 +26,7 @@ DESKTOP = config(['hypr/hyprlock.conf', 'hypr/xdph.conf', 'hypr/scripts/lock.sh'
                   'xdg-desktop-portal/portals.conf', 'xdg-desktop-portal/hyprland-portals.conf'])
 DESKTOP.update({'.local/bin/' + name: name for name in ('hyprland-hotkeys', 'serpantinum-session')})
 DESKTOP.update(config(['hypr/serpantinum/' + name + '.lua' for name in
-                       ('autostart', 'env', 'keybinds', 'monitors', 'settings', 'variables', 'windowrules')]))
+                       ('autostart', 'env', 'keybinds', 'low-load', 'monitors', 'settings', 'variables', 'windowrules')]))
 APPS = config(['kitty/kitty.conf', 'kitty/themes/serpantinum.conf', 'cava/config',
                'cava/themes/serpantinum', 'fastfetch/config.jsonc'])
 APPS['.zshrc'] = 'zshrc'
@@ -51,9 +51,18 @@ def read(path):
     return path.read_bytes(), stat.S_IMODE(info.st_mode)
 
 
+def git_root(path):
+    marker = path / '.git'
+    # An empty ~/.git directory is not a repository. Keep refusing worktree
+    # pointer files, links, nonempty metadata directories and bare repositories.
+    if marker.is_symlink() or marker.exists() and (not marker.is_dir() or any(marker.iterdir())):
+        return True
+    return (path / 'HEAD').is_file() and (path / 'objects').is_dir()
+
+
 def backup(files):
     check_path(STATE)
-    if any((p / '.git').exists() or p == REPO for p in (STATE, *STATE.parents)):
+    if any(git_root(p) or p == REPO for p in (STATE, *STATE.parents)):
         raise ValueError('Private backups must be outside Git')
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(prefix='snapshot-', dir=STATE))

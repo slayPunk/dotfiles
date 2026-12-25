@@ -93,6 +93,18 @@ class RestoreTest(unittest.TestCase):
         self.assertFalse((self.home / '.zshrc').exists())
         self.assertFalse((self.home / capture.WIDGETS).exists())
 
+    def test_backup_git_boundary(self):
+        marker = self.home / '.git'
+        marker.mkdir()
+        self.cli(script='capture.py')
+        snapshots = set(self.state.iterdir())
+        (marker / 'HEAD').write_text('ref: refs/heads/main\n')
+        self.assertIn('outside Git', self.cli(script='capture.py', fail=True))
+        self.assertEqual(set(self.state.iterdir()), snapshots)
+        marker.rename(self.home / 'metadata')
+        marker.write_text('gitdir: metadata\n')
+        self.assertIn('outside Git', self.cli(script='capture.py', fail=True))
+
     def test_refusals_before_writes(self):
         def refused(message):
             self.assertIn(message, self.cli('--settings', '--apply', fail=True))

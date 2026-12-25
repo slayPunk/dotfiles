@@ -8,6 +8,8 @@ import sys
 import subprocess
 import tempfile
 
+from capture import git_root
+
 REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO / 'profiles/serpantinum-2.7.4'))
 from release import INSTALL, PROFILE, active_release, digest, regular, snapshot
@@ -35,8 +37,7 @@ def export(base, output):
     if os.path.lexists(output):
         raise ValueError(f'Output already exists: {output}')
     for parent in output.parents:
-        bare = (parent / 'HEAD').is_file() and (parent / 'objects').is_dir()
-        if bare or os.path.lexists(parent / '.git') or parent in (REPO, INSTALL, base):
+        if git_root(parent) or parent in (REPO, INSTALL, base):
             raise ValueError('Output must be outside Git, the installation and the base')
 
     profile = json.loads(regular(PROFILE / 'source.json'))

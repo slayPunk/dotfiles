@@ -461,10 +461,32 @@ index 5afe267..b97c05d 100755
    }
  }
 diff --git a/official/src/quickshell/Shell.qml b/build/src/quickshell/Shell.qml
-index 193a70c..b1e9bdd 100644
+index 193a70c..a98f1dd 100644
 --- a/official/src/quickshell/Shell.qml
 +++ b/build/src/quickshell/Shell.qml
-@@ -58,6 +58,7 @@ ShellRoot {
+@@ -9,7 +9,20 @@ import "notifications/battery"
+ ShellRoot {
+     id: shellRoot
+ 
+-    readonly property bool performanceMode: !!(Config.getSetting("general.performance", false))
++    readonly property bool performanceMode: sessionMode.enabled || !!Config.getSetting("general.performance", false)
++
++    FileView {
++        id: sessionMode
++        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || ""
++        readonly property string signature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
++        property bool enabled: false
++        path: runtime && signature ? runtime + "/hypr/" + signature + "/low-load" : ""
++        watchChanges: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: enabled = text().trim() === "on"
++        onLoadFailed: enabled = false
++    }
+     readonly property bool quickactionsEnabled: Config.getSetting("general.quickactions", true) !== false
+     readonly property bool dockEnabled: Config.getSetting("dock.enabled", true) !== false
+     readonly property bool bluetoothPairingAgentEnabled: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+@@ -58,6 +71,7 @@ ShellRoot {
          }
      }
  

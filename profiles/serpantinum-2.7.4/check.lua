@@ -54,3 +54,62 @@ dofile('serpantinum/keybinds.lua')
 assert(device == false)
 binds['SUPER + F7']()
 assert(device == true)
+
+-- Each possible combination must round-trip, including previously disabled effects.
+local names = {'blur','glow','shadow','wobble'}
+local state
+hl.get_config = function(key) return state[key] end
+hl.config = function(config)
+  if config.animations then state['animations.enabled'] = config.animations.enabled end
+  for name, option in pairs(config.decoration) do state['decoration.' .. name .. '.enabled'] = option.enabled end
+end
+local function loadMode()
+  binds['SUPER + G'] = nil
+  dofile('serpantinum/low-load.lua')
+  return assert(binds['SUPER + G'])
+end
+local function settings(bits)
+  local result = {['animations.enabled'] = bits & 1 ~= 0}
+  for i, name in ipairs(names) do result['decoration.' .. name .. '.enabled'] = bits & (1 << i) ~= 0 end
+  return result
+end
+local function verify(bits)
+  for key, value in pairs(settings(bits)) do assert(state[key] == value, key) end
+end
+for bits = 0, 31 do
+  state = settings(bits)
+  local toggle = loadMode()
+  verify(bits)
+  toggle(); verify(0)
+  toggle(); verify(bits)
+end
+state = settings(31)
+loadMode()(); verify(0)
+state = settings(13)
+local toggle = loadMode()
+verify(0)
+local rename = os.rename
+os.rename = function() return nil end
+toggle(); verify(0)
+os.rename = rename
+toggle(); verify(13)
+toggle(); verify(0)
+state = settings(31)
+hl.get_config = function(key)
+  if key == 'decoration.glow.enabled' then return nil end
+  if key == 'decoration.wobble.enabled' then error('not supported') end
+  return state[key]
+end
+toggle = loadMode()
+verify(20)
+toggle(); verify(31)
+local flag = assert(io.open(os.getenv('XDG_RUNTIME_DIR') .. '/hypr/test/low-load'))
+assert(flag:read('*l') == 'off')
+flag:close()
+binds['SUPER + G'] = nil
+local silent = dofile('serpantinum/low-load.lua')
+local notifications = 0
+hl.exec_cmd = function() notifications = notifications + 1 end
+silent(true); verify(20); assert(notifications == 0)
+binds['SUPER + G'](); verify(31); assert(notifications == 1)
+print('OK: 32 effect combinations, reload, failed write, unavailable options and silent toggle')

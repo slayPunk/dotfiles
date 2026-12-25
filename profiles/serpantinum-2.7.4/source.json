@@ -1,12 +1,12 @@
 {
   "version": "2.7.4",
   "upstream": "1ef8f80b86c7c11413aaea291e3cceaefe6d51bf",
-  "build": "3b2da3ff4cd9dafde8b1d066ac2914440cfb5d8a",
+  "build": "051151d0cc4c4d43742fe721e8a2308f639e9e27",
   "upstream_src_sha256": "1f1156d65a9f91af36cbdae14b7f98e526f2dda8341be5a8dea0f6c13bf3119d",
   "changes": {
     "src/assets/languages/en.json": "c9beabc5d26b48fc849b3170a90644de3790ca3ef3463dcb721b0e3d15149e72",
     "src/assets/languages/ru.json": "92d7711a314ef8f6f44f97a505340ec5f6f2b1228b5273b553abdbdd1f1c8ff5",
-    "src/quickshell/Shell.qml": "27920163ef9e655442d6dea862182503001da6035b56683f4d88e0c6887f9ee0",
+    "src/quickshell/Shell.qml": "d9943b64f31d2622ac418f87af950b448831029f9c94c8aa57f3a17181aa663d",
     "src/quickshell/bar/BarModuleRegistry.qml": "30773903c28750db0e8a1f5ceecb0e162c332700f6a8e069fda071f80911f0cf",
     "src/quickshell/bar/faces/left/ActionsFace.qml": "4c48d8f9f40d13d4470ad4232868242d97ec6e96e870537b8b36d1f15b4e4f62",
     "src/quickshell/guide/GuidePopup.qml": "f3b383e47ac436213cadd52e667b042dfab9ae1a20c5f09c769a4a0a7f573fb4",
