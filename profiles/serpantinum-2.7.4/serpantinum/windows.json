@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "initial": {
+    "general.gaps_in": 4,
+    "general.gaps_out": 6,
+    "general.border_size": 0,
+    "decoration.rounding": 12,
+    "decoration.active_opacity": 1.0,
+    "decoration.inactive_opacity": 1.0,
+    "decoration.shadow.enabled": false,
+    "decoration.blur.enabled": true,
+    "decoration.blur.size": 8,
+    "decoration.blur.passes": 2,
+    "animations.enabled": true,
+    "animationSpeed": 100,
+    "decoration.wobble.intensity": 0.2,
+    "glowOpacity": 18,
+    "decoration.glow.enabled": false,
+    "decoration.glow.range": 10,
+    "decoration.wobble.enabled": true,
+    "decoration.blur.variant": "kawase"
+  },
+  "animations": [
+    {
+      "name": "specialWorkspaceOut",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "fade"
+    },
+    {
+      "name": "layersIn",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "fade"
+    },
+    {
+      "name": "fade",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": ""
+    },
+    {
+      "name": "specialWorkspaceIn",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "fade"
+    },
+    {
+      "name": "workspaces",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "slide"
+    },
+    {
+      "name": "layersOut",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "fade"
+    },
+    {
+      "name": "windowsOut",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "popin 80%"
+    },
+    {
+      "name": "layers",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "fade"
+    },
+    {
+      "name": "windows",
+      "overridden": true,
+      "bezier": "myBezier",
+      "enabled": true,
+      "speed": 5.0,
+      "style": "popin 80%"
+    }
+  ],
+  "overrides": {
+    "general.gaps_in": 4,
+    "general.gaps_out": 4,
+    "general.border_size": 0,
+    "decoration.rounding": 12,
+    "decoration.active_opacity": 1,
+    "decoration.shadow.enabled": false,
+    "decoration.blur.enabled": true,
+    "decoration.blur.size": 6,
+    "decoration.blur.passes": 2,
+    "animations.enabled": true,
+    "decoration.glow.enabled": true,
+    "decoration.glow.range": 10,
+    "glowOpacity": 18
+  }
+}

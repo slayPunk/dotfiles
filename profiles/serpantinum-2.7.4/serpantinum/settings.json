@@ -1,0 +1,222 @@
+{
+  "general": {
+    "language": "ru",
+    "muteSfx": false,
+    "sfxVolume": 100,
+    "weatherUnit": "metric",
+    "screenshotCaptureOnRelease": false
+  },
+  "bar": {
+    "position": "top",
+    "width": 100,
+    "height": 40,
+    "opacity": 100,
+    "style": "modular",
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 2700,
+    "modules": {
+      "left": [
+        "left",
+        "workspaces",
+        "media"
+      ],
+      "center": [
+        [
+          "timedate",
+          "info",
+          "weather"
+        ]
+      ],
+      "right": [
+        [
+          "tray",
+          "kb",
+          "vol",
+          "bt",
+          "wifi",
+          "bat"
+        ]
+      ]
+    },
+    "distinctPills": false,
+    "centerByEdges": true,
+    "groupColors": {
+      "g_timedate": "#ffb2b9",
+      "g_kb": "#5d411b",
+      "g_bt": "#99ccfa",
+      "g_tray": "#4e4161"
+    },
+    "workspacesStyle": "numbers",
+    "timeStyle": "material",
+    "visAlignment": "center",
+    "visContinuous": false,
+    "sysmonStats": [
+      "cpu",
+      "ram",
+      "temp"
+    ],
+    "batStyle": "button",
+    "wifiStyle": "text",
+    "btStyle": "text",
+    "volStyle": "text",
+    "kbStyle": "text",
+    "mediaInfoMode": "duration",
+    "menuShowSettings": true,
+    "menuStyle": "icon",
+    "workspaceCount": 10,
+    "hideEmptyWorkspaces": false,
+    "visBarCount": 16,
+    "sysmonStyle": "wave",
+    "batShowPercent": true,
+    "batShowIcon": true,
+    "mediaStyle": "classic",
+    "trayStyle": "default",
+    "weatherStyle": "default",
+    "micStyle": "button",
+    "menuItems": [
+      "settings",
+      "launcher",
+      "mouse"
+    ],
+    "wifiShowName": true
+  },
+  "theme": {
+    "fontFamily": "JetBrains Mono",
+    "borderRadius": 10,
+    "activePreset": "Matugen",
+    "matugen": true,
+    "christmasDecorations": false,
+    "blurBackground": true,
+    "blurStyle": "blur",
+    "colors": {
+      "base": "#221a0f",
+      "blue": "#8cb369",
+      "crust": "#120d06",
+      "green": "#a3b18a",
+      "mantle": "#1a130a",
+      "maroon": "#d62828",
+      "mauve": "#b5838d",
+      "overlay0": "#7a644b",
+      "overlay1": "#937b5f",
+      "overlay2": "#ad9375",
+      "peach": "#f4a261",
+      "pink": "#e0a96d",
+      "red": "#e76f51",
+      "sapphire": "#71a39d",
+      "subtext0": "#a89386",
+      "subtext1": "#cbbba8",
+      "surface0": "#312618",
+      "surface1": "#423423",
+      "surface2": "#54432f",
+      "teal": "#2a9d8f",
+      "text": "#eddcd2",
+      "yellow": "#e9c46a"
+    },
+    "apps": [
+      "cava",
+      "gtk",
+      "kitty",
+      "qt",
+      "zen-browser"
+    ]
+  },
+  "notifications": {
+    "position": "top right",
+    "sound": true,
+    "defaultStyle": "material",
+    "screenshotStyle": "material",
+    "weatherStyle": "material",
+    "batteryStyle": "material",
+    "updateStyle": "material",
+    "horizontalPosition": 98,
+    "verticalPosition": 6
+  },
+  "osd": {
+    "horizontalPosition": 50,
+    "verticalPosition": 90,
+    "orientation": "horizontal",
+    "showCapsLock": true,
+    "showNumLock": true,
+    "showAirplane": true,
+    "attachToBar": true
+  },
+  "launcher": {
+    "position": "bottom",
+    "width": 600,
+    "itemCount": 9,
+    "smartRanking": true,
+    "appLayout": "list"
+  },
+  "dock": {
+    "enabled": true,
+    "position": "bottom",
+    "onTop": true,
+    "elementSize": 44,
+    "floating": false,
+    "background": true,
+    "exclusive": false,
+    "autohide": false,
+    "smartAutohide": true,
+    "autohideTimeout": 1000,
+    "overrideBoundsCorrection": false,
+    "enableScrolling": false,
+    "visibleElements": 7,
+    "hoverScale": 120,
+    "cascadeScale": false,
+    "focusRunning": true,
+    "showRunningIndicators": true,
+    "showRunningApps": true,
+    "runningScope": "auto"
+  },
+  "wallpaperPicker": {
+    "style": "grid"
+  },
+  "wallpaperTransition": {
+    "mode": "custom",
+    "pool": [
+      "ink"
+    ],
+    "effects": {
+      "fade": {
+        "duration": 800
+      },
+      "wipe": {
+        "duration": 1500,
+        "orientation": "random"
+      },
+      "circle": {
+        "duration": 1600,
+        "origin": "random"
+      },
+      "swipe": {
+        "duration": 1600,
+        "direction": "random"
+      },
+      "paint": {
+        "duration": 2400
+      },
+      "wave": {
+        "duration": 1700,
+        "direction": "random"
+      },
+      "blinds": {
+        "duration": 1600,
+        "orientation": "random"
+      },
+      "clock": {
+        "duration": 1800,
+        "origin": "center"
+      },
+      "hex": {
+        "duration": 2000,
+        "size": 80
+      },
+      "ink": {
+        "duration": 3000
+      }
+    }
+  }
+}

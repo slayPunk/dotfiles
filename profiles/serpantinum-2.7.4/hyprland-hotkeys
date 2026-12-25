@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+while IFS='|' read -r keys action; do
+    printf '<b>%-25s</b>  %s\n' "$keys" "$action"
+done <<'HOTKEYS' | rofi -dmenu -i -no-custom -no-show-icons -markup-rows -p 'Хоткеи' \
+    -mesg 'Esc — закрыть' \
+    -theme-str 'window { location: center; anchor: center; y-offset: 0px; width: 760px; } inputbar { children: [ prompt, entry ]; spacing: 10px; } prompt { padding: 10px 0; } entry { placeholder: "Поиск по клавишам и действиям"; } listview { lines: 12; scrollbar: true; } element { children: [ element-text ]; } element selected normal { background-color: @color1; text-color: @color0; }' >/dev/null
+Super + `|Шпаргалка по хоткеям
+Super + Enter / T|Терминал Kitty
+Super + E|Файловый менеджер Ski
+Super + Space / D|Поиск и запуск приложений
+Super + C / V|История буфера обмена
+Super + B|Системная панель
+Super + H|Настройки Serpantinum
+Super + W|Выбор обоев
+Super + S|Календарь
+Super + N|Сеть
+Super + M|Музыка
+Super + A|Автоскрытие верхней панели
+Super + R|Перезагрузить оболочку Serpantinum
+Super + L / Esc|Заблокировать экран
+Super + F7|Включить или выключить тачпад
+Super + Q|Закрыть активное окно
+Super + F|Полноэкранный режим
+Super + Alt + F|Развернуть или восстановить окно
+Super + Shift + F|Переключить плавающее окно
+Super + стрелки|Перевести фокус на соседнее окно
+Super + Ctrl + стрелки|Переместить окно
+Super + Shift + стрелки|Изменить размер окна
+Super + ЛКМ / ПКМ|Перетащить окно / изменить размер
+Super + J|Сменить направление разделения
+Super + 1–9 / 0|Перейти на рабочий стол 1–10
+Super + Shift + 1–9 / 0|Перенести окно на рабочий стол 1–10
+Super + Tab|Нажать — назад, удерживать — обзор
+Super + колесо мыши|Переключать рабочие столы
+Super + Alt + S|Показать или скрыть специальный стол
+Super + Alt + Shift + S|Перенести окно на специальный стол
+Print|Выбрать область для снимка
+Shift + Print|Снимок области с редактированием
+Super + Print|Снимок всего экрана
+Super + Shift + Print|Снимок всего экрана с редактированием
+Alt + Shift|Сменить раскладку EN / RU
+HOTKEYS

@@ -1,0 +1,20 @@
+[color]
+# >>> serpantinum theme >>>
+theme = 'serpantinum'
+# <<< serpantinum theme <<<
+# serpantinum-disabled: background = 'default'
+# serpantinum-disabled: foreground = '#C4A7E7'
+
+; gradient = 0
+# serpantinum-disabled: gradient = 1
+# serpantinum-disabled: gradient_color_1 = '#C4A7E7'
+# serpantinum-disabled: gradient_color_2 = '#C4A7E7'
+# serpantinum-disabled: gradient_color_3 = '#C4A7E7'
+
+# serpantinum-disabled: horizontal_gradient = 0
+; horizontal_gradient = 1
+# serpantinum-disabled: horizontal_gradient_color_1 = '#C4A7E7'
+# serpantinum-disabled: horizontal_gradient_color_2 = '#C4A7E7'
+# serpantinum-disabled: horizontal_gradient_color_3 = '#C4A7E7'
+# serpantinum-disabled: horizontal_gradient_color_4 = '#C4A7E7'
+# serpantinum-disabled: horizontal_gradient_color_5 = '#C4A7E7'

@@ -1,88 +1,162 @@
 #!/usr/bin/env python3
-"""Restore desktop settings with backups and preflight the Serpantinum patch."""
+"""Preview the Serpantinum desktop profile. Write user files only with --apply."""
 import argparse
-from datetime import datetime
 import json
+import os
 from pathlib import Path
-import shutil
-import subprocess
+import sys
 import tempfile
 
-repo = Path(__file__).resolve().parent
-home = Path.home()
-prefix = '.local/share/serpantinum/'
-manifest = json.loads((repo / 'managed.json').read_text())
-args = argparse.ArgumentParser()
-args.add_argument('--settings', action='store_true', help='also restore saved appearance and idle preferences')
-options = args.parse_args()
-runtime = home / prefix
-if not (runtime / 'src/quickshell/Shell.qml').is_file():
-    raise SystemExit('Install Serpantinum first; its assets are not stored in this repository.')
+from capture import (ALL, APPEARANCE, APPS, COLORS, DESKTOP, HOME, MAIN, OVERRIDES,
+                     PROFILE, SETTINGS, WIDGETS, WINDOWS, backup, read)
+
+sys.path.insert(0, str(PROFILE))
+from release import active_release, snapshot
 
 
-def merge(old, new):
-    for key, value in new.items():
-        if isinstance(value, dict) and isinstance(old.get(key), dict):
-            merge(old[key], value)
+def preflight():
+    profile = json.loads((PROFILE / 'source.json').read_text())
+    live, build, files = active_release(profile)
+    if build != profile['build']:
+        raise ValueError('Different build; prepare and verify the matching local overlay first')
+    if snapshot(live, None, ()) != {k: v for k, v in files.items() if k.startswith('src/')}:
+        raise ValueError('Installed src differs from its manifest')
+    for name in ('serpantinum', 'serpantinumd'):
+        command = HOME / '.local/bin' / name
+        if command.resolve(strict=True) != live / 'bin' / name or not os.access(command, os.X_OK):
+            raise ValueError(f'Check Serpantinum launcher: {command}')
+    colors = read(HOME / COLORS)
+    variables = set()
+    for line in colors[0].decode().splitlines() if colors else ():
+        key, _, value = line.partition('=')
+        if value.strip():
+            variables.add(key.strip())
+    if not {'$wallpaper', '$background', '$foreground', '$color1', '$color2', '$color6', '$color15'} <= variables:
+        raise ValueError(f'Generate {COLORS} with Matugen before restoring hyprlock')
+    if read(HOME / '.config/hypr/hyprland.conf') is not None:
+        raise ValueError('Review the existing hyprland.conf before switching to Lua')
+
+
+def merge(current, saved):
+    if not isinstance(current, dict) or not isinstance(saved, dict):
+        raise ValueError('Expected JSON objects, refusing to replace incompatible settings')
+    for key, value in saved.items():
+        if isinstance(value, dict):
+            merge(current.setdefault(key, {}), value)
         else:
-            old[key] = value
+            current[key] = value
 
 
-with tempfile.TemporaryDirectory(prefix='serpantinum-restore-') as staging:
-    staging = Path(staging)
-    vendor_files = [rel for rel in manifest['home'] if rel.startswith(prefix)]
-    for rel in vendor_files:
-        source = home / rel
-        if source.is_file():
-            target = staging / rel[len(prefix):]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
-    command = ['patch', '--batch', '--forward', '-p1', '-i', str(repo / 'serpantinum.patch')]
-    check = subprocess.run(command + ['--dry-run'], cwd=staging, capture_output=True, text=True)
-    apply_patch = check.returncode == 0
-    if not apply_patch:
-        reverse = subprocess.run(['patch', '--batch', '--reverse', '--dry-run', '-p1', '-i', str(repo / 'serpantinum.patch')],
-                                 cwd=staging, capture_output=True, text=True)
-        if reverse.returncode:
-            raise SystemExit('The new Serpantinum version conflicts with the saved patch. No files changed.\n' + check.stdout + check.stderr)
-    if apply_patch:
-        subprocess.run(command, cwd=staging, check=True)
+def desired(name, old):
+    source = PROFILE / ALL[name]
+    saved = read(source)
+    if saved is None:
+        raise ValueError(f'Missing profile file: {source}')
+    data, mode = saved
+    if name in ('.config/kitty/kitty.conf', '.config/cava/config', '.config/hypr/hyprlock.conf') and old:
+        if [s.rstrip() for s in data.rstrip().splitlines()] == [s.rstrip() for s in old[0].rstrip().splitlines()]:
+            return old
+    if name in (SETTINGS, WINDOWS, WIDGETS):
+        value = json.loads(data)
+        current = json.loads(old[0]) if old else None
+        if name != WIDGETS:
+            if not old:
+                current = {}
+            elif name == WINDOWS and (not isinstance(current, dict) or current.get('version') != value['version']):
+                raise ValueError('Incompatible windows.json version')
+            if name == WINDOWS:
+                overrides = current.get('overrides', {})
+                if not isinstance(overrides, dict) or overrides.keys() - value['overrides'].keys():
+                    raise ValueError('Additional window overrides would disagree with Lua; review windows.json')
+            merge(current, value)
+            if name == SETTINGS:
+                # Upstream defaults to automatic updates, which would drop this local patch.
+                current['general'].setdefault('autoUpdate', False)
+            value = current
+        elif not isinstance(value, list) or (old and not isinstance(current, list)):
+            raise ValueError('Expected a widget list')
+        if old and value == json.loads(old[0]):
+            return old
+        data = (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
+    # Git tracks executability, but not private permission bits such as 0600.
+    permissions = old[1] & 0o777 if old else 0o600
+    if mode & 0o100:
+        permissions |= 0o100
+    return data, permissions
 
-    backup = home / '.local/state/desktop-config' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-    backup.mkdir(parents=True)
-    for rel in manifest['home']:
-        source = home / rel
-        if not source.exists():
-            continue
-        saved = backup / rel
-        saved.parent.mkdir(parents=True, exist_ok=True)
-        if source.is_dir():
-            shutil.copytree(source, saved)
-        else:
-            shutil.copy2(source, saved)
-    settings_path = home / '.config/serpantinum/settings.json'
-    if settings_path.exists():
-        shutil.copy2(settings_path, backup / 'settings.json')
 
-    for rel in manifest['home']:
-        if rel.startswith(prefix):
-            if not apply_patch:
-                continue
-            source = staging / rel[len(prefix):]
-        else:
-            source = repo / 'home' / rel
-        if not source.exists():
-            continue
-        target = home / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if source.is_dir():
-            shutil.copytree(source, target, dirs_exist_ok=True)
-        else:
-            shutil.copy2(source, target)
-    if options.settings:
-        current = json.loads(settings_path.read_text()) if settings_path.exists() else {}
-        merge(current, json.loads((repo / 'settings.json').read_text()))
-        settings_path.parent.mkdir(parents=True, exist_ok=True)
-        settings_path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n')
-print('Desktop files restored. Backup:', backup)
-print('Reload the shell with: ~/.local/bin/serpantinum reload')
+def replace(path, value):
+    if value is None:
+        path.unlink()
+        return
+    data, mode = value
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / 'file'
+        staged.write_bytes(data)
+        staged.chmod(mode)
+        os.replace(staged, path)
+
+
+def apply(changes):
+    backup({name: old for name, (old, new) in changes.items()})
+    preflight()
+    written = []
+    try:
+        for name, (old, new) in changes.items():
+            path = HOME / name
+            if read(path) != old:
+                raise ValueError(f'File changed during restore: {name}')
+            replace(path, new)
+            written.append(name)
+    except BaseException:
+        for name in reversed(written):
+            old, new = changes[name]
+            path = HOME / name
+            try:
+                if read(path) != new:
+                    raise ValueError('modified concurrently')
+                replace(path, old)
+            except (OSError, ValueError) as error:
+                print(f'Check backup for {name}: {error}', file=sys.stderr)
+        raise
+
+
+def main(args):
+    preflight()
+    names = list(DESKTOP)
+    if args.apps:
+        names.extend(APPS)
+    if args.settings:
+        names.extend(APPEARANCE)
+    elif read(HOME / OVERRIDES) is None or read(HOME / SETTINGS) is None:
+        raise ValueError('Missing window-overrides.lua or settings.json: use --settings for a fresh profile')
+    if args.widgets:
+        names.append(WIDGETS)
+    names.extend(MAIN)
+    changes = {}
+    for name in names:
+        old = read(HOME / name)
+        new = desired(name, old)
+        if old != new:
+            changes[name] = old, new
+            print('replace' if old else 'create', name)
+    if not changes:
+        print('Already up to date.')
+    elif not args.apply:
+        print('Preview only. Use --apply to write these files.')
+    else:
+        apply(changes)
+        print('Restored. No explicit session reload requested.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--apply', action='store_true', help='back up and apply the previewed changes')
+    parser.add_argument('--apps', action='store_true', help='replace Kitty, Cava, Fastfetch and .zshrc')
+    parser.add_argument('--settings', action='store_true', help='merge appearance settings and restore window overrides')
+    parser.add_argument('--widgets', action='store_true', help='replace the eDP-1 widget layout')
+    try:
+        main(parser.parse_args())
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(str(error))

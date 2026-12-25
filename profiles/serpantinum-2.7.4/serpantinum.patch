@@ -1,0 +1,4012 @@
+diff --git a/official/src/assets/languages/en.json b/build/src/assets/languages/en.json
+index ad25831..37e3b1f 100644
+--- a/official/src/assets/languages/en.json
++++ b/build/src/assets/languages/en.json
+@@ -52,7 +52,9 @@
+       "general_presets_community": "Community",
+       "general_weather": "Weather",
+       "notifications_main": "Notifications",
+-      "notifications_styles": "Styles"
++      "notifications_styles": "Styles",
++      "windows": "Windows",
++      "mouse": "Mouse"
+     },
+     "launcher": {
+       "position": {
+@@ -914,7 +916,8 @@
+           "caffeine": "Caffeine",
+           "shuffle": "Shuffle wallpaper",
+           "color_picker": "Color picker",
+-          "clipboard": "Clipboard"
++          "clipboard": "Clipboard",
++          "mouse": "Mouse"
+         },
+         "style": {
+           "title": "Style",
+@@ -2112,7 +2115,10 @@
+     "profiles": {
+       "performance": "Performance",
+       "balanced": "Balanced",
+-      "power_saver": "Power saver"
++      "power_saver": "Power saver",
++      "quiet": "Quiet",
++      "turbo": "Turbo",
++      "change_failed": "Could not change the power profile"
+     },
+     "battery": {
+       "fully_charged": "Fully charged",
+@@ -2127,6 +2133,14 @@
+       "system_name": "System",
+       "hibernate_error_title": "Hibernation unavailable",
+       "hibernate_error_body": "Hibernation is unavailable on this system. Please check your swap configuration."
++    },
++    "audio": {
++      "mixer": "Sound mixer",
++      "mixer_description": "Apps and output devices"
++    },
++    "sensors": {
++      "rpm": "RPM",
++      "sleeping": "Asleep"
+     }
+   },
+   "volumepopup": {
+@@ -3142,5 +3156,178 @@
+       "title": "Christmas update",
+       "no": "No thanks"
+     }
++  },
++  "v5_mouse": {
++    "receiver": "2.4 GHz USB receiver",
++    "reading": "Reading mouse settings…",
++    "saving": "Writing and verifying settings…",
++    "saved": "Settings saved to the mouse.",
++    "refresh": "Refresh",
++    "apply": "Apply",
++    "rate": "Polling rate",
++    "hz": "Hz",
++    "no_receiver": "Connect the V5 USB receiver and select Refresh.",
++    "multiple_receivers": "Multiple matching receivers are connected. Keep only the V5 receiver connected.",
++    "access_denied": "Linux denied access to the receiver settings.",
++    "receiver_busy": "The receiver is busy. Wait and refresh the settings.",
++    "asleep": "The mouse is asleep. Move it and select Refresh.",
++    "timeout": "The mouse did not respond. Wake it and refresh the settings.",
++    "connection_lost": "The connection to the mouse was lost. Refresh the settings.",
++    "command_refused": "The mouse refused the command. Wake it and refresh the settings.",
++    "unknown_settings": "The settings format could not be recognized. Editing is unavailable.",
++    "unverified": "The write could not be confirmed. Refresh to see the mouse's current settings.",
++    "settings_changed": "The mouse profile or settings changed. Refresh before applying edits.",
++    "invalid_dpi": "Enter DPI in steps of 50 up to 30,000 and in steps of 100 above that.",
++    "invalid_rate": "Select a polling rate from the list.",
++    "invalid_request": "The settings request could not be read.",
++    "sensor": "Sensor",
++    "buttons": "Buttons",
++    "lighting": "Lighting",
++    "profiles": "Profiles",
++    "battery": "Battery {level}%",
++    "charging": "Charging",
++    "dpi_stages": "DPI stages",
++    "stage_count": "Number of stages",
++    "active_stage": "Active stage",
++    "edit_stage": "Stage to edit",
++    "stage_color": "DPI stage colour",
++    "advanced": "Advanced",
++    "lod": "Lift-off distance",
++    "lod_1": "1 mm",
++    "lod_2": "2 mm",
++    "lod_3": "0.7 mm",
++    "motion_sync": "Motion Sync",
++    "angle_snap": "Angle Snap",
++    "ripple": "Ripple Control",
++    "debounce": "Click debounce",
++    "ms": "ms",
++    "sleep": "Sleep timeout",
++    "sleep_1": "10 s",
++    "sleep_3": "30 s",
++    "sleep_6": "1 min",
++    "sleep_12": "2 min",
++    "sleep_30": "5 min",
++    "sleep_60": "10 min",
++    "sleep_90": "15 min",
++    "sensor_mode": "Sensor mode",
++    "sensor_0": "Low power (LP)",
++    "sensor_1": "High performance (HP)",
++    "competition": "Competition mode",
++    "long_range": "Long range",
++    "unsupported": "The receiver did not return a value.",
++    "choose": "Select",
++    "custom_binding": "Custom binding",
++    "button_1": "Left button",
++    "button_2": "Right button",
++    "button_3": "Wheel click",
++    "button_4": "Side button Back",
++    "button_5": "Side button Forward",
++    "primary_button": "Primary click",
++    "action_disabled": "Disabled",
++    "action_left": "Left click",
++    "action_right": "Right click",
++    "action_middle": "Middle click",
++    "action_back": "Back",
++    "action_forward": "Forward",
++    "action_dpi_cycle": "Cycle DPI",
++    "action_dpi_up": "DPI up",
++    "action_dpi_down": "DPI down",
++    "action_scroll_left": "Scroll left",
++    "action_scroll_right": "Scroll right",
++    "action_scroll_up": "Scroll up",
++    "action_scroll_down": "Scroll down",
++    "action_rate_cycle": "Cycle polling rate",
++    "dpi_light": "DPI indicator",
++    "light_0": "Off",
++    "light_1": "Steady",
++    "light_2": "Breathing",
++    "dpi_brightness": "Brightness",
++    "dpi_speed": "Breathing speed",
++    "receiver_light": "Receiver indicator",
++    "receiver_light_0": "Off",
++    "receiver_light_1": "Polling rate",
++    "receiver_light_2": "Battery level",
++    "receiver_light_3": "Low battery",
++    "profile": "Mouse profile",
++    "current_profile": "Profile {profile} is active",
++    "switch_profile": "Switch",
++    "backup": "Settings file",
++    "export": "Export",
++    "import": "Import",
++    "firmware": "Firmware versions",
++    "versions": "Mouse {mouse} · Receiver {receiver}",
++    "osu_mode": "osu!lazer mode",
++    "osu_values": "{dpi} DPI · {rate} Hz",
++    "osu_active": "Active · {dpi} DPI · {rate} Hz",
++    "discard": "Discard",
++    "unsaved": "There are unapplied changes.",
++    "profile_selected": "Profile switched.",
++    "imported": "Settings loaded. Review them before applying.",
++    "unchanged": "The file matches the mouse settings.",
++    "exported": "Settings saved to file.",
++    "invalid_file": "Could not open, read or save the settings file."
++  },
++  "windows": {
++    "title": "Hyprland windows",
++    "geometry": "Geometry and gaps",
++    "appearance": "Appearance",
++    "animations": "Animations",
++    "loading": "Reading current settings…",
++    "autosave": "Changes apply immediately and are saved automatically.",
++    "saving": "Applying and saving…",
++    "restored": "Original settings restored.",
++    "error": "Could not apply settings",
++    "retry": "Retry",
++    "reset": "Restore original",
++    "gaps_in": "Between windows",
++    "gaps_in_desc": "Inner gaps between adjacent windows.",
++    "gaps_out": "Screen edges",
++    "gaps_out_desc": "Space between windows and desktop edges.",
++    "border": "Border width",
++    "border_desc": "0 removes window borders.",
++    "rounding": "Window corners",
++    "rounding_desc": "Corner radius of application windows.",
++    "active_opacity": "Active window",
++    "active_opacity_desc": "Opacity of the focused application window.",
++    "inactive_opacity": "Other windows",
++    "inactive_opacity_desc": "Opacity of windows without focus.",
++    "shadow": "Window shadows",
++    "shadow_desc": "Soft shadows around application windows.",
++    "blur": "Background blur",
++    "blur_desc": "Blur behind translucent windows.",
++    "blur_size": "Blur strength",
++    "blur_size_desc": "Size of the background blur.",
++    "blur_passes": "Blur quality",
++    "blur_passes_desc": "More passes soften the background and use more resources.",
++    "animations_enabled": "Window animations",
++    "animations_enabled_desc": "Animate windows and workspace transitions.",
++    "animation_speed": "Animation speed",
++    "animation_speed_desc": "100% is the original speed. Curves and styles are preserved.",
++    "glow_group": "Active window glow",
++    "glow": "Soft glow",
++    "glow_desc": "Only the active window. Follows the system accent.",
++    "glow_opacity": "Glow brightness",
++    "glow_opacity_desc": "A low value gives a subtle highlight.",
++    "glow_range": "Glow width",
++    "glow_range_desc": "How far the glow extends inward from the window edge.",
++    "blur_group": "Background blur",
++    "blur_variant": "Blur style",
++    "blur_variant_desc": "Background effect behind translucent windows.",
++    "wobble_group": "Wobbly windows",
++    "wobble": "Wobble",
++    "wobble_desc": "Spring-like deformation while moving and resizing.",
++    "wobble_intensity": "Wobble intensity",
++    "wobble_intensity_desc": "20% is the default effect. 0% removes deformation.",
++    "blur_kawase": "Standard blur",
++    "blur_frost": "Frost",
++    "blur_ripple": "Ripple on click",
++    "blur_drops": "Rain drops",
++    "blur_water": "Water",
++    "blur_fluid_jar": "Fluid",
++    "blur_prism": "Prism",
++    "blur_heat_shimmer": "Heat shimmer",
++    "blur_acrylic": "Acrylic / liquid glass",
++    "blur_aurora": "Aurora",
++    "blur_haze": "Haze"
+   }
+ }
+diff --git a/official/src/assets/languages/ru.json b/build/src/assets/languages/ru.json
+index 5afe267..b97c05d 100755
+--- a/official/src/assets/languages/ru.json
++++ b/build/src/assets/languages/ru.json
+@@ -52,7 +52,9 @@
+       "general_presets_community": "Сообщество",
+       "general_weather": "Погода",
+       "notifications_main": "Уведомления",
+-      "notifications_styles": "Стили"
++      "notifications_styles": "Стили",
++      "windows": "Окна",
++      "mouse": "Мышь"
+     },
+     "launcher": {
+       "position": {
+@@ -914,7 +916,8 @@
+           "caffeine": "Кофеин",
+           "shuffle": "Случайные обои",
+           "color_picker": "Выбор цвета",
+-          "clipboard": "Буфер обмена"
++          "clipboard": "Буфер обмена",
++          "mouse": "Мышь"
+         },
+         "style": {
+           "title": "Стиль",
+@@ -2113,7 +2116,10 @@
+     "profiles": {
+       "performance": "Производительность",
+       "balanced": "Баланс",
+-      "power_saver": "Экономия"
++      "power_saver": "Экономия",
++      "quiet": "Тихий",
++      "turbo": "Турбо",
++      "change_failed": "Не удалось сменить профиль питания"
+     },
+     "battery": {
+       "fully_charged": "Полностью заряжено",
+@@ -2128,6 +2134,14 @@
+       "system_name": "Система",
+       "hibernate_error_title": "Гибернация недоступна",
+       "hibernate_error_body": "Гибернация недоступна на этой системе. Проверьте настройки swap."
++    },
++    "audio": {
++      "mixer": "Микшер звука",
++      "mixer_description": "Приложения и устройства вывода"
++    },
++    "sensors": {
++      "rpm": "об/мин",
++      "sleeping": "Спит"
+     }
+   },
+   "volumepopup": {
+@@ -3143,5 +3157,178 @@
+       "title": "Новогоднее обновление",
+       "no": "Нет, спасибо"
+     }
++  },
++  "v5_mouse": {
++    "receiver": "USB-приёмник 2,4 ГГц",
++    "reading": "Читаю настройки мыши…",
++    "saving": "Записываю и проверяю настройки…",
++    "saved": "Настройки сохранены в мыши.",
++    "refresh": "Обновить",
++    "apply": "Применить",
++    "rate": "Частота опроса",
++    "hz": "Гц",
++    "no_receiver": "Подключи USB-приёмник V5 и нажми «Обновить».",
++    "multiple_receivers": "Подключено несколько одинаковых приёмников. Оставь подключённым только приёмник V5.",
++    "access_denied": "Linux запретил доступ к настройкам приёмника.",
++    "receiver_busy": "Приёмник занят. Подожди и обнови настройки.",
++    "asleep": "Мышь не отвечает. Подвигай мышью и нажми «Обновить».",
++    "timeout": "Мышь не ответила. Разбуди её и перечитай настройки.",
++    "connection_lost": "Связь с мышью прервалась. Обнови значения.",
++    "command_refused": "Мышь отклонила команду. Разбуди её и обнови значения.",
++    "unknown_settings": "Не удалось распознать формат настроек. Запись недоступна.",
++    "unverified": "Не удалось подтвердить запись. Обнови значения, чтобы увидеть состояние мыши.",
++    "settings_changed": "Профиль или настройки мыши изменились. Обнови значения перед записью.",
++    "invalid_dpi": "Введи DPI с шагом 50 до 30 000 и с шагом 100 выше.",
++    "invalid_rate": "Выбери частоту опроса из списка.",
++    "invalid_request": "Не удалось прочитать запрос на изменение настроек.",
++    "sensor": "Сенсор",
++    "buttons": "Кнопки",
++    "lighting": "Подсветка",
++    "profiles": "Профили",
++    "battery": "Заряд {level}%",
++    "charging": "Заряжается",
++    "dpi_stages": "Ступени DPI",
++    "stage_count": "Количество ступеней",
++    "active_stage": "Активная ступень",
++    "edit_stage": "Редактируемая ступень",
++    "stage_color": "Цвет ступени DPI",
++    "advanced": "Дополнительно",
++    "lod": "Высота отрыва (LOD)",
++    "lod_1": "1 мм",
++    "lod_2": "2 мм",
++    "lod_3": "0,7 мм",
++    "motion_sync": "Motion Sync",
++    "angle_snap": "Сглаживание углов (Angle Snap)",
++    "ripple": "Фильтр дрожания (Ripple Control)",
++    "debounce": "Подавление дребезга кнопок",
++    "ms": "мс",
++    "sleep": "Переход в сон",
++    "sleep_1": "10 с",
++    "sleep_3": "30 с",
++    "sleep_6": "1 мин",
++    "sleep_12": "2 мин",
++    "sleep_30": "5 мин",
++    "sleep_60": "10 мин",
++    "sleep_90": "15 мин",
++    "sensor_mode": "Режим сенсора",
++    "sensor_0": "Энергосбережение (LP)",
++    "sensor_1": "Производительность (HP)",
++    "competition": "Соревновательный режим",
++    "long_range": "Увеличенная дальность",
++    "unsupported": "Приёмник не вернул значение.",
++    "choose": "Выбрать",
++    "custom_binding": "Особое назначение",
++    "button_1": "Левая кнопка",
++    "button_2": "Правая кнопка",
++    "button_3": "Нажатие колеса",
++    "button_4": "Боковая кнопка «Назад»",
++    "button_5": "Боковая кнопка «Вперёд»",
++    "primary_button": "Основное нажатие мыши",
++    "action_disabled": "Отключить",
++    "action_left": "Левый клик",
++    "action_right": "Правый клик",
++    "action_middle": "Средний клик",
++    "action_back": "Назад",
++    "action_forward": "Вперёд",
++    "action_dpi_cycle": "Следующая ступень DPI",
++    "action_dpi_up": "Повысить DPI",
++    "action_dpi_down": "Понизить DPI",
++    "action_scroll_left": "Прокрутка влево",
++    "action_scroll_right": "Прокрутка вправо",
++    "action_scroll_up": "Прокрутка вверх",
++    "action_scroll_down": "Прокрутка вниз",
++    "action_rate_cycle": "Сменить частоту опроса",
++    "dpi_light": "Индикатор DPI",
++    "light_0": "Выключен",
++    "light_1": "Постоянный свет",
++    "light_2": "Пульсация",
++    "dpi_brightness": "Яркость",
++    "dpi_speed": "Скорость пульсации",
++    "receiver_light": "Индикатор приёмника",
++    "receiver_light_0": "Выключен",
++    "receiver_light_1": "Частота опроса",
++    "receiver_light_2": "Заряд батареи",
++    "receiver_light_3": "Низкий заряд",
++    "profile": "Профиль мыши",
++    "current_profile": "Активен профиль {profile}",
++    "switch_profile": "Переключить",
++    "backup": "Файл настроек",
++    "export": "Экспорт",
++    "import": "Импорт",
++    "firmware": "Версии прошивки",
++    "versions": "Мышь {mouse} · Приёмник {receiver}",
++    "osu_mode": "Режим osu!lazer",
++    "osu_values": "{dpi} DPI · {rate} Гц",
++    "osu_active": "Активен · {dpi} DPI · {rate} Гц",
++    "discard": "Отменить",
++    "unsaved": "Есть неприменённые изменения.",
++    "profile_selected": "Профиль переключён.",
++    "imported": "Настройки загружены из файла. Проверь их перед применением.",
++    "unchanged": "В файле те же настройки, что и в мыши.",
++    "exported": "Настройки сохранены в файл.",
++    "invalid_file": "Не удалось открыть, прочитать или сохранить файл настроек."
++  },
++  "windows": {
++    "title": "Окна Hyprland",
++    "geometry": "Размеры и отступы",
++    "appearance": "Внешний вид",
++    "animations": "Анимации",
++    "loading": "Читаем текущие настройки…",
++    "autosave": "Изменения применяются сразу и сохраняются автоматически.",
++    "saving": "Применяем и сохраняем…",
++    "restored": "Исходные настройки восстановлены.",
++    "error": "Не удалось применить настройки",
++    "retry": "Повторить",
++    "reset": "Вернуть исходные",
++    "gaps_in": "Между окнами",
++    "gaps_in_desc": "Внутренние отступы между соседними окнами.",
++    "gaps_out": "По краям экрана",
++    "gaps_out_desc": "Отступ окон от границ рабочего стола.",
++    "border": "Толщина рамки",
++    "border_desc": "0 — окна без рамок.",
++    "rounding": "Скругление окон",
++    "rounding_desc": "Радиус углов окон приложений.",
++    "active_opacity": "Активное окно",
++    "active_opacity_desc": "Непрозрачность окна, с которым вы работаете.",
++    "inactive_opacity": "Остальные окна",
++    "inactive_opacity_desc": "Непрозрачность окон без фокуса.",
++    "shadow": "Тени окон",
++    "shadow_desc": "Мягкая тень вокруг окон приложений.",
++    "blur": "Размытие",
++    "blur_desc": "Размывать фон за полупрозрачными окнами.",
++    "blur_size": "Сила размытия",
++    "blur_size_desc": "Размер области размытия фона.",
++    "blur_passes": "Качество размытия",
++    "blur_passes_desc": "Больше проходов — мягче фон и выше нагрузка.",
++    "animations_enabled": "Анимации окон",
++    "animations_enabled_desc": "Плавное открытие окон и переключение рабочих столов.",
++    "animation_speed": "Скорость анимаций",
++    "animation_speed_desc": "100% — исходная скорость. Кривые и стили сохраняются.",
++    "glow_group": "Подсветка активного окна",
++    "glow": "Мягкое свечение",
++    "glow_desc": "Только активное окно. Цвет следует системному акценту.",
++    "glow_opacity": "Яркость свечения",
++    "glow_opacity_desc": "Небольшое значение даёт ненавязчивую подсветку.",
++    "glow_range": "Ширина свечения",
++    "glow_range_desc": "Насколько далеко подсветка заходит от края окна.",
++    "blur_group": "Размытие фона",
++    "blur_variant": "Вид размытия",
++    "blur_variant_desc": "Эффект фона за полупрозрачными окнами.",
++    "wobble_group": "Желейные окна",
++    "wobble": "Wobble",
++    "wobble_desc": "Упругая деформация при перемещении и изменении размера.",
++    "wobble_intensity": "Сила желе",
++    "wobble_intensity_desc": "20% — стандартный эффект. 0% убирает деформацию.",
++    "blur_kawase": "Обычное размытие",
++    "blur_frost": "Лёд",
++    "blur_ripple": "Рябь при нажатии",
++    "blur_drops": "Дождевые капли",
++    "blur_water": "Вода",
++    "blur_fluid_jar": "Жидкость",
++    "blur_prism": "Призма",
++    "blur_heat_shimmer": "Тепловое марево",
++    "blur_acrylic": "Акрил / жидкое стекло",
++    "blur_aurora": "Северное сияние",
++    "blur_haze": "Дымка"
+   }
+ }
+diff --git a/official/src/quickshell/Shell.qml b/build/src/quickshell/Shell.qml
+index 193a70c..b1e9bdd 100644
+--- a/official/src/quickshell/Shell.qml
++++ b/build/src/quickshell/Shell.qml
+@@ -58,6 +58,7 @@ ShellRoot {
+         }
+     }
+ 
++    WorkspaceOverview {}
+     Main {}
+     Bar {}
+     Lock {}
+diff --git a/official/src/quickshell/bar/BarModuleRegistry.qml b/build/src/quickshell/bar/BarModuleRegistry.qml
+index d2bd14e..5ffd2d2 100644
+--- a/official/src/quickshell/bar/BarModuleRegistry.qml
++++ b/build/src/quickshell/bar/BarModuleRegistry.qml
+@@ -763,7 +763,7 @@ QtObject {
+         types = updated;
+     }
+ 
+-    readonly property var menuItemIds: ["settings", "launcher", "nightlight", "caffeine", "shuffle", "colorpicker", "clipboard"]
++    readonly property var menuItemIds: ["settings", "launcher", "nightlight", "caffeine", "shuffle", "colorpicker", "clipboard", "mouse"]
+ 
+     function menuItemIcon(id) {
+         if (id === "settings") return "󰒓";
+@@ -773,6 +773,7 @@ QtObject {
+         if (id === "shuffle") return "󰒝";
+         if (id === "colorpicker") return "󰈋";
+         if (id === "clipboard") return "󰆒";
++        if (id === "mouse") return "󰍽";
+         return "";
+     }
+ 
+diff --git a/official/src/quickshell/bar/faces/left/ActionsFace.qml b/build/src/quickshell/bar/faces/left/ActionsFace.qml
+index 963b020..fcc40e6 100644
+--- a/official/src/quickshell/bar/faces/left/ActionsFace.qml
++++ b/build/src/quickshell/bar/faces/left/ActionsFace.qml
+@@ -375,6 +375,7 @@ BarFaceBase {
+                 slot: index
+                 slotId: modelData
+                 glyph: BarModuleRegistry.menuItemIcon(itemId)
++                Accessible.name: itemId === "mouse" ? I18n.t("guide.bar.menu.items.mouse", "Mouse") : ""
+                 glyphYOffset: itemId === "nightlight" ? -1 : 0
+                 active: itemId === "nightlight" ? root.nightLightActive : (itemId === "caffeine" ? root.caffeineActive : false)
+                 activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.yellow
+@@ -387,6 +388,7 @@ BarFaceBase {
+                     else if (itemId === "shuffle") root.shuffleWallpaper(menuItem);
+                     else if (itemId === "colorpicker") root.openColorPicker();
+                     else if (itemId === "clipboard") root.togglePanel("clipboard");
++                    else if (itemId === "mouse") root.togglePanel("settings", "mouse");
+                 }
+             }
+         }
+diff --git a/official/src/quickshell/guide/GuidePopup.qml b/build/src/quickshell/guide/GuidePopup.qml
+index dc23c85..c565c8a 100644
+--- a/official/src/quickshell/guide/GuidePopup.qml
++++ b/build/src/quickshell/guide/GuidePopup.qml
+@@ -770,6 +770,7 @@ Item {
+                 { id: "ThemeApps", key: "theme_apps", name: "App theming", icon: "󰏗", file: "theme/ThemeAppsTab.qml" }
+             ]
+         },
++        { id: "Windows", key: "windows", name: "Windows", icon: "󰖯", file: "windows/WindowsTab.qml" },
+         {
+             id: "Bar",
+             key: "bar",
+@@ -799,6 +800,7 @@ Item {
+         { id: "Screenshot", key: "screenshot", name: "Screenshot", icon: "󰹑", file: "screenshot/ScreenshotTab.qml" },
+         { id: "Wellbeing", key: "wellbeing", name: "Wellbeing", icon: "󰄉", separatorBefore: true, file: "wellbeing/DigitalWellbeingTab.qml" },
+         { id: "Idle", key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" },
++        { id: "Mouse", key: "mouse", name: "Mouse", icon: "󰍽", file: "mouse/MouseTab.qml" },
+         { id: "About", key: "about", name: "About", icon: "󰋽", separatorBefore: true, file: "AboutTab.qml" }
+     ]
+ 
+diff --git a/build/src/quickshell/guide/mouse/MouseTab.qml b/build/src/quickshell/guide/mouse/MouseTab.qml
+new file mode 100644
+index 0000000..77e0ce6
+--- /dev/null
++++ b/build/src/quickshell/guide/mouse/MouseTab.qml
+@@ -0,0 +1,448 @@
++import QtQuick
++import QtQuick.Layouts
++import QtQuick.Dialogs as Dialogs
++import Quickshell.Io
++import "../../"
++import "../../reusables"
++import "../../reusables/guide"
++import ".."
++
++GuideTab {
++    id: page
++
++    property var hardware: null
++    property var draft: ({})
++    property int draftProfile: 0
++    property int section: 0
++    property int editStage: 1
++    property int profileChoice: 1
++    property string action: "read"
++    property string messageKey: ""
++    property string errorKey: ""
++    readonly property bool ready: hardware !== null && !bridge.running
++    readonly property bool dirty: Object.keys(draft).length > 0
++    readonly property var values: hardware ? hardware.settings : ({})
++    readonly property int stageCount: shown("count") || 1
++    readonly property var buttonActions: ["disabled", "left", "right", "middle", "back", "forward",
++        "dpi_cycle", "dpi_up", "dpi_down", "scroll_left", "scroll_right", "scroll_up", "scroll_down", "rate_cycle"]
++    readonly property int osuDpi: 1200
++    readonly property int osuRate: 1000
++    readonly property var osuPreset: {
++        const stage = shown("stage");
++        if (!hardware || !stage || !hardware.rates.includes(osuRate)) return null;
++        const preset = {
++            rate: osuRate,
++            ["dpi_" + stage + "_x"]: osuDpi,
++            ["dpi_" + stage + "_y"]: osuDpi
++        };
++        const optional = { lod: 1, motion_sync: 0, angle_snap: 0, ripple: 0, sensor_mode: 1, sleep: 90 };
++        for (const key of Object.keys(optional)) {
++            if (values[key] !== undefined) preset[key] = optional[key];
++        }
++        return preset;
++    }
++    readonly property bool osuActive: osuPreset !== null && shown("stage") === values.stage
++        && Object.keys(osuPreset).every(key => values[key] === osuPreset[key])
++
++    function tr(key, args) { return I18n.t("v5_mouse." + key, args); }
++
++    function range(first, last) {
++        let result = [];
++        for (let value = first; value <= last; value++) result.push(value);
++        return result;
++    }
++
++    function stageKey(axis) { return "dpi_" + editStage + "_" + axis; }
++
++    function shown(key) {
++        if (draft[key] !== undefined) return draft[key];
++        if (values[key] !== undefined) return values[key];
++        if (/^dpi_[1-6]_[xy]$/.test(key) && values.stage) {
++            return values["dpi_" + values.stage + "_" + key.slice(-1)];
++        }
++        return undefined;
++    }
++
++    function edit(changes) {
++        if (!ready || !changes) return;
++        let next = Object.assign({}, draft);
++        for (const key of Object.keys(changes)) {
++            if (changes[key] === values[key]) delete next[key];
++            else next[key] = changes[key];
++        }
++        if (changes.count !== undefined) {
++            if (shown("stage") > changes.count) next.stage = changes.count;
++            editStage = Math.min(editStage, changes.count);
++        }
++        draft = next;
++        draftProfile = hardware.profile;
++        messageKey = "";
++        errorKey = "";
++    }
++
++    function validDpi(value) {
++        return value >= 50 && value <= 42000 && value % (value <= 30000 ? 50 : 100) === 0;
++    }
++
++    readonly property bool validDraft: Object.keys(draft).every(key =>
++        !/^dpi_[1-6]_[xy]$/.test(key) || validDpi(draft[key]));
++
++    function run(name, payload) {
++        if (!bridge || bridge.running) return;
++        action = name;
++        messageKey = "";
++        errorKey = "";
++        let command = ["python3", "-I", Caching.serpantinumDir + "/scripts/attack-shark-v5.py", name];
++        if (payload) command.push(JSON.stringify(payload));
++        bridge.command = command;
++        bridge.running = true;
++    }
++
++    function apply() {
++        if (!ready || !dirty || !validDraft) return;
++        run("apply", { revision: hardware.revision, settings: draft });
++    }
++
++    function finish(output) {
++        try {
++            let result = JSON.parse(output);
++            if (!result.ok) {
++                errorKey = result.error;
++                if (action !== "import" && action !== "export") hardware = null;
++                return;
++            }
++            if (action === "import") {
++                let imported = ({});
++                for (let key of Object.keys(result.imported)) {
++                    if (result.imported[key] !== values[key] && (values[key] !== undefined || /^dpi_[1-6]_/.test(key)))
++                        imported[key] = result.imported[key];
++                }
++                draft = imported;
++                draftProfile = hardware.profile;
++                editStage = Math.min(editStage, stageCount);
++                messageKey = dirty ? "imported" : "unchanged";
++            } else {
++                if (action === "apply" || action === "switch" || draftProfile !== result.state.profile) draft = ({});
++                hardware = result.state;
++                draftProfile = hardware.profile;
++                profileChoice = hardware.profile;
++                if (action !== "export") editStage = shown("stage");
++                messageKey = action === "apply" ? "saved" : action === "switch" ? "profile_selected"
++                           : action === "export" ? "exported" : "";
++            }
++        } catch (error) {
++            hardware = null;
++            errorKey = "connection_lost";
++        }
++    }
++
++    Process {
++        id: bridge
++        stdout: StdioCollector { onStreamFinished: page.finish(text) }
++    }
++    Component.onCompleted: if (visible && !bridge.running && hardware === null && errorKey === "") run("read")
++    onVisibleChanged: if (visible && !dirty) run("read")
++
++    component EditRow: SettingsRow {
++        id: row
++        required property string field
++        property string kind: "choice"
++        property var options: []
++        property var formatOption: (value) => String(value)
++        property real low: 0
++        property real high: 100
++        property real step: 1
++        readonly property var currentValue: page.shown(field)
++        readonly property bool available: currentValue !== undefined
++        rootObj: page.rootObj
++        searchTab: "mouse"
++        description: available ? "" : page.tr("unsupported")
++
++        Loader {
++            active: row.available
++            sourceComponent: row.kind === "toggle" ? toggleEditor : row.kind === "number" ? numberEditor : choiceEditor
++        }
++        Component {
++            id: toggleEditor
++            Toggle {
++                id: switchControl
++                enabled: page.ready
++                Accessible.name: row.title
++                onToggled: value => page.edit({ [row.field]: value ? 1 : 0 })
++                Binding { target: switchControl; property: "checked"; value: row.currentValue === 1 }
++            }
++        }
++        Component {
++            id: numberEditor
++            NumberSelector {
++                id: numberControl
++                implicitWidth: row.s(138)
++                implicitHeight: row.s(34)
++                from: row.low
++                to: row.high
++                stepSize: row.step === 50 && value >= 30000 ? 100 : row.step
++                enabled: page.ready
++                Accessible.name: row.title
++                onTriggered: page.edit({ [row.field]: value })
++                Binding { target: numberControl; property: "value"; value: row.currentValue }
++            }
++        }
++        Component {
++            id: choiceEditor
++            Dropdown {
++                id: choiceControl
++                implicitWidth: row.s(page.rootObj.compact ? 126 : 174)
++                implicitHeight: row.s(34)
++                options: row.options.map(value => row.formatOption(value))
++                enabled: page.ready
++                placeholderText: row.currentValue === "custom" ? page.tr("custom_binding") : page.tr("choose")
++                Accessible.name: row.title
++                onValueChanged: (index, value) => { if (index >= 0) page.edit({ [row.field]: row.options[index] }); }
++                Binding { target: choiceControl; property: "currentIndex"; value: row.options.indexOf(row.currentValue) }
++            }
++        }
++    }
++
++    component SectionLabel: Text {
++        Layout.fillWidth: true
++        Layout.topMargin: rootObj.s(4)
++        Layout.leftMargin: rootObj.s(10)
++        color: ThemeBackend.mauve
++        font.family: ThemeBackend.fontFamily
++        font.pixelSize: rootObj.s(12)
++        font.bold: true
++    }
++
++    Dialogs.ColorDialog {
++        id: colorPicker
++        title: page.tr("stage_color")
++        onAccepted: page.edit({ [page.stageKey("color")]: "#" + selectedColor.toString().slice(-6) })
++    }
++    Dialogs.FileDialog {
++        id: saveConfig
++        title: page.tr("export")
++        fileMode: Dialogs.FileDialog.SaveFile
++        defaultSuffix: "json"
++        nameFilters: ["JSON (*.json)"]
++        onAccepted: page.run("export", { url: selectedFile.toString() })
++    }
++    Dialogs.FileDialog {
++        id: loadConfig
++        title: page.tr("import")
++        fileMode: Dialogs.FileDialog.OpenFile
++        nameFilters: ["JSON (*.json)"]
++        onAccepted: page.run("import", { url: selectedFile.toString() })
++    }
++
++    ColumnLayout {
++        anchors.fill: parent
++        anchors.margins: rootObj.s(8)
++        spacing: rootObj.s(8)
++
++        RowLayout {
++            Layout.fillWidth: true
++            spacing: rootObj.s(12)
++            ColumnLayout {
++                Layout.fillWidth: true
++                spacing: rootObj.s(4)
++                Text {
++                    text: "ATTACK SHARK V5"
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: rootObj.s(20)
++                    font.bold: true
++                    color: ThemeBackend.text
++                }
++                Text {
++                    Layout.fillWidth: true
++                    wrapMode: Text.Wrap
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: rootObj.s(12)
++                    color: page.errorKey ? ThemeBackend.red : ThemeBackend.subtext0
++                    text: bridge.running ? page.tr(page.action === "apply" || page.action === "switch" ? "saving" : "reading")
++                        : page.errorKey ? page.tr(page.errorKey)
++                        : page.messageKey ? page.tr(page.messageKey)
++                        : page.hardware && page.hardware.battery !== undefined
++                          ? page.tr("battery", { level: page.hardware.battery }) + (page.hardware.charging ? " · " + page.tr("charging") : "")
++                          : page.tr("receiver")
++                }
++            }
++            ClickButton {
++                buttonText: page.tr("refresh")
++                buttonIcon: "󰑐"
++                implicitHeight: rootObj.s(34)
++                enabled: !bridge.running
++                onClicked: page.run("read")
++            }
++        }
++
++        RowLayout {
++            Layout.fillWidth: true
++            visible: page.hardware !== null
++            spacing: rootObj.s(5)
++            Repeater {
++                model: ["sensor", "buttons", "lighting", "profiles"]
++                delegate: ClickButton {
++                    required property int index
++                    required property string modelData
++                    Layout.fillWidth: true
++                    buttonText: page.tr(modelData)
++                    accentColor: index === page.section ? ThemeBackend.mauve : ThemeBackend.surface1
++                    textColor: index === page.section ? ThemeBackend.crust : ThemeBackend.text
++                    implicitHeight: rootObj.s(32)
++                    onClicked: page.section = index
++                }
++            }
++        }
++
++        Item {
++            Layout.fillWidth: true
++            Layout.fillHeight: true
++            GuideScrollView {
++                rootObj: page.rootObj
++                visible: page.hardware !== null
++                spacing: rootObj.s(8)
++
++                SectionLabel { visible: page.section === 0; text: page.tr("dpi_stages") }
++                SettingsBlob {
++                    visible: page.section === 0
++                    EditRow { field: "rate"; title: page.tr("rate"); options: page.hardware ? page.hardware.rates : []; formatOption: value => value + " " + page.tr("hz") }
++                    EditRow { field: "count"; title: page.tr("stage_count"); options: page.range(1,6) }
++                    EditRow { field: "stage"; title: page.tr("active_stage"); options: page.range(1,page.stageCount) }
++                    SettingsRow {
++                        rootObj: page.rootObj
++                        title: page.tr("edit_stage")
++                        Dropdown {
++                            id: stagePicker
++                            options: page.range(1,page.stageCount).map(value => String(value))
++                            enabled: page.ready
++                            onValueChanged: (index, value) => { if (index >= 0) page.editStage = index + 1; }
++                            Binding { target: stagePicker; property: "currentIndex"; value: page.editStage - 1 }
++                        }
++                    }
++                    EditRow { field: page.stageKey("x"); title: "DPI X"; kind: "number"; low: 50; high: 42000; step: 50 }
++                    EditRow { field: page.stageKey("y"); title: "DPI Y"; kind: "number"; low: 50; high: 42000; step: 50 }
++                    SettingsRow {
++                        rootObj: page.rootObj
++                        title: page.tr("stage_color")
++                        ClickButton {
++                            buttonText: page.shown(page.stageKey("color")) || page.tr("choose")
++                            enabled: page.ready
++                            onClicked: {
++                                colorPicker.selectedColor = page.shown(page.stageKey("color")) || "#008aff";
++                                colorPicker.open();
++                            }
++                        }
++                    }
++                }
++                SectionLabel { visible: page.section === 0; text: page.tr("advanced") }
++                SettingsBlob {
++                    visible: page.section === 0
++                    EditRow { field: "lod"; title: page.tr("lod"); options: [3,1,2]; formatOption: value => page.tr("lod_" + value) }
++                    EditRow { field: "motion_sync"; title: page.tr("motion_sync"); kind: "toggle" }
++                    EditRow { field: "angle_snap"; title: page.tr("angle_snap"); kind: "toggle" }
++                    EditRow { field: "ripple"; title: page.tr("ripple"); kind: "toggle" }
++                    EditRow { field: "debounce"; title: page.tr("debounce"); options: page.range(0,15); formatOption: value => value + " " + page.tr("ms") }
++                    EditRow { field: "sleep"; title: page.tr("sleep"); options: [1,3,6,12,30,60,90]; formatOption: value => page.tr("sleep_" + value) }
++                    EditRow { field: "sensor_mode"; title: page.tr("sensor_mode"); options: [0,1]; formatOption: value => page.tr("sensor_" + value) }
++                    EditRow { field: "competition"; title: page.tr("competition"); kind: "toggle" }
++                    EditRow { field: "long_range"; title: page.tr("long_range"); kind: "toggle" }
++                }
++
++                SettingsBlob {
++                    visible: page.section === 1
++                    SettingsRow { rootObj: page.rootObj; title: page.tr("button_1"); description: page.tr("primary_button") }
++                    Repeater {
++                        model: page.range(2,5)
++                        delegate: EditRow {
++                            required property int modelData
++                            field: "button_" + modelData
++                            title: page.tr(field)
++                            options: page.buttonActions
++                            formatOption: value => page.tr("action_" + value)
++                        }
++                    }
++                }
++
++                SettingsBlob {
++                    visible: page.section === 2
++                    EditRow { field: "dpi_light"; title: page.tr("dpi_light"); options: [0,1,2]; formatOption: value => page.tr("light_" + value) }
++                    EditRow { field: "dpi_brightness"; title: page.tr("dpi_brightness"); options: page.range(1,10); visible: page.shown("dpi_light") === 1 }
++                    EditRow { field: "dpi_speed"; title: page.tr("dpi_speed"); options: page.range(1,5); visible: page.shown("dpi_light") === 2 }
++                    EditRow { field: "receiver_light"; title: page.tr("receiver_light"); options: [0,1,2,3]; formatOption: value => page.tr("receiver_light_" + value) }
++                }
++
++                SettingsBlob {
++                    visible: page.section === 3
++                    SettingsRow {
++                        rootObj: page.rootObj
++                        title: page.tr("profile")
++                        description: page.hardware ? page.tr("current_profile", { profile: page.hardware.profile }) : ""
++                        Dropdown {
++                            id: profilePicker
++                            options: ["1", "2", "3", "4"]
++                            enabled: page.ready && !page.dirty
++                            onValueChanged: (index, value) => { if (index >= 0) page.profileChoice = index + 1; }
++                            Binding { target: profilePicker; property: "currentIndex"; value: page.profileChoice - 1 }
++                        }
++                        ClickButton {
++                            buttonText: page.tr("switch_profile")
++                            enabled: page.ready && !page.dirty && page.profileChoice !== page.hardware.profile
++                            onClicked: page.run("switch", { revision: page.hardware.revision, profile: page.profileChoice })
++                        }
++                    }
++                    SettingsRow {
++                        rootObj: page.rootObj
++                        title: page.tr("backup")
++                        ClickButton { buttonText: page.tr("export"); enabled: page.ready && !page.dirty; onClicked: saveConfig.open() }
++                        ClickButton { buttonText: page.tr("import"); enabled: page.ready && !page.dirty; onClicked: loadConfig.open() }
++                    }
++                    SettingsRow {
++                        rootObj: page.rootObj
++                        title: page.tr("firmware")
++                        description: page.hardware ? page.tr("versions", {
++                            mouse: page.hardware.firmware || "—", receiver: page.hardware.receiver_firmware || "—"
++                        }) : ""
++                    }
++                }
++            }
++        }
++
++        RowLayout {
++            Layout.fillWidth: true
++            visible: page.hardware !== null
++            spacing: rootObj.s(8)
++            ClickButton {
++                buttonText: page.tr("osu_mode")
++                buttonIcon: "󰊖"
++                subText: page.tr(page.osuActive ? "osu_active" : "osu_values", { dpi: page.osuDpi, rate: page.osuRate })
++                implicitHeight: rootObj.s(40)
++                accentColor: page.osuActive ? ThemeBackend.mauve : ThemeBackend.surface0
++                textColor: page.osuActive ? ThemeBackend.crust : ThemeBackend.text
++                enabled: page.ready && page.osuPreset !== null
++                onClicked: {
++                    page.edit(page.osuPreset);
++                    page.editStage = page.shown("stage");
++                }
++            }
++            Text {
++                Layout.fillWidth: true
++                wrapMode: Text.Wrap
++                color: page.validDraft ? ThemeBackend.subtext0 : ThemeBackend.red
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: rootObj.s(11)
++                text: !page.validDraft ? page.tr("invalid_dpi") : page.dirty ? page.tr("unsaved") : ""
++            }
++            ClickButton {
++                buttonText: page.tr("discard")
++                enabled: page.ready && page.dirty
++                onClicked: { page.draft = ({}); page.editStage = page.values.stage; }
++            }
++            ClickButton {
++                buttonText: page.tr("apply")
++                buttonIcon: "󰄬"
++                enabled: page.ready && page.dirty && page.validDraft
++                onClicked: page.apply()
++            }
++        }
++    }
++}
+diff --git a/build/src/quickshell/guide/windows/WindowOption.qml b/build/src/quickshell/guide/windows/WindowOption.qml
+new file mode 100644
+index 0000000..59dd5f4
+--- /dev/null
++++ b/build/src/quickshell/guide/windows/WindowOption.qml
+@@ -0,0 +1,107 @@
++import QtQuick
++import QtQuick.Layouts
++import "../../"
++import "../../reusables"
++import "../../reusables/guide"
++
++SettingsRow {
++    id: row
++    required property var tab
++    required property var option
++    readonly property real scaleFactor: option.percent ? 100 : 1
++    readonly property real numericValue: {
++        if (option.toggle || option.choices) return 0;
++        let raw = tab.values[option.key];
++        return raw === undefined ? (option.from || 0) : parseFloat(raw) * scaleFactor;
++    }
++    readonly property bool controlEnabled: tab.ready && (!option.depends || tab.values[option.depends] === true)
++    rootObj: tab.rootObj
++    settingId: "windows_" + option.id
++    searchTab: "windows"
++    title: tab.tr(option.id)
++    description: tab.tr(option.id + "_desc")
++    searchKeywords: "hyprland windows окна " + option.key + " " + option.id + " " + (option.choices ? option.choices.join(" ") : "")
++    icon: option.toggle ? "󰒓" : "󰖲"
++
++    Toggle {
++        id: toggle
++        visible: row.option.toggle === true
++        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
++        enabled: row.controlEnabled
++        accentColor: ThemeBackend.mauve
++        baseColor: ThemeBackend.surface1
++        handleColor: ThemeBackend.crust
++        handleOffColor: ThemeBackend.text
++        onToggled: function(value) { row.tab.change(row.option.key, value); }
++    }
++
++    Binding {
++        target: toggle
++        property: "checked"
++        value: row.tab.values[row.option.key] === true
++    }
++
++    Dropdown {
++        id: choice
++        visible: !!row.option.choices
++        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
++        implicitWidth: row.s(row.rootObj.compact ? 150 : 220)
++        implicitHeight: row.s(34)
++        enabled: row.controlEnabled
++        options: row.option.choices ? row.option.choices.map(function(key) { return row.tab.tr("blur_" + key); }) : []
++        accentColor: ThemeBackend.mauve
++        baseColor: ThemeBackend.surface0
++        dropdownColor: ThemeBackend.surface0
++        hoverColor: ThemeBackend.surface1
++        textColor: ThemeBackend.text
++        activeTextColor: ThemeBackend.crust
++        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
++        fontFamily: ThemeBackend.fontFamily
++        fontPixelSize: row.s(11)
++        onValueChanged: function(index, value) {
++            if (row.option.choices && index >= 0) row.tab.change(row.option.key, row.option.choices[index]);
++        }
++    }
++
++    Binding {
++        target: choice
++        property: "currentIndex"
++        value: row.option.choices ? Math.max(0, row.option.choices.indexOf(row.tab.values[row.option.key])) : 0
++    }
++
++    RowLayout {
++        visible: row.option.toggle !== true && !row.option.choices
++        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
++        spacing: row.s(12)
++        opacity: row.controlEnabled ? 1 : 0.45
++        Draggable {
++            id: slider
++            implicitWidth: row.s(row.rootObj.compact ? 110 : 180)
++            implicitHeight: row.s(18)
++            enabled: row.controlEnabled
++            from: row.option.from || 0
++            to: row.option.to || 1
++            stepSize: 1
++            value: row.numericValue
++            alwaysShowHandle: true
++            showValueBubble: false
++            backgroundColor: ThemeBackend.surface0
++            accentColor: ThemeBackend.mauve
++            handleColor: ThemeBackend.text
++            handleBorderColor: ThemeBackend.mantle
++            valueFormatter: function(value) { return Math.round(value) + (row.option.unit || ""); }
++            onMoved: function(value) {
++                row.tab.change(row.option.key, Math.round(value) / row.scaleFactor);
++            }
++            onDragFinished: row.tab.flush()
++        }
++        Text {
++            Layout.preferredWidth: row.s(50)
++            text: Math.round(slider.effectiveValue) + (row.option.unit ? " " + row.option.unit : "")
++            horizontalAlignment: Text.AlignRight
++            color: ThemeBackend.text
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: row.s(12)
++        }
++    }
++}
+diff --git a/build/src/quickshell/guide/windows/WindowsTab.qml b/build/src/quickshell/guide/windows/WindowsTab.qml
+new file mode 100644
+index 0000000..5502519
+--- /dev/null
++++ b/build/src/quickshell/guide/windows/WindowsTab.qml
+@@ -0,0 +1,198 @@
++import QtQuick
++import QtQuick.Layouts
++import QtQuick.Controls
++import Quickshell
++import Quickshell.Io
++import "../../"
++import "../../reusables"
++import "../../reusables/guide"
++import ".."
++
++GuideTab {
++    id: page
++    property var values: ({})
++    property var pending: ({})
++    property bool ready: false
++    property bool customized: false
++    property bool failed: false
++    property string statusMessage: ""
++    property string currentAction: "state"
++    readonly property bool busy: bridge.running
++    readonly property string script: Caching.serpantinumDir + "/scripts/window-settings.py"
++    readonly property var groups: [
++        { key: "geometry", options: [
++            { key: "general.gaps_in", id: "gaps_in", from: 0, to: 40, unit: "px" },
++            { key: "general.gaps_out", id: "gaps_out", from: 0, to: 80, unit: "px" },
++            { key: "general.border_size", id: "border", from: 0, to: 10, unit: "px" },
++            { key: "decoration.rounding", id: "rounding", from: 0, to: 40, unit: "px" }
++        ]},
++        { key: "appearance", options: [
++            { key: "decoration.active_opacity", id: "active_opacity", from: 30, to: 100, percent: true, unit: "%" },
++            { key: "decoration.inactive_opacity", id: "inactive_opacity", from: 30, to: 100, percent: true, unit: "%" },
++            { key: "decoration.shadow.enabled", id: "shadow", toggle: true }
++        ]},
++        { key: "glow_group", options: [
++            { key: "decoration.glow.enabled", id: "glow", toggle: true },
++            { key: "glowOpacity", id: "glow_opacity", from: 0, to: 100, unit: "%", depends: "decoration.glow.enabled" },
++            { key: "decoration.glow.range", id: "glow_range", from: 1, to: 30, unit: "px", depends: "decoration.glow.enabled" }
++        ]},
++        { key: "blur_group", options: [
++            { key: "decoration.blur.enabled", id: "blur", toggle: true },
++            { key: "decoration.blur.variant", id: "blur_variant", choices: ["kawase", "frost", "ripple", "drops", "water", "fluid_jar", "prism", "heat_shimmer", "acrylic", "aurora", "haze"], depends: "decoration.blur.enabled" },
++            { key: "decoration.blur.size", id: "blur_size", from: 1, to: 20, unit: "px", depends: "decoration.blur.enabled" },
++            { key: "decoration.blur.passes", id: "blur_passes", from: 1, to: 6, unit: "", depends: "decoration.blur.enabled" }
++        ]},
++        { key: "wobble_group", options: [
++            { key: "decoration.wobble.enabled", id: "wobble", toggle: true },
++            { key: "decoration.wobble.intensity", id: "wobble_intensity", from: 0, to: 200, percent: true, unit: "%", depends: "decoration.wobble.enabled" }
++        ]},
++        { key: "animations", options: [
++            { key: "animations.enabled", id: "animations_enabled", toggle: true },
++            { key: "animationSpeed", id: "animation_speed", from: 50, to: 200, unit: "%", depends: "animations.enabled" }
++        ]}
++    ]
++
++    function tr(key) { return I18n.t("windows." + key); }
++    function run(action, patch) {
++        currentAction = action;
++        bridge.command = ["python3", script, action];
++        if (patch) bridge.command = ["python3", script, action, JSON.stringify(patch)];
++        bridge.running = true;
++    }
++    function change(key, value) {
++        if (!ready || values[key] === value) return;
++        let next = Object.assign({}, values); next[key] = value; values = next;
++        let queue = Object.assign({}, pending); queue[key] = value; pending = queue;
++        failed = false;
++        statusMessage = tr("saving");
++        debounce.restart();
++    }
++    function flush() {
++        if (bridge.running || Object.keys(pending).length === 0) return;
++        let patch = pending; pending = ({});
++        run("set", patch);
++    }
++    function refresh() {
++        if (!bridge.running && Object.keys(pending).length === 0) run("state");
++    }
++    function reset() {
++        if (bridge.running) return;
++        debounce.stop(); pending = ({});
++        run("reset");
++    }
++
++    Timer { id: debounce; interval: 140; onTriggered: page.flush() }
++    Process {
++        id: bridge
++        stdout: StdioCollector {
++            onStreamFinished: {
++                try {
++                    let result = JSON.parse(text);
++                    if (!result.ok) throw new Error(result.error);
++                    page.values = Object.assign({}, result.values, page.pending);
++                    page.customized = result.customized;
++                    page.ready = true;
++                    page.failed = false;
++                    page.statusMessage = Object.keys(page.pending).length > 0 ? page.tr("saving")
++                        : (page.currentAction === "reset" ? page.tr("restored") : page.tr("autosave"));
++                } catch (error) {
++                    page.failed = true;
++                    page.statusMessage = page.tr("error") + ": " + error.message;
++                    // Keep unsent edits available; the bridge rolls back failed writes.
++                }
++            }
++        }
++        onExited: Qt.callLater(function() {
++            if (Object.keys(page.pending).length > 0) page.flush();
++        })
++    }
++    Component.onCompleted: refresh()
++    onVisibleChanged: if (visible) refresh()
++
++    ColumnLayout {
++        anchors.fill: parent
++        anchors.margins: rootObj.s(8)
++        spacing: rootObj.s(10)
++
++        RowLayout {
++            Layout.fillWidth: true
++            spacing: rootObj.s(12)
++            ColumnLayout {
++                Layout.fillWidth: true
++                spacing: rootObj.s(4)
++                Text {
++                    text: page.tr("title")
++                    color: ThemeBackend.text
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: rootObj.s(20)
++                    font.bold: true
++                }
++                Text {
++                    Layout.fillWidth: true
++                    text: page.statusMessage || page.tr("loading")
++                    color: page.failed ? ThemeBackend.red : ThemeBackend.subtext0
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: rootObj.s(11)
++                    wrapMode: Text.Wrap
++                }
++            }
++            ClickButton {
++                visible: page.failed
++                buttonText: page.tr("retry")
++                implicitHeight: rootObj.s(34)
++                enabled: !page.busy
++                onClicked: page.refresh()
++            }
++            ClickButton {
++                buttonText: page.tr("reset")
++                buttonIcon: "󰑐"
++                implicitHeight: rootObj.s(34)
++                enabled: page.ready && !page.busy && (page.customized || Object.keys(page.pending).length > 0)
++                onClicked: page.reset()
++            }
++        }
++
++        Flickable {
++            id: flick
++            Layout.fillWidth: true
++            Layout.fillHeight: true
++            contentHeight: column.implicitHeight
++            clip: true
++            boundsBehavior: Flickable.StopAtBounds
++            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
++            ColumnLayout {
++                id: column
++                width: flick.width
++                spacing: rootObj.s(8)
++                Repeater {
++                    model: page.groups
++                    delegate: ColumnLayout {
++                        id: group
++                        required property var modelData
++                        Layout.fillWidth: true
++                        spacing: rootObj.s(6)
++                        Text {
++                            Layout.topMargin: rootObj.s(6)
++                            Layout.leftMargin: rootObj.s(10)
++                            text: page.tr(group.modelData.key)
++                            color: ThemeBackend.mauve
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: rootObj.s(12)
++                            font.bold: true
++                        }
++                        SettingsBlob {
++                            Repeater {
++                                model: group.modelData.options
++                                delegate: WindowOption {
++                                    required property var modelData
++                                    tab: page
++                                    option: modelData
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
+diff --git a/build/src/quickshell/guide/windows/qmldir b/build/src/quickshell/guide/windows/qmldir
+new file mode 100644
+index 0000000..0703e7d
+--- /dev/null
++++ b/build/src/quickshell/guide/windows/qmldir
+@@ -0,0 +1,2 @@
++WindowsTab 1.0 WindowsTab.qml
++WindowOption 1.0 WindowOption.qml
+diff --git a/build/src/quickshell/overview/WorkspaceCard.qml b/build/src/quickshell/overview/WorkspaceCard.qml
+new file mode 100644
+index 0000000..589ca71
+--- /dev/null
++++ b/build/src/quickshell/overview/WorkspaceCard.qml
+@@ -0,0 +1,138 @@
++import QtQuick
++import Quickshell
++import Quickshell.Wayland
++import Quickshell.Hyprland
++import "../"
++
++Rectangle {
++    id: card
++    required property var overview
++    required property var group
++    property real previewHeight: width * .625
++    property string hoveredTitle: ""
++    readonly property bool current: Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === group.id
++    readonly property bool selected: overview.selectedWorkspaceId === group.id
++    height: previewHeight + 46
++    radius: 18
++    color: ThemeBackend.crust
++    border.width: selected ? 3 : 1
++    border.color: selected ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.text, .16)
++
++    Rectangle {
++        id: desktop
++        anchors.top: parent.top
++        anchors.left: parent.left
++        anchors.right: parent.right
++        anchors.margins: 8
++        height: card.previewHeight - 8
++        radius: 12
++        color: ThemeBackend.base
++        clip: true
++        readonly property var monitor: card.group.monitor
++        readonly property real logicalWidth: monitor ? monitor.width / Math.max(1, monitor.scale) : 1920
++        readonly property real logicalHeight: monitor ? monitor.height / Math.max(1, monitor.scale) : 1200
++
++        MouseArea { anchors.fill: parent; onClicked: card.overview.selectWorkspace(card.group.id) }
++
++        Repeater {
++            model: card.group.windows
++            delegate: Rectangle {
++                id: tile
++                required property var modelData
++                readonly property var raw: modelData.lastIpcObject || {}
++                readonly property var position: raw.at || [0, 0]
++                readonly property var size: raw.size || [desktop.logicalWidth, desktop.logicalHeight]
++                readonly property real nx: Math.max(0, position[0] - (desktop.monitor ? desktop.monitor.x : 0))
++                readonly property real ny: Math.max(0, position[1] - (desktop.monitor ? desktop.monitor.y : 0))
++                x: Math.min(desktop.width - 36, nx / desktop.logicalWidth * desktop.width)
++                y: Math.min(desktop.height - 28, ny / desktop.logicalHeight * desktop.height)
++                width: Math.max(36, Math.min(desktop.width - x, size[0] / desktop.logicalWidth * desktop.width))
++                height: Math.max(28, Math.min(desktop.height - y, size[1] / desktop.logicalHeight * desktop.height))
++                radius: 7
++                color: ThemeBackend.surface0
++                border.width: pointer.containsMouse ? 3 : 1
++                border.color: pointer.containsMouse ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.text, .12)
++                clip: true
++
++                ScreencopyView {
++                    id: stream
++                    anchors.fill: parent
++                    anchors.margins: 2
++                    captureSource: card.overview.open ? tile.modelData.wayland : null
++                    live: card.overview.open
++                    paintCursor: false
++                }
++                Column {
++                    anchors.centerIn: parent
++                    width: parent.width - 20
++                    spacing: 6
++                    visible: !stream.hasContent
++                    Text {
++                        width: parent.width
++                        text: tile.modelData.wayland ? tile.modelData.wayland.appId : ""
++                        color: ThemeBackend.mauve
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 12
++                        horizontalAlignment: Text.AlignHCenter
++                        elide: Text.ElideRight
++                    }
++                    Text {
++                        width: parent.width
++                        text: tile.modelData.title || ""
++                        color: ThemeBackend.text
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 11
++                        horizontalAlignment: Text.AlignHCenter
++                        elide: Text.ElideRight
++                    }
++                }
++                Rectangle {
++                    anchors.fill: parent
++                    radius: 7
++                    color: "transparent"
++                    border.width: pointer.containsMouse ? 3 : 0
++                    border.color: ThemeBackend.mauve
++                }
++                MouseArea {
++                    id: pointer
++                    anchors.fill: parent
++                    hoverEnabled: true
++                    cursorShape: Qt.PointingHandCursor
++                    onEntered: card.hoveredTitle = tile.modelData.title || ""
++                    onExited: card.hoveredTitle = ""
++                    onClicked: card.overview.selectWindow(tile.modelData.address)
++                }
++            }
++        }
++    }
++    Rectangle {
++        x: 16; y: card.previewHeight - 4
++        width: (card.width - 32) * card.overview.hoverProgress
++        height: 3; radius: 1.5
++        color: ThemeBackend.mauve
++        visible: card.overview.hoveredWorkspaceId === card.group.id
++    }
++    Rectangle {
++        x: 14; y: parent.height - 32
++        width: 24; height: 22; radius: 7
++        color: current ? ThemeBackend.mauve : ThemeBackend.surface1
++        Text {
++            anchors.centerIn: parent
++            text: card.group.id > 0 ? card.group.id : "S"
++            color: card.current ? ThemeBackend.crust : ThemeBackend.text
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: 12
++            font.bold: true
++        }
++    }
++    Text {
++        x: 48; y: parent.height - 32
++        height: 22; width: parent.width - 66
++        verticalAlignment: Text.AlignVCenter
++        text: card.hoveredTitle || ((card.overview.russian ? "Рабочий стол " : "Workspace ") + (card.group.id > 0 ? card.group.name : card.group.name.replace("special:", "")) + " · " + card.group.windows.length)
++        color: ThemeBackend.text
++        font.family: ThemeBackend.fontFamily
++        font.pixelSize: 12
++        elide: Text.ElideRight
++    }
++}
+diff --git a/build/src/quickshell/overview/WorkspaceOverview.qml b/build/src/quickshell/overview/WorkspaceOverview.qml
+new file mode 100644
+index 0000000..fa29ad8
+--- /dev/null
++++ b/build/src/quickshell/overview/WorkspaceOverview.qml
+@@ -0,0 +1,364 @@
++import QtQuick
++import QtQuick.Effects
++import Quickshell
++import Quickshell.Io
++import Quickshell.Wayland
++import Quickshell.Hyprland
++import "../"
++
++Item {
++    id: root
++    property bool open: false
++    property bool held: false
++    property bool longTriggered: false
++    property bool latched: false
++    property var groups: []
++    property var targetScreen: null
++    property string snapshotUrl: ""
++    property string pendingAddress: ""
++    property int selectedWorkspaceId: 0
++    property int hoveredWorkspaceId: 0
++    property bool keyboardNavigated: false
++    property real hoverProgress: 0
++    property bool pointerInitialized: false
++    property point lastPointerPosition: Qt.point(0, 0)
++    readonly property int hoverDelay: 1000
++    readonly property string snapshotPath: Caching.runDir + "/workspace-overview.png"
++    readonly property bool russian: Config.getSetting("general", {}).language === "ru"
++
++    function press() {
++        if (held || open) return;
++        held = true; longTriggered = false; latched = false;
++        holdTimer.restart();
++    }
++    function releaseTab() {
++        if (!held) return;
++        held = false;
++        if (!longTriggered) {
++            holdTimer.stop();
++            Hyprland.dispatch('hl.dsp.focus({ workspace = "previous" })');
++        }
++        // After a long press the overview stays open while Super is held.
++    }
++    function modifierReleased() {
++        if (!held && !longTriggered) return;
++        if (!longTriggered) releaseTab();
++        else if (open && keyboardNavigated && selectedWorkspaceId !== 0) selectWorkspace(selectedWorkspaceId);
++        else cancel();
++    }
++    function clearHover() {
++        hoverTimer.stop();
++        hoverAnimation.stop();
++        hoveredWorkspaceId = 0;
++        hoverProgress = 0;
++    }
++    function hoverWorkspace(id) {
++        if (!open || hoveredWorkspaceId === id) return;
++        clearHover();
++        selectedWorkspaceId = id;
++        hoveredWorkspaceId = id;
++        keyboardNavigated = false;
++        hoverAnimation.start();
++        hoverTimer.start();
++    }
++    function pointerMoved(position) {
++        if (!open) return;
++        // Mapping the overlay and rebuilding cards must not override keyboard selection.
++        if (!pointerInitialized) {
++            pointerInitialized = true;
++            lastPointerPosition = position;
++            return;
++        }
++        if (position.x === lastPointerPosition.x && position.y === lastPointerPosition.y) return;
++        lastPointerPosition = position;
++        for (let i = 0; i < cardRepeater.count; i++) {
++            let card = cardRepeater.itemAt(i);
++            if (!card) continue;
++            let origin = card.mapToItem(keyboard, 0, 0);
++            if (position.x >= origin.x && position.x < origin.x + card.width &&
++                    position.y >= origin.y && position.y < origin.y + card.height) {
++                hoverWorkspace(card.group.id);
++                return;
++            }
++        }
++        clearHover();
++    }
++    function navigate(dx, dy) {
++        if (!open || groups.length === 0) return;
++        clearHover();
++        let index = groups.findIndex(function(g) { return g.id === selectedWorkspaceId; });
++        if (index < 0) index = 0;
++        const step = dy !== 0 ? dy * stage.cols : dx;
++        const next = Math.max(0, Math.min(groups.length - 1, index + step));
++        selectedWorkspaceId = groups[next].id;
++        keyboardNavigated = true;
++    }
++    function cancel() {
++        holdTimer.stop();
++        clearHover();
++        open = false; held = false; longTriggered = false; latched = false;
++        selectedWorkspaceId = 0; keyboardNavigated = false;
++        pointerInitialized = false;
++        snapshotUrl = "";
++        groups = [];
++        if (!capture.running) Quickshell.execDetached(["rm", "-f", snapshotPath]);
++    }
++    function showOverview() {
++        if (open || capture.running) return;
++        longTriggered = true;
++        targetScreen = Quickshell.cursorScreen || Quickshell.screens[0] || null;
++        if (!targetScreen) { cancel(); return; }
++        Hyprland.refreshToplevels();
++        capture.command = ["grim", "-o", targetScreen.name, snapshotPath];
++        capture.running = true;
++    }
++    function rebuild() {
++        if (!open && !longTriggered) return;
++        let workspaces = {};
++        for (let top of Hyprland.toplevels.values) {
++            if (!top || !top.workspace || !top.address) continue;
++            let raw = top.lastIpcObject || {};
++            if (raw.mapped === false) continue;
++            let ws = top.workspace;
++            let id = String(ws.id);
++            if (!workspaces[id]) workspaces[id] = { id: ws.id, name: ws.name, monitor: top.monitor, windows: [] };
++            workspaces[id].windows.push(top);
++        }
++        let list = Object.values(workspaces);
++        list.sort(function(a, b) { return (a.id < 0 ? 100000 - a.id : a.id) - (b.id < 0 ? 100000 - b.id : b.id); });
++        for (let group of list) group.windows.sort(function(a, b) {
++            let ar = a.lastIpcObject || {}, br = b.lastIpcObject || {};
++            return Number(!!ar.floating) - Number(!!br.floating) || Number(a.activated) - Number(b.activated);
++        });
++        groups = list;
++        if (!list.some(function(g) { return g.id === selectedWorkspaceId; })) {
++            clearHover();
++            let current = Hyprland.focusedWorkspace;
++            let initial = list.find(function(g) { return current && g.id === current.id; });
++            selectedWorkspaceId = initial ? initial.id : (list.length ? list[0].id : 0);
++        }
++    }
++    function selectWindow(address) {
++        let clean = String(address).replace(/^0x/, "");
++        if (!/^[0-9a-fA-F]+$/.test(clean)) return;
++        if (!Hyprland.toplevels.values.some(function(t) { return String(t.address).replace(/^0x/, "") === clean; })) return;
++        pendingAddress = "address:0x" + clean;
++        cancel();
++        focusTimer.restart();
++    }
++    function selectWorkspace(id) {
++        cancel();
++        Qt.callLater(function() { Hyprland.dispatch('hl.dsp.focus({ workspace = ' + JSON.stringify(String(id)) + ' })'); });
++    }
++
++    GlobalShortcut {
++        appid: "serpantinum"
++        name: "closePanels"
++        description: "Dismiss panels on a workspace shortcut"
++        onPressed: ShellRouter.closeAll()
++    }
++    GlobalShortcut {
++        appid: "serpantinum"
++        name: "workspaceOverview"
++        description: "Previous workspace / workspace overview"
++        onPressed: root.press()
++        onReleased: root.releaseTab()
++    }
++    GlobalShortcut {
++        appid: "serpantinum"
++        name: "overviewModifierRelease"
++        description: "Activate keyboard selection or close overview when Super is released"
++        onPressed: root.modifierReleased()
++        onReleased: root.modifierReleased()
++    }
++    IpcHandler {
++        target: "workspaceOverview"
++        function press(): void { root.press(); }
++        function release(): void { root.releaseTab(); }
++        function modifierRelease(): void { root.modifierReleased(); }
++        function openOverview(): void { root.latched = true; root.showOverview(); }
++        function close(): void { root.cancel(); }
++        function select(address: string): void { root.selectWindow(address); }
++        function status(): string {
++            let ready = 0;
++            function count(item) {
++                if (item.hasContent === true) ready++;
++                if (item.children) for (let child of item.children) count(child);
++            }
++            count(panel.contentItem);
++            return JSON.stringify({open: root.open, held: root.held, longPress: root.longTriggered,
++                capturing: capture.running, shortcutsInhibited: inhibitor.active, previewsReady: ready,
++                selectedWorkspace: root.selectedWorkspaceId, hoveredWorkspace: root.hoveredWorkspaceId,
++                hoverProgress: root.hoverProgress, keyboardNavigated: root.keyboardNavigated,
++                workspaces: root.groups.map(function(g) { return {id: g.id, windows: g.windows.length}; })});
++        }
++    }
++    Timer { id: holdTimer; interval: 230; onTriggered: root.showOverview() }
++    Timer {
++        id: hoverTimer; interval: root.hoverDelay
++        onTriggered: {
++            let id = root.hoveredWorkspaceId;
++            if (root.open && id !== 0 && root.groups.some(function(g) { return g.id === id; })) root.selectWorkspace(id);
++        }
++    }
++    NumberAnimation { id: hoverAnimation; target: root; property: "hoverProgress"; from: 0; to: 1; duration: root.hoverDelay }
++    Timer {
++        id: focusTimer; interval: 45
++        onTriggered: {
++            let address = root.pendingAddress; root.pendingAddress = "";
++            Hyprland.dispatch('hl.dsp.focus({ window = ' + JSON.stringify(address) + ' })');
++        }
++    }
++    Timer { id: refreshTimer; interval: 90; onTriggered: root.rebuild() }
++    Process {
++        id: capture
++        onExited: function(code, status) {
++            if (!root.longTriggered) { Quickshell.execDetached(["rm", "-f", root.snapshotPath]); return; }
++            root.snapshotUrl = code === 0 ? "file://" + root.snapshotPath + "?v=" + Date.now() : "";
++            root.rebuild();
++            root.open = true;
++            refreshTimer.restart();
++            Qt.callLater(function() { keyboard.forceActiveFocus(); });
++        }
++    }
++    Connections {
++        target: Hyprland
++        function onRawEvent(event) {
++            if (root.open && /^(openwindow|closewindow|movewindow|movewindowv2|activewindow|activewindowv2|windowtitle|windowtitlev2|workspace|workspacev2|monitoradded|monitorremoved)$/.test(event.name)) {
++                Hyprland.refreshToplevels(); refreshTimer.restart();
++            }
++        }
++    }
++
++    PanelWindow {
++        id: panel
++        visible: root.open
++        screen: root.targetScreen
++        color: "transparent"
++        anchors { top: true; bottom: true; left: true; right: true }
++        exclusionMode: ExclusionMode.Ignore
++        WlrLayershell.namespace: "serpantinum-workspace-overview"
++        WlrLayershell.layer: WlrLayer.Overlay
++        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
++
++        ShortcutInhibitor { id: inhibitor; window: panel; enabled: root.open }
++
++        Item {
++            id: keyboard
++            anchors.fill: parent
++            focus: true
++            HoverHandler {
++                id: overviewHover
++                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
++                onPointChanged: {
++                    if (hovered) root.pointerMoved(point.position);
++                }
++                onHoveredChanged: {
++                    if (hovered) root.pointerMoved(point.position);
++                    else root.clearHover();
++                }
++            }
++            Keys.onPressed: function(event) {
++                if ((event.modifiers & Qt.MetaModifier) && event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
++                    root.selectWorkspace(event.key === Qt.Key_0 ? 10 : event.key - Qt.Key_0);
++                    event.accepted = true;
++                }
++                else if (event.key === Qt.Key_Escape) { root.cancel(); event.accepted = true; }
++                else if (event.key === Qt.Key_Left) { root.navigate(-1, 0); event.accepted = true; }
++                else if (event.key === Qt.Key_Right) { root.navigate(1, 0); event.accepted = true; }
++                else if (event.key === Qt.Key_Up) { root.navigate(0, -1); event.accepted = true; }
++                else if (event.key === Qt.Key_Down) { root.navigate(0, 1); event.accepted = true; }
++            }
++            Keys.onReleased: function(event) {
++                if (event.isAutoRepeat) return;
++                if (event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L || event.key === Qt.Key_Super_R) {
++                    root.modifierReleased(); event.accepted = true;
++                } else if (event.key === Qt.Key_Tab) { root.releaseTab(); event.accepted = true; }
++            }
++
++            Image {
++                id: frozenDesktop
++                anchors.fill: parent
++                source: root.snapshotUrl
++                cache: false
++                fillMode: Image.PreserveAspectCrop
++                visible: false
++            }
++            MultiEffect {
++                anchors.fill: parent
++                source: frozenDesktop
++                blurEnabled: true
++                blurMax: 32
++                blur: 0.45
++                saturation: -0.12
++                autoPaddingEnabled: false
++            }
++            Rectangle { anchors.fill: parent; color: Qt.alpha(ThemeBackend.base, 0.64) }
++            MouseArea { anchors.fill: parent; onClicked: root.cancel() }
++
++            Column {
++                id: heading
++                anchors.top: parent.top
++                anchors.topMargin: Math.max(32, panel.height * .055)
++                anchors.horizontalCenter: parent.horizontalCenter
++                spacing: 10
++                Text {
++                    anchors.horizontalCenter: parent.horizontalCenter
++                    text: root.russian ? "Рабочие столы" : "Workspaces"
++                    color: ThemeBackend.text
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: 28
++                    font.bold: true
++                }
++                Text {
++                    anchors.horizontalCenter: parent.horizontalCenter
++                    text: root.russian ? "Наведение 1 с — открыть стол · Стрелки → отпустите Super · Esc — закрыть" : "Hover 1 s to open · Arrows, then release Super · Esc to close"
++                    color: ThemeBackend.subtext0
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: 13
++                }
++            }
++
++            Item {
++                id: stage
++                anchors.top: heading.bottom
++                anchors.topMargin: 34
++                anchors.bottom: parent.bottom
++                anchors.bottomMargin: 48
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.margins: 48
++                readonly property int cols: Math.max(1, Math.min(3, Math.ceil(Math.sqrt(root.groups.length * 1.5))))
++                readonly property int rows: Math.max(1, Math.ceil(root.groups.length / cols))
++                readonly property real ratio: root.targetScreen ? root.targetScreen.width / root.targetScreen.height : 1.6
++                readonly property real cardWidth: Math.max(160, Math.min(760, (width - (cols - 1) * 24) / cols, ((height - (rows - 1) * 24) / rows - 46) * ratio))
++                Grid {
++                    id: cards
++                    columns: stage.cols
++                    spacing: 24
++                    anchors.centerIn: parent
++                    Repeater {
++                        id: cardRepeater
++                        model: root.open ? root.groups : []
++                        delegate: WorkspaceCard {
++                            required property var modelData
++                            overview: root
++                            group: modelData
++                            width: stage.cardWidth
++                            previewHeight: width / stage.ratio
++                        }
++                    }
++                }
++                Text {
++                    anchors.centerIn: parent
++                    visible: root.groups.length === 0
++                    text: root.russian ? "Нет открытых окон" : "No open windows"
++                    color: ThemeBackend.subtext0
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: 20
++                }
++            }
++        }
++    }
++    Component.onDestruction: Quickshell.execDetached(["rm", "-f", snapshotPath])
++}
+diff --git a/build/src/quickshell/overview/qmldir b/build/src/quickshell/overview/qmldir
+new file mode 100644
+index 0000000..c92bfd7
+--- /dev/null
++++ b/build/src/quickshell/overview/qmldir
+@@ -0,0 +1,2 @@
++WorkspaceOverview 1.0 WorkspaceOverview.qml
++WorkspaceCard 1.0 WorkspaceCard.qml
+diff --git a/official/src/quickshell/qmldir b/build/src/quickshell/qmldir
+index 375510c..aeb9dd3 100644
+--- a/official/src/quickshell/qmldir
++++ b/build/src/quickshell/qmldir
+@@ -108,3 +108,5 @@ singleton WidgetSync 1.0 singletons/widgetcontrols/WidgetSync.qml
+ singleton DesktopMenuController 1.0 singletons/widgetcontrols/DesktopMenuController.qml
+ singleton DockAppMenuController 1.0 singletons/widgetcontrols/DockAppMenuController.qml
+ singleton ShellRouter 1.0 singletons/widgetcontrols/ShellRouter.qml
++
++WorkspaceOverview 1.0 overview/WorkspaceOverview.qml
+diff --git a/official/src/quickshell/reusables/inputs/Switch.qml b/build/src/quickshell/reusables/inputs/Switch.qml
+index 2edf494..454b61e 100644
+--- a/official/src/quickshell/reusables/inputs/Switch.qml
++++ b/build/src/quickshell/reusables/inputs/Switch.qml
+@@ -10,6 +10,7 @@ Item {
+     implicitHeight: 32
+ 
+     property var options: ["x", "y"]
++    property var optionTooltips: []
+     property int currentIndex: 0
+ 
+     property color accentColor: ThemeBackend.blue
+@@ -282,6 +283,25 @@ Item {
+                         hoverEnabled: true
+                         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+ 
++                        ToolTip {
++                            id: optionTooltip
++                            visible: optionMa.containsMouse && root.optionTooltips.length > optionItem.index
++                            delay: 500
++                            text: root.optionTooltips[optionItem.index] || ""
++                            padding: 8
++                            contentItem: Text {
++                                text: optionTooltip.text
++                                font.family: ThemeBackend.fontFamily
++                                font.pixelSize: 12
++                                color: ThemeBackend.text
++                            }
++                            background: Rectangle {
++                                color: ThemeBackend.base
++                                radius: Math.min(root.cornerRadius, 8)
++                                border.color: ThemeBackend.surface1
++                            }
++                        }
++
+                         onClicked: {
+                             if (!root.enabled) return;
+                             if (root.currentIndex !== optionItem.index) {
+diff --git a/build/src/quickshell/syspanel/MixerStream.qml b/build/src/quickshell/syspanel/MixerStream.qml
+new file mode 100644
+index 0000000..56e6da5
+--- /dev/null
++++ b/build/src/quickshell/syspanel/MixerStream.qml
+@@ -0,0 +1,161 @@
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import Quickshell.Io
++import Quickshell.Services.Pipewire
++import "../"
++import "../reusables"
++
++Rectangle {
++    id: root
++    required property var panel
++    required property var node
++    property bool microphone: false
++    property var playbackOutputs: []
++    readonly property var audio: node ? node.audio : null
++    readonly property bool muted: audio ? audio.muted : false
++    readonly property var playbackOutput: microphone ? null : playbackOutputs.find(output =>
++        Pipewire.linkGroups.values.some(link => link.source === root.node && link.target === output.node))
++    property bool outputChangeFailed: false
++    implicitHeight: panel.s(70)
++    radius: panel.s(12)
++    color: Qt.alpha(ThemeBackend.surface1, 0.65)
++
++    Process {
++        id: moveOutput
++        onExited: exitCode => { root.outputChangeFailed = exitCode !== 0; }
++    }
++
++    ColumnLayout {
++        anchors.fill: parent
++        anchors.margins: root.panel.s(10)
++        spacing: root.panel.s(6)
++        RowLayout {
++            spacing: root.panel.s(8)
++            IconButton {
++                size: root.panel.s(25)
++                cornerRadius: root.panel.s(8)
++                buttonIcon: root.microphone ? (root.muted ? "󰍭" : "󰍬") : (root.muted ? "󰖁" : "󰕾")
++                iconFontSize: root.panel.s(15)
++                accentColor: ThemeBackend.surface2
++                textColor: root.muted ? ThemeBackend.overlay0 : root.panel.volColor
++                onClicked: Audio.toggleMute(root.node)
++            }
++            Text {
++                Layout.fillWidth: true
++                text: root.microphone ? "Микрофон" : Audio.getNodeAppName(root.node)
++                elide: Text.ElideRight
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: root.panel.s(12)
++                font.weight: Font.DemiBold
++                color: ThemeBackend.text
++            }
++            ClickButton {
++                id: outputButton
++                visible: !root.microphone
++                enabled: root.node !== null && root.playbackOutputs.length > 0 && !moveOutput.running
++                Layout.preferredHeight: root.panel.s(25)
++                maxWidth: root.panel.s(170)
++                cornerRadius: root.panel.s(8)
++                buttonText: root.outputChangeFailed ? "Ошибка вывода" : (root.playbackOutput?.label ?? "Устройство вывода")
++                buttonIcon: "󰅀"
++                textFontSize: root.panel.s(10)
++                accentColor: ThemeBackend.surface2
++                textColor: ThemeBackend.subtext0
++                Accessible.role: Accessible.Button
++                Accessible.name: "Устройство вывода — " + Audio.getNodeAppName(root.node)
++                Accessible.onPressAction: clicked()
++                onClicked: {
++                    root.outputChangeFailed = false;
++                    outputMenu.open();
++                }
++
++                Menu {
++                    id: outputMenu
++                    y: outputButton.height
++                    width: root.panel.s(225)
++                    margins: root.panel.s(6)
++                    padding: root.panel.s(5)
++                    background: Rectangle {
++                        color: ThemeBackend.surface0
++                        border.color: ThemeBackend.surface2
++                        radius: root.panel.s(8)
++                    }
++
++                    Instantiator {
++                        model: root.playbackOutputs
++                        onObjectAdded: (index, item) => outputMenu.insertItem(index, item)
++                        onObjectRemoved: (index, item) => outputMenu.removeItem(item)
++                        delegate: MenuItem {
++                            id: choice
++                            required property var modelData
++                            readonly property bool selected: root.playbackOutput === modelData
++                            text: modelData.label
++                            implicitHeight: root.panel.s(29)
++                            leftPadding: root.panel.s(8)
++                            rightPadding: leftPadding
++                            contentItem: Text {
++                                text: (choice.selected ? "✓  " : "") + choice.text
++                                font.family: ThemeBackend.fontFamily
++                                font.pixelSize: root.panel.s(11)
++                                color: ThemeBackend.text
++                                elide: Text.ElideRight
++                                verticalAlignment: Text.AlignVCenter
++                            }
++                            background: Rectangle {
++                                color: choice.highlighted ? ThemeBackend.surface2
++                                    : (choice.selected ? Qt.alpha(root.panel.volColor, 0.18) : "transparent")
++                                radius: root.panel.s(5)
++                            }
++                            onTriggered: {
++                                if (selected || !root.node || moveOutput.running) return;
++                                moveOutput.command = ["pw-metadata", "-n", "default", String(root.node.id),
++                                    "target.object", modelData.node.name, "Spa:String"];
++                                moveOutput.running = true;
++                            }
++                        }
++                    }
++                }
++            }
++            Text {
++                text: root.muted ? "Выкл." : Math.round(level.effectiveValue) + "%"
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: root.panel.s(11)
++                color: root.muted ? ThemeBackend.overlay0 : root.panel.volColor
++            }
++        }
++        Draggable {
++            id: level
++            Layout.fillWidth: true
++            implicitHeight: root.panel.s(10)
++            from: 0
++            to: 100
++            stepSize: 1
++            value: root.audio ? Math.round(root.audio.volume * 100) : 0
++            enabled: root.audio !== null
++            accentColor: root.muted ? ThemeBackend.surface2 : root.panel.volColor
++            backgroundColor: ThemeBackend.surface0
++            handleSize: root.panel.s(14)
++            cornerRadius: root.panel.s(5)
++            showValueBubble: false
++            onMoved: val => {
++                pending.target = Math.round(val);
++                if (!pending.running) pending.start();
++            }
++            onDragFinished: pending.flush()
++        }
++    }
++    Timer {
++        id: pending
++        interval: 50
++        property int target: -1
++        function flush() {
++            stop();
++            if (target < 0 || !root.audio) return;
++            if (target > 0 && root.audio.muted) root.audio.muted = false;
++            Audio.setVolume(root.node, target);
++            target = -1;
++        }
++        onTriggered: flush()
++    }
++}
+diff --git a/official/src/quickshell/syspanel/SystemPanel.qml b/build/src/quickshell/syspanel/SystemPanel.qml
+index 040def8..cecc75d 100644
+--- a/official/src/quickshell/syspanel/SystemPanel.qml
++++ b/build/src/quickshell/syspanel/SystemPanel.qml
+@@ -58,6 +58,74 @@ HostedPanel {
+         }
+     }
+ 
++    property string hardwareProfile: ""
++    property var hardwareProfileChoices: []
++    readonly property var profileDefinitions: [
++        { value: "low-power", icon: "󰌪", label: I18n.t("syspanel.profiles.power_saver") },
++        { value: "quiet", icon: "󰖁", label: I18n.t("syspanel.profiles.quiet", "Quiet") },
++        { value: "balanced", icon: "󰗑", label: I18n.t("syspanel.profiles.balanced") },
++        { value: "balanced-performance", icon: "󰓅", label: I18n.t("syspanel.profiles.performance") },
++        { value: "performance", icon: "󰜎", label: I18n.t("syspanel.profiles.turbo", "Turbo") }
++    ]
++    readonly property var availableProfiles: {
++        const choices = hardwareProfileChoices.length > 0 ? hardwareProfileChoices
++            : (PowerProfiles.hasPerformanceProfile ? ["low-power", "balanced", "performance"] : ["low-power", "balanced"]);
++        return profileDefinitions.filter(profile => choices.indexOf(profile.value) !== -1);
++    }
++    readonly property int hardwareProfileIndex: {
++        const current = hardwareProfile || (powerProfile === "power-saver" ? "low-power" : powerProfile);
++        return availableProfiles.findIndex(profile => profile.value === current);
++    }
++
++    function refreshHardwareProfile() {
++        if (!profileReader.running && !profileSetter.running) profileReader.running = true;
++    }
++
++    function acceptHardwareProfile(text, reportError) {
++        try {
++            const result = JSON.parse(text);
++            if (result.error) {
++                if (reportError) Quickshell.execDetached(["notify-send", "-a", "Serpantinum",
++                    I18n.t("syspanel.profiles.change_failed", "Could not change the power profile"), result.error]);
++                return;
++            }
++            hardwareProfileChoices = result.choices;
++            hardwareProfile = result.profile;
++            // Switch assigns currentIndex on clicks; restore the actual hardware state.
++            profileSwitch.currentIndex = hardwareProfileIndex;
++        } catch (error) {
++            console.warn("Could not read the Acer power profile:", error);
++        }
++    }
++
++    Process {
++        id: profileReader
++        command: ["python3", Caching.serpantinumDir + "/scripts/power-profile.py"]
++        stdout: StdioCollector {
++            onStreamFinished: {
++                if (!profileSetter.running) root.acceptHardwareProfile(text, false);
++            }
++        }
++    }
++
++    Process {
++        id: profileSetter
++        stdout: StdioCollector { onStreamFinished: root.acceptHardwareProfile(text, true) }
++        onExited: root.refreshHardwareProfile()
++    }
++
++    Timer {
++        interval: 1000
++        repeat: true
++        running: root.visible
++        onTriggered: root.refreshHardwareProfile()
++    }
++
++    Connections {
++        target: PowerProfiles
++        function onProfileChanged() { root.refreshHardwareProfile(); }
++    }
++
+     readonly property real sysVolume: Audio.sinkVolumePercent
+     readonly property bool sysMuted: Audio.sinkMuted
+     readonly property real sysBrightness: Brightness.value
+@@ -137,6 +205,7 @@ HostedPanel {
+     onVisibleChanged: {
+         NotificationManager.sysPanelOpen = visible;
+         if (visible) {
++            refreshHardwareProfile();
+             root.scheduleFocus();
+             resetAndPlayIntro();
+ 
+@@ -167,6 +236,7 @@ HostedPanel {
+     }
+ 
+     Component.onCompleted: {
++        refreshHardwareProfile();
+         hibernateCheck.running = true;
+         if (visible) {
+             NotificationManager.sysPanelOpen = true;
+@@ -543,6 +613,14 @@ HostedPanel {
+                     panel: root
+                 }
+ 
++                SystemPanelSensors {
++                    panel: root
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: root.s(92)
++                    opacity: root.introCore
++                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
++                }
++
+                 NotificationBox {
+                     id: notifsBox
+                     Layout.fillWidth: true
+@@ -722,45 +800,24 @@ HostedPanel {
+                         Switch {
+                             id: profileSwitch
+                             anchors.fill: parent
+-                            implicitWidth: root.isDesktop ? parent.width : (PowerProfiles.hasPerformanceProfile ? root.s(240) : root.s(162))
++                            implicitWidth: root.isDesktop ? parent.width : (root.availableProfiles.length > 2 ? root.s(240) : root.s(162))
+                             implicitHeight: root.isDesktop ? root.s(48) : root.s(52)
+                             cornerRadius: root.s(15)
+                             fontPixelSize: root.isDesktop ? root.s(14) : root.s(22)
+-                            options: {
+-                                if (root.isDesktop) {
+-                                    return PowerProfiles.hasPerformanceProfile
+-                                        ? ["󰌪 " + I18n.t("syspanel.profiles.power_saver"), "󰗑 " + I18n.t("syspanel.profiles.balanced"), "󰓅 " + I18n.t("syspanel.profiles.performance")]
+-                                        : ["󰌪 " + I18n.t("syspanel.profiles.power_saver"), "󰗑 " + I18n.t("syspanel.profiles.balanced")];
+-                                } else {
+-                                    return PowerProfiles.hasPerformanceProfile
+-                                        ? ["󰌪", "󰗑", "󰓅"]
+-                                        : ["󰌪", "󰗑"];
+-                                }
+-                            }
++                            options: root.availableProfiles.map(profile => root.isDesktop ? profile.icon + " " + profile.label : profile.icon)
++                            optionTooltips: root.availableProfiles.map(profile => profile.label)
++                            enabled: !profileSetter.running
+                             accentColor: Festive.decorations ? (root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)) : root.profileColor
+                             baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                             textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+                             activeTextColor: Festive.decorations ? (root.powerProfile === "balanced" ? Qt.darker(Festive.gold, 3.2) : Festive.cream) : ThemeBackend.crust
+-                            currentIndex: {
+-                                if (PowerProfiles.hasPerformanceProfile) {
+-                                    if (root.powerProfile === "power-saver") return 0;
+-                                    if (root.powerProfile === "balanced") return 1;
+-                                    return 2;
+-                                } else {
+-                                    if (root.powerProfile === "power-saver") return 0;
+-                                    return 1;
+-                                }
+-                            }
++                            currentIndex: root.hardwareProfileIndex
+ 
+                             onValueChanged: (idx, val) => {
+-                                if (PowerProfiles.hasPerformanceProfile) {
+-                                    if (idx === 0) PowerProfiles.profile = PowerProfile.PowerSaver;
+-                                    else if (idx === 1) PowerProfiles.profile = PowerProfile.Balanced;
+-                                    else PowerProfiles.profile = PowerProfile.Performance;
+-                                } else {
+-                                    if (idx === 0) PowerProfiles.profile = PowerProfile.PowerSaver;
+-                                    else PowerProfiles.profile = PowerProfile.Balanced;
+-                                }
++                                const profile = root.availableProfiles[idx];
++                                if (!profile) return;
++                                profileSetter.command = ["python3", Caching.serpantinumDir + "/scripts/power-profile.py", "--set", profile.value];
++                                profileSetter.running = true;
+                             }
+                         }
+ 
+diff --git a/build/src/quickshell/syspanel/SystemPanelMixer.qml b/build/src/quickshell/syspanel/SystemPanelMixer.qml
+new file mode 100644
+index 0000000..64324ed
+--- /dev/null
++++ b/build/src/quickshell/syspanel/SystemPanelMixer.qml
+@@ -0,0 +1,127 @@
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import "../"
++import "../reusables"
++
++ColumnLayout {
++    id: root
++    required property var panel
++    readonly property var streams: Audio.apps.filter(node => node.properties?.["media.class"] === "Stream/Output/Audio" && node.properties?.["application.name"] !== "Serpantinum audio")
++    readonly property var playbackOutputs: Audio.outputs.map(node => ({
++        node: node,
++        label: node.name === "serpantinum_sink" ? "Через эквалайзер"
++            : Audio.getNodeName(node).replace(/^.*HD Audio /, "").replace(/^Speaker$/, "Динамики")
++    }))
++    spacing: panel.s(8)
++
++    Text {
++        text: "УСТРОЙСТВО ВЫВОДА"
++        font.family: ThemeBackend.fontFamily
++        font.pixelSize: root.panel.s(9)
++        font.weight: Font.Bold
++        font.letterSpacing: 1
++        color: ThemeBackend.subtext0
++    }
++    Flickable {
++        Layout.fillWidth: true
++        Layout.preferredHeight: Math.min(outputs.implicitHeight, root.panel.s(86))
++        contentHeight: outputs.implicitHeight
++        clip: true
++        boundsBehavior: Flickable.StopAtBounds
++        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
++        ColumnLayout {
++            id: outputs
++            width: parent.width
++            spacing: root.panel.s(5)
++            Repeater {
++                model: root.playbackOutputs.filter(output => output.node.name !== "serpantinum_sink")
++                    .sort((a, b) => Number(b.node === Audio.defaultSink) - Number(a.node === Audio.defaultSink))
++                delegate: ClickButton {
++                    required property var modelData
++                    readonly property bool selected: Audio.defaultSink === modelData.node
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: root.panel.s(36)
++                    cornerRadius: root.panel.s(10)
++                    contentAlignment: Qt.AlignLeft
++                    buttonIcon: selected ? "󰄬" : "󰓃"
++                    buttonText: modelData.label
++                    textFontSize: root.panel.s(11)
++                    iconFontSize: root.panel.s(16)
++                    accentColor: selected ? Qt.alpha(root.panel.volColor, 0.18) : ThemeBackend.surface1
++                    textColor: selected ? root.panel.volColor : ThemeBackend.subtext0
++                    onClicked: Audio.setDefaultOutput(modelData.node)
++                }
++            }
++            Text {
++                visible: Audio.outputs.length === 0
++                text: "Нет подключённых устройств"
++                color: ThemeBackend.subtext0
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: root.panel.s(11)
++            }
++        }
++    }
++    RowLayout {
++        Layout.fillWidth: true
++        Text {
++            text: "ПРИЛОЖЕНИЯ"
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: root.panel.s(9)
++            font.weight: Font.Bold
++            font.letterSpacing: 1
++            color: ThemeBackend.subtext0
++        }
++        Item { Layout.fillWidth: true }
++        Text {
++            text: root.streams.length
++            color: root.panel.volColor
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: root.panel.s(10)
++        }
++    }
++    Flickable {
++        Layout.fillWidth: true
++        Layout.preferredHeight: Math.min(apps.implicitHeight, root.panel.s(220))
++        contentHeight: apps.implicitHeight
++        clip: true
++        boundsBehavior: Flickable.StopAtBounds
++        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
++        ColumnLayout {
++            id: apps
++            width: parent.width
++            spacing: root.panel.s(6)
++            Repeater {
++                model: root.streams
++                delegate: MixerStream {
++                    required property var modelData
++                    Layout.fillWidth: true
++                    panel: root.panel
++                    node: modelData
++                    playbackOutputs: root.playbackOutputs
++                }
++            }
++            Rectangle {
++                visible: root.streams.length === 0
++                Layout.fillWidth: true
++                implicitHeight: root.panel.s(55)
++                radius: root.panel.s(10)
++                color: Qt.alpha(ThemeBackend.surface1, 0.5)
++                Text {
++                    anchors.centerIn: parent
++                    text: "Здесь появятся приложения со звуком"
++                    color: ThemeBackend.subtext0
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: root.panel.s(11)
++                }
++            }
++        }
++    }
++    MixerStream {
++        Layout.fillWidth: true
++        visible: Audio.defaultSource !== null
++        panel: root.panel
++        node: Audio.defaultSource
++        microphone: true
++    }
++}
+diff --git a/build/src/quickshell/syspanel/SystemPanelPresentation.qml b/build/src/quickshell/syspanel/SystemPanelPresentation.qml
+new file mode 100644
+index 0000000..ba64119
+--- /dev/null
++++ b/build/src/quickshell/syspanel/SystemPanelPresentation.qml
+@@ -0,0 +1,189 @@
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import Quickshell
++import Quickshell.Hyprland
++import Quickshell.Wayland
++import "../"
++import "../reusables"
++
++ColumnLayout {
++    id: root
++    required property var panel
++    required property string displayMode
++    property string outputName: "HDMI-A-1"
++    property bool choosing: false
++    property bool chooseWindows: false
++    property HyprlandToplevel selectedWindow: null
++    property HyprlandWorkspace selectedWorkspace: null
++
++    readonly property var targetScreen: Quickshell.screens.find(screen => screen.name === outputName) ?? null
++    readonly property bool canPresent: displayMode === "extend" && targetScreen !== null
++    readonly property bool presenting: canPresent && (selectedWindow !== null || selectedWorkspace !== null)
++    readonly property var workspaces: Hyprland.workspaces.values
++        .filter(workspace => workspace.name && workspace.name !== "special" && !workspace.name.startsWith("special:"))
++        .sort((a, b) => a.id - b.id)
++    readonly property var windows: Hyprland.toplevels.values.filter(window => window.wayland
++        && !window.wayland.minimized && window.lastIpcObject.mapped !== false && !window.lastIpcObject.hidden)
++    readonly property var sourceChoices: chooseWindows ? windows : workspaces
++    readonly property var workspaceWindows: root.selectedWorkspace ? windows.filter(window =>
++        window.workspace === root.selectedWorkspace && (!root.selectedWorkspace.hasFullscreen
++            || window.lastIpcObject.fullscreen || window.lastIpcObject.allowedOverFullscreen)) : []
++
++    function stop() {
++        selectedWindow = null;
++        selectedWorkspace = null;
++    }
++
++    function begin(source) {
++        if (!canPresent || !sourceChoices.includes(source)) return;
++        if (chooseWindows) {
++            selectedWindow = source;
++            selectedWorkspace = null;
++        } else {
++            selectedWorkspace = source;
++            selectedWindow = null;
++        }
++        choosing = false;
++    }
++
++    onCanPresentChanged: if (!canPresent) {
++        choosing = false;
++        stop();
++    }
++    onWindowsChanged: if (selectedWindow && !windows.includes(selectedWindow)) stop()
++    onWorkspacesChanged: if (selectedWorkspace && !workspaces.includes(selectedWorkspace)) stop()
++
++    spacing: panel.s(6)
++
++    Timer {
++        interval: 800
++        running: (root.visible && root.choosing) || root.selectedWorkspace !== null
++        repeat: true
++        triggeredOnStart: true
++        onTriggered: Hyprland.refreshToplevels()
++    }
++
++    ClickButton {
++        Layout.fillWidth: true
++        Layout.preferredHeight: panel.s(38)
++        cornerRadius: panel.s(8)
++        buttonIcon: "󰐩"
++        buttonText: root.presenting ? "Сменить источник на ТВ" : "Показ"
++        subText: root.selectedWindow ? (root.selectedWindow.title || root.selectedWindow.wayland?.appId || "Окно")
++            : root.selectedWorkspace ? "Рабочий стол " + root.selectedWorkspace.name
++            : root.canPresent ? "" : "HDMI «Расширить»"
++        enabled: root.canPresent
++        accentColor: ThemeBackend.surface1
++        onClicked: root.choosing = !root.choosing
++    }
++
++    RowLayout {
++        visible: root.choosing
++        spacing: panel.s(6)
++        Repeater {
++            model: ["Рабочие столы", "Приложения"]
++            delegate: ClickButton {
++                required property int index
++                required property string modelData
++                Layout.fillWidth: true
++                Layout.preferredHeight: panel.s(30)
++                cornerRadius: panel.s(8)
++                buttonText: modelData
++                accentColor: root.chooseWindows === (index === 1) ? panel.profileColor : ThemeBackend.surface1
++                textColor: root.chooseWindows === (index === 1) ? ThemeBackend.crust : ThemeBackend.text
++                onClicked: root.chooseWindows = index === 1
++            }
++        }
++    }
++
++    ListView {
++        visible: root.choosing && count > 0
++        Layout.fillWidth: true
++        Layout.preferredHeight: Math.min(contentHeight, panel.s(136))
++        clip: true
++        spacing: panel.s(4)
++        model: root.choosing ? root.sourceChoices : []
++        ScrollBar.vertical: ScrollBar {}
++        delegate: ClickButton {
++            required property var modelData
++            width: ListView.view.width - panel.s(10)
++            height: panel.s(30)
++            cornerRadius: panel.s(8)
++            contentAlignment: Qt.AlignLeft
++            buttonText: root.chooseWindows ? (modelData.title || modelData.wayland?.appId || "Окно")
++                : "Рабочий стол " + modelData.name
++            accentColor: ThemeBackend.surface1
++            onClicked: root.begin(modelData)
++        }
++    }
++
++    Text {
++        visible: root.choosing && root.sourceChoices.length === 0
++        text: root.chooseWindows ? "Нет открытых окон" : "Нет рабочих столов"
++        color: ThemeBackend.subtext0
++        font.family: ThemeBackend.fontFamily
++        font.pixelSize: panel.s(11)
++    }
++
++    ClickButton {
++        visible: root.presenting
++        Layout.fillWidth: true
++        Layout.preferredHeight: panel.s(32)
++        cornerRadius: panel.s(8)
++        buttonText: "Остановить показ"
++        accentColor: ThemeBackend.surface1
++        onClicked: root.stop()
++    }
++
++    PanelWindow {
++        id: projection
++        visible: root.presenting
++        screen: root.targetScreen
++        color: "black"
++        anchors { top: true; bottom: true; left: true; right: true }
++        exclusionMode: ExclusionMode.Ignore
++        WlrLayershell.namespace: "serpantinum-presentation"
++        WlrLayershell.layer: WlrLayer.Overlay
++        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
++
++        ScreencopyView {
++            id: appStream
++            anchors.centerIn: parent
++            constraintSize: Qt.size(parent.width, parent.height)
++            live: true
++            captureSource: root.presenting ? root.selectedWindow?.wayland ?? null : null
++            onStopped: if (root.selectedWindow) root.stop()
++        }
++
++        Item {
++            id: desktop
++            anchors.centerIn: parent
++            clip: true
++            readonly property var monitor: root.selectedWorkspace?.monitor ?? null
++            readonly property var sourceScreen: Quickshell.screens.find(screen => screen.name === monitor?.name)
++            readonly property real scaleToFit: sourceScreen
++                ? Math.min(parent.width / sourceScreen.width, parent.height / sourceScreen.height) : 0
++            width: sourceScreen ? sourceScreen.width * scaleToFit : 0
++            height: sourceScreen ? sourceScreen.height * scaleToFit : 0
++
++            Repeater {
++                model: ScriptModel {
++                    values: root.presenting ? root.workspaceWindows : []
++                    objectProp: "address"
++                }
++                delegate: ScreencopyView {
++                    required property var modelData
++                    readonly property var geometry: modelData.lastIpcObject
++                    x: ((geometry.at?.[0] ?? 0) - (desktop.monitor?.x ?? 0)) * desktop.scaleToFit
++                    y: ((geometry.at?.[1] ?? 0) - (desktop.monitor?.y ?? 0)) * desktop.scaleToFit
++                    width: (geometry.size?.[0] ?? 0) * desktop.scaleToFit
++                    height: (geometry.size?.[1] ?? 0) * desktop.scaleToFit
++                    z: (geometry.floating ? 10000 : 0) - Math.max(0, geometry.focusHistoryID ?? 0)
++                    live: true
++                    captureSource: modelData.wayland
++                }
++            }
++        }
++    }
++}
+diff --git a/build/src/quickshell/syspanel/SystemPanelSensors.qml b/build/src/quickshell/syspanel/SystemPanelSensors.qml
+new file mode 100644
+index 0000000..cc326e4
+--- /dev/null
++++ b/build/src/quickshell/syspanel/SystemPanelSensors.qml
+@@ -0,0 +1,117 @@
++import QtQuick
++import QtQuick.Layouts
++import Quickshell.Io
++import "../"
++import "../reusables"
++
++Item {
++    id: root
++    property var panel
++    readonly property bool active: !!panel && panel.visible
++    property var readings: ({})
++    implicitHeight: s(92)
++
++    function s(value) { return panel ? panel.s(value) : Scaler.s(value); }
++    function refresh() { if (active && !reader.running) reader.running = true; }
++
++    onActiveChanged: {
++        if (active) refresh();
++        else reader.running = false;
++    }
++    Component.onCompleted: refresh()
++
++    Process {
++        id: reader
++        command: ["python3", Caching.serpantinumDir + "/scripts/hardware-sensors.py"]
++        stdout: StdioCollector {
++            onStreamFinished: {
++                if (!text.trim()) return;
++                try { root.readings = JSON.parse(text); }
++                catch (error) { console.warn("Could not read hardware sensors:", error); }
++            }
++        }
++    }
++
++    Timer {
++        interval: 3000
++        repeat: true
++        running: root.active
++        onTriggered: root.refresh()
++    }
++
++    RowLayout {
++        anchors.fill: parent
++        spacing: root.s(5)
++
++        Repeater {
++            model: [
++                { name: "CPU", icon: "󰻠", temperature: root.readings.cpu_temp, rpm: root.readings.cpu_fan_rpm, sleeping: false, accent: ThemeBackend.peach },
++                { name: "GPU", icon: "󰢮", temperature: root.readings.gpu_temp, rpm: root.readings.gpu_fan_rpm, sleeping: root.readings.gpu_state === "sleep", accent: ThemeBackend.sapphire }
++            ]
++            delegate: Rectangle {
++                required property var modelData
++                Layout.fillWidth: true
++                Layout.fillHeight: true
++                radius: root.panel ? root.panel.boxRadius : ThemeBackend.borderRadius
++                color: cardGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
++
++                GlassFill {
++                    id: cardGlass
++                    anchors.fill: parent
++                    radius: parent.radius
++                    tintColor: ThemeBackend.surface0
++                    tintAmount: 0.3
++                }
++
++                ColumnLayout {
++                    anchors.fill: parent
++                    anchors.margins: root.s(10)
++                    spacing: root.s(4)
++
++                    RowLayout {
++                        spacing: root.s(6)
++                        Text {
++                            text: modelData.icon
++                            color: modelData.accent
++                            font.family: ThemeBackend.iconFont
++                            font.pixelSize: root.s(16)
++                        }
++                        Text {
++                            text: modelData.name
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(11)
++                            font.weight: Font.DemiBold
++                        }
++                        Item { Layout.fillWidth: true }
++                        Text {
++                            text: modelData.sleeping ? I18n.t("syspanel.sensors.sleeping", "Asleep")
++                                : (modelData.temperature !== undefined && modelData.temperature !== null ? modelData.temperature + "°C" : "—")
++                            color: ThemeBackend.text
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(21)
++                            font.weight: Font.DemiBold
++                        }
++                    }
++
++                    RowLayout {
++                        spacing: root.s(6)
++                        Text {
++                            text: "󰈐"
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.iconFont
++                            font.pixelSize: root.s(14)
++                        }
++                        Text {
++                            text: (modelData.rpm !== undefined && modelData.rpm !== null ? modelData.rpm : "—")
++                                + " " + I18n.t("syspanel.sensors.rpm", "RPM")
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(11)
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
+diff --git a/official/src/quickshell/syspanel/SystemPanelSliders.qml b/build/src/quickshell/syspanel/SystemPanelSliders.qml
+index 7863515..fa2ccca 100644
+--- a/official/src/quickshell/syspanel/SystemPanelSliders.qml
++++ b/build/src/quickshell/syspanel/SystemPanelSliders.qml
+@@ -1,6 +1,7 @@
+ import QtQuick
+ import QtQuick.Layouts
+ import Quickshell
++import Quickshell.Io
+ import "../"
+ import "../reusables"
+ 
+@@ -10,6 +11,38 @@ Rectangle {
+     property alias volumeSlider: volSlider
+     property alias brightnessSlider: briSlider
+ 
++    property bool mixerExpanded: false
++    property bool displayExpanded: false
++    property string displayMode: "mirror"
++    property bool hdmiConnected: false
++    readonly property var displayModes: ["mirror", "extend", "laptop", "tv"]
++    readonly property var displayLabels: ["Дублировать", "Расширить", "Только ноутбук", "Только ТВ"]
++
++    function readDisplay(text, reportError) {
++        try {
++            const result = JSON.parse(text);
++            if (result.error) {
++                if (reportError) Quickshell.execDetached(["notify-send", "Экраны", result.error]);
++                return;
++            }
++            displayMode = result.mode;
++            hdmiConnected = result.connected;
++        } catch (error) { console.warn("Display mode:", error); }
++    }
++    FileView {
++        path: Caching.runDir + "/display-mode.json"
++        watchChanges: true
++        preload: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: if (!displaySetter.running) slidersBox.readDisplay(text(), false)
++    }
++    Process {
++        id: displaySetter
++        stdout: StdioCollector { onStreamFinished: slidersBox.readDisplay(text, true) }
++    }
++
++
+     Timer {
+         id: volSyncDelay
+         interval: 800
+@@ -237,5 +270,76 @@ Rectangle {
+                 }
+             }
+         }
++
++        ClickButton {
++            Layout.fillWidth: true
++            Layout.preferredHeight: panel.s(42)
++            cornerRadius: panel.s(8)
++            buttonIcon: "󰓅"
++            buttonText: I18n.t("syspanel.audio.mixer", "Sound mixer")
++            subText: slidersBox.mixerExpanded ? "Свернуть микшер  ▴" : "Приложения и устройства  ▾"
++            iconFontSize: panel.s(17)
++            textFontSize: panel.s(12)
++            accentColor: ThemeBackend.surface1
++            textColor: ThemeBackend.text
++            onClicked: slidersBox.mixerExpanded = !slidersBox.mixerExpanded
++        }
++
++        SystemPanelMixer {
++            Layout.fillWidth: true
++            visible: slidersBox.mixerExpanded
++            panel: slidersBox.panel
++        }
++
++        ClickButton {
++            Layout.fillWidth: true
++            Layout.preferredHeight: panel.s(42)
++            cornerRadius: panel.s(8)
++            buttonIcon: "󰍹"
++            buttonText: "Режим экранов"
++            subText: (slidersBox.hdmiConnected ? "HDMI · " : "HDMI не подключён · ")
++                + slidersBox.displayLabels[slidersBox.displayModes.indexOf(slidersBox.displayMode)]
++            iconFontSize: panel.s(17)
++            textFontSize: panel.s(12)
++            accentColor: ThemeBackend.surface1
++            textColor: ThemeBackend.text
++            onClicked: slidersBox.displayExpanded = !slidersBox.displayExpanded
++        }
++
++        GridLayout {
++            Layout.fillWidth: true
++            columns: 2
++            columnSpacing: panel.s(6)
++            rowSpacing: panel.s(6)
++            visible: slidersBox.displayExpanded
++            Repeater {
++                model: slidersBox.displayLabels
++                delegate: ClickButton {
++                    required property int index
++                    required property string modelData
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: panel.s(34)
++                    cornerRadius: panel.s(8)
++                    buttonText: modelData
++                    textFontSize: panel.s(11)
++                    accentColor: slidersBox.displayMode === slidersBox.displayModes[index] ? panel.profileColor : ThemeBackend.surface1
++                    textColor: slidersBox.displayMode === slidersBox.displayModes[index] ? ThemeBackend.crust : ThemeBackend.text
++                    enabled: !displaySetter.running
++                    onClicked: {
++
++                        displaySetter.command = ["python3", Caching.serpantinumDir + "/scripts/display-mode.py", "--set", slidersBox.displayModes[index]];
++                        displaySetter.running = true;
++                    }
++                }
++            }
++        }
++
++        SystemPanelPresentation {
++            id: presentation
++            Layout.fillWidth: true
++            visible: slidersBox.displayExpanded
++            panel: slidersBox.panel
++            displayMode: slidersBox.displayMode
++        }
+     }
+ }
+diff --git a/official/src/quickshell/syspanel/qmldir b/build/src/quickshell/syspanel/qmldir
+index 28d477d..7d108e9 100644
+--- a/official/src/quickshell/syspanel/qmldir
++++ b/build/src/quickshell/syspanel/qmldir
+@@ -10,3 +10,7 @@ SystemPanelPowerChristmasDecor 1.0 SystemPanelPowerChristmasDecor.qml
+ SystemPanelControlGlow 1.0 SystemPanelControlGlow.qml
+ SystemPanelButtonChristmasDecor 1.0 SystemPanelButtonChristmasDecor.qml
+ SystemPanelSwitchChristmasDecor 1.0 SystemPanelSwitchChristmasDecor.qml
++SystemPanelSensors 1.0 SystemPanelSensors.qml
++SystemPanelMixer 1.0 SystemPanelMixer.qml
++SystemPanelPresentation 1.0 SystemPanelPresentation.qml
++MixerStream 1.0 MixerStream.qml
+diff --git a/official/src/quickshell/volume/VolumePopup.qml b/build/src/quickshell/volume/VolumePopup.qml
+index 294aa2c..d22c798 100644
+--- a/official/src/quickshell/volume/VolumePopup.qml
++++ b/build/src/quickshell/volume/VolumePopup.qml
+@@ -76,7 +76,7 @@ HostedPanel {
+         }
+     }
+ 
+-    property string activeTab: "outputs"
++    property string activeTab: "apps"
+     readonly property int activeTabIndex: tabIndexOf(activeTab)
+ 
+     function tabIndexOf(tab) {
+@@ -128,7 +128,7 @@ HostedPanel {
+         if (window.activeTab === "inputs") {
+             return Audio.effectiveSource;
+         } else if (window.activeTab === "apps") {
+-            return Audio.apps.length > 0 ? Audio.apps[0] : null;
++            return Audio.effectiveSink;
+         } else {
+             return Audio.effectiveSink;
+         }
+@@ -136,7 +136,6 @@ HostedPanel {
+ 
+     readonly property string activeName: {
+         if (!activeNode) return I18n.t("volumepopup.no_device");
+-        if (activeTab === "apps") return Audio.getNodeAppName(activeNode);
+         return Audio.getNodeName(activeNode);
+     }
+ 
+diff --git a/official/src/quickshell/wallpaper/WallpaperEngine.qml b/build/src/quickshell/wallpaper/WallpaperEngine.qml
+index 0ff304a..e26f0f8 100644
+--- a/official/src/quickshell/wallpaper/WallpaperEngine.qml
++++ b/build/src/quickshell/wallpaper/WallpaperEngine.qml
+@@ -333,6 +333,10 @@ ShellRoot {
+                     proc.running = true;
+                 }
+ 
++                function isGif(p) {
++                    return String(p).toLowerCase().endsWith(".gif");
++                }
++
+                 function isVideo(p) {
+                     let lp = p.toLowerCase();
+                     return lp.endsWith(".mp4") || lp.endsWith(".mkv") ||
+@@ -687,10 +691,25 @@ ShellRoot {
+                         Image {
+                             id: imgA
+                             anchors.fill: parent
+-                            source: !barWindow.isVideoA && barWindow.pathA ? "file://" + barWindow.pathA : ""
++                            source: !barWindow.isVideoA && !barWindow.isGif(barWindow.pathA) && barWindow.pathA ? "file://" + barWindow.pathA : ""
++                            fillMode: Image.PreserveAspectCrop
++                            asynchronous: true
++                            visible: !barWindow.isVideoA && !barWindow.isGif(barWindow.pathA) && barWindow.pathA !== ""
++                            cache: false
++                            sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
++                            sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
++                        }
++
++                        AnimatedImage {
++                            id: gifA
++                            anchors.fill: parent
++                            source: barWindow.isGif(barWindow.pathA) ? "file://" + barWindow.pathA : ""
+                             fillMode: Image.PreserveAspectCrop
+                             asynchronous: true
+-                            visible: !barWindow.isVideoA && barWindow.pathA !== ""
++                            visible: barWindow.isGif(barWindow.pathA)
++                            playing: source.toString() !== ""
++                            paused: barWindow.playbackPaused || !layerA.visible
++                            // Avoid keeping every full-size GIF frame in memory.
+                             cache: false
+                             sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
+                             sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
+@@ -769,10 +788,25 @@ ShellRoot {
+                         Image {
+                             id: imgB
+                             anchors.fill: parent
+-                            source: !barWindow.isVideoB && barWindow.pathB ? "file://" + barWindow.pathB : ""
++                            source: !barWindow.isVideoB && !barWindow.isGif(barWindow.pathB) && barWindow.pathB ? "file://" + barWindow.pathB : ""
++                            fillMode: Image.PreserveAspectCrop
++                            asynchronous: true
++                            visible: !barWindow.isVideoB && !barWindow.isGif(barWindow.pathB) && barWindow.pathB !== ""
++                            cache: false
++                            sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
++                            sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
++                        }
++
++                        AnimatedImage {
++                            id: gifB
++                            anchors.fill: parent
++                            source: barWindow.isGif(barWindow.pathB) ? "file://" + barWindow.pathB : ""
+                             fillMode: Image.PreserveAspectCrop
+                             asynchronous: true
+-                            visible: !barWindow.isVideoB && barWindow.pathB !== ""
++                            visible: barWindow.isGif(barWindow.pathB)
++                            playing: source.toString() !== ""
++                            paused: barWindow.playbackPaused || !layerB.visible
++                            // Avoid keeping every full-size GIF frame in memory.
+                             cache: false
+                             sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
+                             sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
+diff --git a/build/src/scripts/attack-shark-v5.py b/build/src/scripts/attack-shark-v5.py
+new file mode 100644
+index 0000000..8240a5b
+--- /dev/null
++++ b/build/src/scripts/attack-shark-v5.py
+@@ -0,0 +1,526 @@
++'''Read and edit ATTACK SHARK V5 settings over the USB receiver on Linux.
++
++Only documented Compx settings are written. References:
++https://github.com/imAmachine/attackshark-linux-driver/blob/master/docs/PROTOCOL.md
++https://github.com/MontyMcK/attack-shark-x11-ultra-linux/blob/main/PROTOCOL.md
++https://github.com/LaRataRene/rescue-whale/blob/main/PROTOCOL.md
++https://github.com/dmtrKovalenko/lofree-hypace-reverse-engineer/blob/main/PROTOCOL.md
++'''
++
++from contextlib import contextmanager
++import errno
++import fcntl
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import select
++import struct
++import sys
++from tempfile import NamedTemporaryFile
++import time
++from urllib.parse import unquote, urlsplit
++
++
++USB_ID = "0003:00003554:0000FB44"
++VENDOR_COLLECTION = bytes.fromhex("06 02 ff 09 02 a1 01 85 08")
++HIDIOCGRAWINFO = 0x80084803  # struct hidraw_devinfo: u32 bus, u16 vendor, u16 product
++REPORT_ID = 8
++HANDSHAKE = 1
++ONLINE = 3
++BATTERY = 4
++WRITE_SETTINGS = 7
++READ_SETTINGS = 8
++GET_PROFILE = 14
++SET_PROFILE = 15
++VERSION = 18
++SET_RECEIVER_LIGHT = 20
++GET_RECEIVER_LIGHT = 21
++SET_LONG_RANGE = 22
++GET_LONG_RANGE = 23
++RECEIVER_VERSION = 29
++RATE_CODES = {125: 0x08, 250: 0x04, 500: 0x02, 1000: 0x01, 2000: 0x10, 4000: 0x20, 8000: 0x40}
++RATES = {value: rate for rate, value in RATE_CODES.items()}
++RADIO_LIMITS = {0: 1000, 1: 4000, 4: 2000, 5: 8000}
++PROFILE_COUNT = 4
++MAX_STAGES = 6
++BUTTON_COUNT = 5
++BRIGHTNESS_CODES = (16, 30, 60, 90, 128, 150, 180, 210, 230, 255)
++SLEEP_CODES = (1, 3, 6, 12, 30, 60, 90)
++BUTTON_ACTIONS = {
++    "disabled": (0, 0, 0), "left": (1, 1, 0), "right": (1, 2, 0),
++    "middle": (1, 4, 0), "back": (1, 8, 0), "forward": (1, 16, 0),
++    "dpi_cycle": (2, 1, 0), "dpi_up": (2, 2, 0), "dpi_down": (2, 3, 0),
++    "scroll_left": (3, 1, 0), "scroll_right": (3, 2, 0), "rate_cycle": (7, 0, 0),
++    "scroll_up": (11, 1, 0), "scroll_down": (11, 2, 0)
++}
++ACTIONS_BY_RECORD = {record: name for name, record in BUTTON_ACTIONS.items()}
++# (offset, allowed values) for controls stored in a redundant byte pair.
++PAIR_FIELDS = {
++    "lod": (10, (1, 2, 3)), "debounce": (169, range(16)), "motion_sync": (171, (0, 1)),
++    "sleep": (173, SLEEP_CODES), "angle_snap": (175, (0, 1)), "ripple": (177, (0, 1)),
++    "competition": (181, (0, 1)), "sensor_mode": (185, (0, 1)),
++    "dpi_brightness": (78, range(1, 11)), "dpi_speed": (80, range(1, 6))
++}
++PRESET_FORMAT = "serpantinum-attack-shark-v5"
++
++
++class MouseError(Exception):
++    pass
++
++
++def checked(data):
++    return data + bytes([(0x55 - sum(data)) & 0xFF])
++
++
++def dpi_is_valid(value):
++    return (type(value) is int and 50 <= value <= 42000
++            and value % (50 if value <= 30000 else 100) == 0)
++
++
++def dpi_record(x, y=None):
++    if y is None:
++        y = x
++    if not (dpi_is_valid(x) and dpi_is_valid(y)):
++        raise MouseError("invalid_dpi")
++    x_count = x // (100 if x > 30000 else 50) - 1
++    y_count = y // (100 if y > 30000 else 50) - 1
++    flags = ((x_count >> 8) << 2) | ((y_count >> 8) << 6)
++    flags |= (1 if x > 30000 else 0) | (16 if y > 30000 else 0)
++    return checked(bytes([x_count & 255, y_count & 255, flags]))
++
++
++def dpi_axes(data):
++    if checked(data[:3]) != data:
++        raise MouseError("unknown_settings")
++    flags = data[2]
++    x = ((data[0] | (((flags >> 2) & 3) << 8)) + 1) * (100 if flags & 1 else 50)
++    y = ((data[1] | (((flags >> 6) & 3) << 8)) + 1) * (100 if flags & 16 else 50)
++    if not (50 <= x <= 42000 and 50 <= y <= 42000):
++        raise MouseError("unknown_settings")
++    return x, y
++
++
++def one_of(value, options):
++    return type(value) is int and value in options
++
++
++def pair_value(data):
++    return data[0] if len(data) == 2 and checked(data[:1]) == data else None
++
++
++def local_json_path(url):
++    if not isinstance(url, str):
++        raise MouseError("invalid_file")
++    parsed = urlsplit(url)
++    if parsed.scheme != "file" or parsed.netloc not in ("", "localhost"):
++        raise MouseError("invalid_file")
++    path = Path(unquote(parsed.path))
++    if not path.is_absolute():
++        raise MouseError("invalid_file")
++    return path
++
++
++def read_preset(url):
++    try:
++        with local_json_path(url).open("rb") as handle:
++            raw = handle.read(65537)
++        if len(raw) > 65536:
++            raise MouseError("invalid_file")
++        preset = json.loads(raw)
++        if not (isinstance(preset, dict) and preset.get("format") == PRESET_FORMAT
++                and preset.get("version") == 1 and isinstance(preset.get("settings"), dict)):
++            raise MouseError("invalid_file")
++        return preset["settings"]
++    except (OSError, ValueError) as error:
++        raise MouseError("invalid_file") from error
++
++
++def write_preset(url, settings):
++    path = local_json_path(url)
++    temporary = None
++    try:
++        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
++            temporary = Path(handle.name)
++            json.dump({"format": PRESET_FORMAT, "version": 1, "settings": settings}, handle, indent=2)
++            handle.write("\n")
++        temporary.replace(path)
++    except OSError as error:
++        raise MouseError("invalid_file") from error
++    finally:
++        if temporary is not None:
++            temporary.unlink(missing_ok=True)
++
++
++def settings_node():
++    nodes = []
++    for path in Path("/sys/class/hidraw").glob("hidraw*"):
++        try:
++            device = (path / "device").resolve(strict=True)
++            if (f"HID_ID={USB_ID}" in (device / "uevent").read_text().splitlines()
++                    and VENDOR_COLLECTION in (device / "report_descriptor").read_bytes()):
++                nodes.append((path, device))
++        except FileNotFoundError:
++            continue  # USB device unplugged while enumerating
++    if len(nodes) != 1:
++        raise MouseError("multiple_receivers" if nodes else "no_receiver")
++    return nodes[0]
++
++
++@contextmanager
++def open_receiver():
++    node, device = settings_node()
++    try:
++        fd = os.open(Path("/dev") / node.name, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC | os.O_NOFOLLOW)
++    except FileNotFoundError as error:
++        raise MouseError("no_receiver") from error
++    except PermissionError as error:
++        raise MouseError("access_denied") from error
++    try:
++        actual_id = struct.unpack("=IHH", fcntl.ioctl(fd, HIDIOCGRAWINFO, bytes(8)))
++        if actual_id != (3, 0x3554, 0xFB44) or (node / "device").resolve() != device:
++            raise MouseError("no_receiver")
++        try:
++            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError as error:
++            raise MouseError("receiver_busy") from error
++        yield Receiver(fd, device.name)
++    finally:
++        os.close(fd)
++
++
++class Receiver:
++    def __init__(self, fd, device_instance):
++        self.fd = fd
++        self.device_instance = device_instance
++
++    def exchange(self, command, address=0, length=0, payload=b"", retries=4):
++        prefix = struct.pack(">BBBHB", REPORT_ID, command, 0, address, length)
++        report = checked(prefix + payload.ljust(10, b"\0"))
++        flash = command in (READ_SETTINGS, WRITE_SETTINGS)
++        for _ in range(retries):
++            if os.write(self.fd, report) != len(report):
++                raise MouseError("connection_lost")
++            deadline = time.monotonic() + 0.25
++            while time.monotonic() < deadline:
++                ready, _, _ = select.select([self.fd], [], [], max(0, deadline - time.monotonic()))
++                if not ready:
++                    break
++                try:
++                    reply = os.read(self.fd, 64)
++                except BlockingIOError:
++                    continue
++                if not reply:
++                    raise MouseError("connection_lost")
++                if len(reply) != 17 or reply[:2] != report[:2]:
++                    continue  # ignore standard mouse/keyboard reports
++                if reply[2] == 1:
++                    raise MouseError("command_refused")
++                if reply[2] != 0 or reply[3:5] != report[3:5]:
++                    continue
++                if flash and reply[5] != length:
++                    continue
++                return reply[6:16]
++        raise MouseError("timeout")
++
++    def read_block(self, address, size):
++        return self.exchange(READ_SETTINGS, address, size)[:size]
++
++    def read_region(self, address, size):
++        return b"".join(self.read_block(address + offset, min(10, size - offset))
++                        for offset in range(0, size, 10))
++
++    def optional(self, reader, *args, **kwargs):
++        try:
++            return reader(*args, **kwargs)
++        except MouseError as error:
++            if str(error) not in ("timeout", "command_refused"):
++                raise
++            return None
++
++    def query(self, command):
++        return self.optional(self.exchange, command, retries=2)
++
++    def connect(self):
++        hello = self.exchange(HANDSHAKE, length=8, payload=secrets.token_bytes(4) + bytes(4))
++        if not hello[4] or hello[6] not in RADIO_LIMITS:
++            raise MouseError("unknown_settings")
++        self.model = hello[4:7]
++        self.rate_options = [rate for rate in RATE_CODES if rate <= RADIO_LIMITS[hello[6]]]
++
++    def read_state(self, about=True):
++        header = self.optional(self.read_block, 0, 6)
++        if header is None:
++            online = self.query(ONLINE)
++            raise MouseError("asleep" if online is not None and not online[0] else "timeout")
++        rate_code, count, stage = (pair_value(header[p:p+2]) for p in (0, 2, 4))
++        rate = RATES.get(rate_code)
++        profile = self.exchange(GET_PROFILE)[0]
++        if (rate not in self.rate_options or count is None or stage is None
++                or not 0 <= stage < count <= MAX_STAGES or profile >= PROFILE_COUNT):
++            raise MouseError("unknown_settings")
++
++        settings = {"rate": rate, "stage": stage + 1, "count": count}
++        stages = self.optional(self.read_region, 12, 4 * MAX_STAGES) or b""
++        colors = self.optional(self.read_region, 44, 4 * MAX_STAGES) or b""
++        for index in range(MAX_STAGES):
++            number = index + 1
++            record = stages[index*4:index*4+4]
++            if index == stage and not record:
++                record = self.read_block(12 + index * 4, 4)
++            if record and checked(record[:3]) == record:
++                try:
++                    x, y = dpi_axes(record)
++                except MouseError:
++                    if index == stage:
++                        raise
++                else:
++                    settings[f"dpi_{number}_x"] = x
++                    settings[f"dpi_{number}_y"] = y
++            color = colors[index*4:index*4+4]
++            if color and checked(color[:3]) == color:
++                settings[f"dpi_{number}_color"] = "#" + color[:3].hex()
++        if f"dpi_{stage + 1}_x" not in settings:
++            raise MouseError("unknown_settings")
++
++        light = self.optional(self.read_region, 76, 8) or b""
++        extras = self.optional(self.read_region, 169, 18) or b""
++        for key, (address, choices) in PAIR_FIELDS.items():
++            if address == 10:
++                raw = self.optional(self.read_block, 10, 2) or b""
++            elif address < 169:
++                raw = light[address-76:address-74]
++            else:
++                raw = extras[address-169:address-167]
++            value = pair_value(raw)
++            if key == "dpi_brightness" and value is not None:
++                value = BRIGHTNESS_CODES.index(value) + 1 if value in BRIGHTNESS_CODES else None
++            if value in choices or (key == "sensor_mode" and value == 2):
++                settings[key] = value
++        light_mode, light_on = pair_value(light[:2]), pair_value(light[6:8])
++        if light_on == 0 or (light_on == 1 and light_mode in (1, 2)):
++            settings["dpi_light"] = light_mode if light_on else 0
++
++        buttons = self.optional(self.read_region, 96, 4 * BUTTON_COUNT) or b""
++        for index in range(BUTTON_COUNT):
++            record = buttons[index*4:index*4+4]
++            if record and checked(record[:3]) == record:
++                settings[f"button_{index + 1}"] = ACTIONS_BY_RECORD.get(tuple(record[:3]), "custom")
++
++        receiver_light = self.query(GET_RECEIVER_LIGHT)
++        if receiver_light is not None and receiver_light[0] in range(4):
++            settings["receiver_light"] = receiver_light[0]
++        long_range = self.query(GET_LONG_RANGE)
++        if long_range is not None and long_range[0] in (0, 1):
++            settings["long_range"] = long_range[0]
++        self.receiver_light = receiver_light
++
++        fingerprint = json.dumps(settings, sort_keys=True).encode()
++        revision = hashlib.sha256(self.device_instance.encode() + self.model + bytes([profile])
++                                  + fingerprint + (receiver_light or b""))
++        result = dict(settings=settings, profile=profile + 1, revision=revision.hexdigest(), rates=self.rate_options)
++        if about:
++            for label, command in (("firmware", VERSION), ("receiver_firmware", RECEIVER_VERSION)):
++                version = self.query(command)
++                if version is not None and any(version[:2]):
++                    result[label] = f"{version[0]}.{version[1]:02X}"
++            battery = self.query(BATTERY)
++            if battery is not None:
++                level = battery[5] if battery[4] == 1 else battery[0]
++                if 0 <= level <= 100:
++                    result.update(battery=level, charging=battery[1] == 1)
++        return result
++
++    def send_once(self, command, payload, address=0):
++        try:
++            self.exchange(command, address, len(payload), payload, retries=1)
++        except MouseError as error:
++            if str(error) != "timeout":
++                raise  # a lost acknowledgement is resolved by reading, never rewriting
++
++    def write_verified(self, address, data):
++        self.send_once(WRITE_SETTINGS, data, address)
++        time.sleep(0.04)
++        if self.read_block(address, len(data)) != data:
++            raise MouseError("unverified")
++
++    def set_receiver_value(self, kind, value):
++        if kind == "receiver_light":
++            data = bytes([value]) + self.receiver_light[1:]
++            self.send_once(SET_RECEIVER_LIGHT, data)
++            verified = self.query(GET_RECEIVER_LIGHT)
++            if verified != data:
++                raise MouseError("unverified")
++        else:
++            self.send_once(SET_LONG_RANGE, bytes([value]))
++            verified = self.query(GET_LONG_RANGE)
++            if verified is None or verified[0] != value:
++                raise MouseError("unverified")
++
++    def switch_profile(self, request):
++        profile = request.get("profile")
++        if not one_of(profile, range(1, PROFILE_COUNT + 1)):
++            raise MouseError("invalid_request")
++        state = self.read_state(about=False)
++        if request.get("revision") != state["revision"]:
++            raise MouseError("settings_changed")
++        if profile != state["profile"]:
++            self.send_once(SET_PROFILE, bytes([profile - 1]))
++            time.sleep(0.12)
++        actual = self.read_state()
++        if actual["profile"] != profile:
++            raise MouseError("unverified")
++        return actual
++
++    def apply(self, change):
++        state = self.read_state(about=False)
++        if change.get("revision") != state["revision"]:
++            raise MouseError("settings_changed")
++        old = state["settings"]
++        edits = change.get("settings")
++        if not isinstance(edits, dict):
++            raise MouseError("invalid_request")
++        if not edits.keys() <= editable_fields():
++            raise MouseError("invalid_request")
++
++        target = dict(old, **edits)
++        count, stage, rate = (target[key] for key in ("count", "stage", "rate"))
++        if not one_of(count, range(1, MAX_STAGES + 1)) or not one_of(stage, range(1, count + 1)):
++            raise MouseError("invalid_request")
++        if not one_of(rate, self.rate_options):
++            raise MouseError("invalid_rate")
++
++        writes = []
++        for index in range(1, MAX_STAGES + 1):
++            x_key, y_key, rgb_key = (f"dpi_{index}_{axis}" for axis in ("x", "y", "color"))
++            if x_key in edits or y_key in edits or old["count"] < index <= count:
++                # Some firmware leaves unused stage records empty. Populate them before enabling.
++                x = target.setdefault(x_key, old[f"dpi_{old['stage']}_x"])
++                y = target.setdefault(y_key, old[f"dpi_{old['stage']}_y"])
++                record = dpi_record(x, y)
++                if (x, y) != (old.get(x_key), old.get(y_key)):
++                    writes.append((12 + (index - 1) * 4, record))
++            if rgb_key in edits:
++                rgb = target[rgb_key]
++                if not isinstance(rgb, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", rgb):
++                    raise MouseError("invalid_request")
++                target[rgb_key] = rgb = rgb.lower()
++                if rgb != old.get(rgb_key):
++                    writes.append((44 + (index - 1) * 4, checked(bytes.fromhex(rgb[1:]))))
++
++        if f"dpi_{stage}_x" not in target or f"dpi_{stage}_y" not in target:
++            raise MouseError("invalid_dpi")
++
++        for key, (address, choices) in PAIR_FIELDS.items():
++            if key not in edits:
++                continue
++            if key not in old or not one_of(edits[key], choices):
++                raise MouseError("invalid_request")
++            if edits[key] != old[key]:
++                value = BRIGHTNESS_CODES[edits[key] - 1] if key == "dpi_brightness" else edits[key]
++                writes.append((address, checked(bytes([value]))))
++
++        if "dpi_light" in edits:
++            if "dpi_light" not in old or not one_of(edits["dpi_light"], range(3)):
++                raise MouseError("invalid_request")
++            if edits["dpi_light"] != old["dpi_light"]:
++                if edits["dpi_light"]:
++                    writes.append((76, checked(bytes([edits["dpi_light"]]))))
++                writes.append((82, checked(bytes([int(bool(edits["dpi_light"]))]))))
++
++        for index in range(2, BUTTON_COUNT + 1):
++            key = f"button_{index}"
++            if key not in edits:
++                continue
++            if key not in old or not isinstance(edits[key], str) or edits[key] not in BUTTON_ACTIONS:
++                raise MouseError("invalid_request")
++            if edits[key] != old[key]:
++                writes.append((96 + (index - 1) * 4, checked(bytes(BUTTON_ACTIONS[edits[key]]))))
++
++        # A stage index must refer to an enabled stage at every point during a write.
++        stage_writes = [(4, checked(bytes([stage - 1])))] if stage != old["stage"] else []
++        count_writes = [(2, checked(bytes([count])))] if count != old["count"] else []
++        writes += count_writes + stage_writes if count >= old["count"] else stage_writes + count_writes
++        receiver_edits = []
++        for key, choices in (("receiver_light", range(4)), ("long_range", (0, 1))):
++            if key in edits:
++                if key not in old or not one_of(edits[key], choices):
++                    raise MouseError("invalid_request")
++                if edits[key] != old[key]:
++                    receiver_edits.append((key, edits[key]))
++
++        started = False
++        try:
++            for address, record in writes:
++                if self.exchange(GET_PROFILE)[0] + 1 != state["profile"]:
++                    raise MouseError("settings_changed")
++                started = True
++                self.write_verified(address, record)
++            for kind, value in receiver_edits:
++                started = True
++                self.set_receiver_value(kind, value)
++            if rate != old["rate"]:
++                # The rate change can briefly interrupt the wireless link.
++                if self.exchange(GET_PROFILE)[0] + 1 != state["profile"]:
++                    raise MouseError("settings_changed")
++                started = True
++                self.write_verified(0, checked(bytes([RATE_CODES[rate]])))
++            actual = self.read_state()
++            if actual["profile"] != state["profile"]:
++                raise MouseError("settings_changed")
++            if any(actual["settings"].get(key) != target[key] for key in edits):
++                raise MouseError("unverified")
++        except (MouseError, OSError) as error:
++            if started:
++                raise MouseError("unverified") from error
++            raise
++        return actual
++
++
++def editable_fields():
++    return {"rate", "count", "stage", "receiver_light", "long_range", "dpi_light", *PAIR_FIELDS,
++            *(f"dpi_{i}_{key}" for i in range(1, MAX_STAGES + 1) for key in ("x", "y", "color")),
++            *(f"button_{i}" for i in range(2, BUTTON_COUNT + 1))}
++
++
++def main(args):
++    try:
++        action, *rest = args or [""]
++        if action not in ("read", "apply", "switch", "export", "import") or len(rest) != (action != "read"):
++            raise MouseError("invalid_request")
++        request = json.loads(rest[0]) if rest else {}
++        if not isinstance(request, dict):
++            raise MouseError("invalid_request")
++        if action == "import":
++            settings = read_preset(request.get("url", ""))
++            if not settings.keys() <= editable_fields() or any(type(value) not in (int, str) for value in settings.values()):
++                raise MouseError("invalid_file")
++            result = {"ok": True, "imported": settings}
++        else:
++            with open_receiver() as receiver:
++                receiver.connect()
++                if action == "apply":
++                    state = receiver.apply(request)
++                elif action == "switch":
++                    state = receiver.switch_profile(request)
++                else:
++                    state = receiver.read_state()
++            if action == "export":
++                config = {key: value for key, value in state["settings"].items()
++                          if key in editable_fields() and value not in ("custom", None)
++                          and not (key == "sensor_mode" and value == 2)}
++                write_preset(request.get("url", ""), config)
++            result = {"ok": True, "state": state}
++    except MouseError as error:
++        result = {"ok": False, "error": str(error)}
++    except (OSError, ValueError) as error:
++        code = "access_denied" if getattr(error, "errno", None) in (errno.EACCES, errno.EPERM) else "connection_lost"
++        result = {"ok": False, "error": code}
++    print(json.dumps(result))
++    return 0 if result["ok"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/build/src/scripts/display-mode.py b/build/src/scripts/display-mode.py
+new file mode 100644
+index 0000000..2bc512e
+--- /dev/null
++++ b/build/src/scripts/display-mode.py
+@@ -0,0 +1,117 @@
++#!/usr/bin/env python3
++"""Apply HDMI policy to Hyprland and publish one status file for QuickShell."""
++import argparse
++import fcntl
++import json
++import os
++from pathlib import Path
++import socket
++import subprocess
++import sys
++import time
++
++from update.status import atomic_write_text
++
++STATE = Path.home() / '.config/hypr/display-mode.json'
++RUNTIME = Path(os.environ['XDG_RUNTIME_DIR'])
++STATUS = Path(os.environ.get('QS_RUN_DIR') or RUNTIME / 'serpantinum') / 'display-mode.json'
++MODES = ('mirror', 'extend', 'laptop', 'tv')
++
++
++def connector():
++    for path in Path('/sys/class/drm').glob('card*-HDMI-A-1/status'):
++        if path.read_text().strip() == 'connected':
++            return path.parent.name
++    return None
++
++
++def mode():
++    try:
++        value = json.loads(STATE.read_text())['mode']
++        if value in MODES:
++            return value
++    except (OSError, ValueError, KeyError, TypeError):
++        pass
++    return 'mirror'
++
++
++def reload_config():
++    subprocess.run(['hyprctl', 'reload'], check=True, capture_output=True, text=True, timeout=10)
++
++
++def apply(selected=None):
++    with (RUNTIME / 'serpantinum-display-apply.lock').open('w') as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        old = mode()
++        current = selected or old
++        output = connector()
++        result = {'mode': current, 'connected': output is not None, 'connector': output}
++        try:
++            before = STATUS.read_text()
++        except FileNotFoundError:
++            before = None
++        data = json.dumps(result) + '\n'
++        if data != before:
++            atomic_write_text(STATUS, data, mode=0o600, durable=False)
++        # Hotplug only changes monitor rules when the TV replaces the laptop display.
++        if current != old or (current == 'tv' and data != before):
++            try:
++                reload_config()
++                if current != old:
++                    atomic_write_text(STATE, json.dumps({'mode': current}) + '\n', mode=0o644)
++            except (OSError, subprocess.SubprocessError):
++                if before is None:
++                    STATUS.unlink(missing_ok=True)
++                else:
++                    atomic_write_text(STATUS, before, mode=0o600, durable=False)
++                reload_config()
++                raise
++        return result
++
++
++def drm_events():
++    # NETLINK_KOBJECT_UEVENT, kernel multicast group. Reconcile missed events after suspend.
++    with socket.socket(socket.AF_NETLINK, socket.SOCK_DGRAM, 15) as events:
++        events.bind((0, 1))
++        while True:
++            yield
++            deadline = time.monotonic() + 60
++            while (remaining := deadline - time.monotonic()) > 0:
++                events.settimeout(remaining)
++                try:
++                    data, (sender, _) = events.recvfrom(65536)
++                except TimeoutError:
++                    break
++                if sender == 0 and b'SUBSYSTEM=drm' in data.split(b'\0'):
++                    break
++
++
++def watch():
++    with (RUNTIME / f'serpantinum-display-{os.getuid()}.lock').open('w') as lock:
++        try:
++            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            return
++        while True:
++            try:
++                for _ in drm_events():
++                    apply()
++            except (OSError, subprocess.SubprocessError) as error:
++                print(f'HDMI watcher: {error}', file=sys.stderr, flush=True)
++                time.sleep(2)
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    commands = parser.add_mutually_exclusive_group()
++    commands.add_argument('--set', choices=MODES)
++    commands.add_argument('--watch', action='store_true')
++    args = parser.parse_args()
++    try:
++        if args.watch:
++            watch()
++        else:
++            print(json.dumps(apply(args.set) if args.set else {'mode': mode(), 'connected': connector() is not None}))
++    except (OSError, subprocess.SubprocessError) as error:
++        print(json.dumps({'error': str(error)}))
++        raise SystemExit(1)
+diff --git a/build/src/scripts/hardware-sensors.py b/build/src/scripts/hardware-sensors.py
+new file mode 100644
+index 0000000..e688412
+--- /dev/null
++++ b/build/src/scripts/hardware-sensors.py
+@@ -0,0 +1,59 @@
++#!/usr/bin/env python3
++"""Read desktop sensors once; avoid waking a suspended NVIDIA GPU."""
++import json
++from pathlib import Path
++import subprocess
++
++
++def read(path):
++    try:
++        return path.read_text().strip()
++    except OSError:
++        return None
++
++
++def number(path, scale=1):
++    try:
++        return round(int(read(path)) / scale)
++    except (TypeError, ValueError):
++        return None
++
++
++def collect():
++    result = {'cpu_temp': None, 'gpu_temp': None,
++              'cpu_fan_rpm': None, 'gpu_fan_rpm': None, 'gpu_state': 'unavailable'}
++    for hwmon in Path('/sys/class/hwmon').glob('hwmon*'):
++        name = read(hwmon / 'name')
++        if name == 'coretemp':
++            for label in hwmon.glob('temp*_label'):
++                if (read(label) or '').startswith('Package id'):
++                    value = number(label.with_name(label.name.replace('_label', '_input')), 1000)
++                    if value is not None:
++                        result['cpu_temp'] = max(result['cpu_temp'] or value, value)
++        elif name == 'acer':
++            result['cpu_fan_rpm'] = number(hwmon / 'fan1_input')
++            result['gpu_fan_rpm'] = number(hwmon / 'fan2_input')
++
++    nvidia = Path('/sys/bus/pci/drivers/nvidia')
++    devices = [entry for entry in nvidia.glob('????:??:??.?')
++               if (read(entry / 'class') or '').startswith('0x03')]
++    if not devices:
++        return result
++    if all(read(entry / 'power/runtime_status') == 'suspended' for entry in devices):
++        result['gpu_state'] = 'sleep'
++        return result
++    try:
++        query = subprocess.run(
++            ['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'],
++            capture_output=True, text=True, timeout=2, check=True)
++        values = [int(line.strip()) for line in query.stdout.splitlines() if line.strip().isdigit()]
++        if values:
++            result['gpu_temp'] = max(values)
++            result['gpu_state'] = 'active'
++    except (OSError, ValueError, subprocess.SubprocessError):
++        pass
++    return result
++
++
++if __name__ == '__main__':
++    print(json.dumps(collect()))
+diff --git a/build/src/scripts/power-profile.py b/build/src/scripts/power-profile.py
+new file mode 100644
+index 0000000..c305ab0
+--- /dev/null
++++ b/build/src/scripts/power-profile.py
+@@ -0,0 +1,62 @@
++#!/usr/bin/env python3
++"""Read Acer's exact thermal profile and coordinate it with the CPU profile."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++CPU_PROFILES = {
++    'low-power': 'power-saver',
++    'quiet': 'power-saver',
++    'balanced': 'balanced',
++    'balanced-performance': 'balanced',
++    'performance': 'performance',
++}
++
++
++def device():
++    for entry in Path('/sys/class/platform-profile').glob('platform-profile-*'):
++        if (entry / 'name').read_text().strip() == 'acer-wmi':
++            return entry
++    raise RuntimeError('Acer platform profiles are unavailable')
++
++
++def status(entry):
++    return {
++        'profile': (entry / 'profile').read_text().strip(),
++        'choices': [value for value in (entry / 'choices').read_text().split()
++                    if value in CPU_PROFILES],
++    }
++
++
++def main():
++    entry = device()
++    if len(sys.argv) == 1:
++        return status(entry)
++    if len(sys.argv) != 3 or sys.argv[1] != '--set':
++        raise ValueError('Usage: power-profile.py [--set PROFILE]')
++    target = sys.argv[2]
++    if target not in CPU_PROFILES or target not in status(entry)['choices']:
++        raise ValueError('Unsupported power profile: ' + target)
++    profile_path = entry / 'profile'
++    # Check access before changing the CPU when an exact extra mode is requested.
++    if target in ('quiet', 'balanced-performance') and not os.access(profile_path, os.W_OK):
++        raise PermissionError('Cannot write the Acer profile; check the udev rule')
++    subprocess.run(['powerprofilesctl', 'set', CPU_PROFILES[target]],
++                   check=True, capture_output=True, text=True, timeout=10)
++    if profile_path.read_text().strip() != target:
++        profile_path.write_text(target + '\n')
++    result = status(entry)
++    if result['profile'] != target:
++        raise RuntimeError('The firmware did not apply the requested profile')
++    return result
++
++
++if __name__ == '__main__':
++    try:
++        print(json.dumps(main()))
++    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
++        detail = getattr(exc, 'stderr', None) or str(exc)
++        print(json.dumps({'error': detail.strip()}))
++        sys.exit(1)
+diff --git a/build/src/scripts/window-settings.py b/build/src/scripts/window-settings.py
+new file mode 100644
+index 0000000..6b87481
+--- /dev/null
++++ b/build/src/scripts/window-settings.py
+@@ -0,0 +1,232 @@
++#!/usr/bin/env python3
++"""Small, validated bridge between Serpantinum's Windows page and Hyprland Lua."""
++import concurrent.futures
++from contextlib import ExitStack
++import fcntl
++import json
++import math
++import os
++import re
++from pathlib import Path
++import subprocess
++import sys
++
++from update.status import atomic_write_text
++
++CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
++STATE = CONFIG / "serpantinum/windows.json"
++OUTPUT = CONFIG / "hypr/serpantinum/window-overrides.lua"
++BLUR_VARIANTS = ("kawase", "frost", "ripple", "drops", "water", "fluid_jar", "prism", "heat_shimmer", "acrylic", "aurora", "haze")
++VIRTUAL_DEFAULTS = {"animationSpeed": 100, "glowOpacity": 18}
++# kind, lower bound, upper bound. Only these options can reach Lua.
++SPEC = {
++    "general.gaps_in": ("int", 0, 40),
++    "general.gaps_out": ("int", 0, 80),
++    "general.border_size": ("int", 0, 10),
++    "decoration.rounding": ("int", 0, 40),
++    "decoration.active_opacity": ("float", 0.3, 1),
++    "decoration.inactive_opacity": ("float", 0.3, 1),
++    "decoration.shadow.enabled": ("bool", 0, 1),
++    "decoration.blur.enabled": ("bool", 0, 1),
++    "decoration.blur.size": ("int", 1, 20),
++    "decoration.blur.passes": ("int", 1, 6),
++    "decoration.blur.variant": ("enum", BLUR_VARIANTS),
++    "decoration.glow.enabled": ("bool", 0, 1),
++    "decoration.glow.range": ("int", 1, 30),
++    "glowOpacity": ("int", 0, 100),
++    "decoration.wobble.enabled": ("bool", 0, 1),
++    "decoration.wobble.intensity": ("float", 0, 2),
++    "animations.enabled": ("bool", 0, 1),
++    "animationSpeed": ("int", 50, 200),
++}
++
++
++def ctl(*args):
++    result = subprocess.run(["hyprctl", *args], capture_output=True, text=True, timeout=8)
++    output = result.stdout.strip()
++    if result.returncode or any(s in output.lower() for s in ("error", "failed", "not found")):
++        raise RuntimeError(output or result.stderr.strip() or "Hyprland недоступен")
++    return output
++
++
++def read_option(key):
++    obj = json.loads(ctl("-j", "getoption", key.replace(".", ":")))
++    for kind in ("bool", "int", "float"):
++        if kind in obj:
++            if key == "decoration.blur.variant":
++                return key, BLUR_VARIANTS[obj[kind]]
++            return key, obj[kind]
++    if "css" in obj:
++        sides = [float(v) for v in obj["css"].split()]
++        # Preserve all four sides when capturing/resetting an asymmetric layout.
++        return key, int(sides[0]) if len(set(sides)) == 1 else " ".join(obj["css"].split())
++    raise RuntimeError("Не удалось прочитать " + key)
++
++
++def live_values():
++    keys = [key for key in SPEC if key not in VIRTUAL_DEFAULTS]
++    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
++        return dict(pool.map(read_option, keys))
++
++
++def save_state(state):
++    atomic_write_text(STATE, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
++
++
++def load():
++    if STATE.exists():
++        state = json.loads(STATE.read_text())
++        if state.get("version") not in (1, 2):
++            raise ValueError("Неподдерживаемый формат настроек окон")
++        missing = set(SPEC) - state["initial"].keys()
++        if missing:
++            current = live_values()
++            current.update(VIRTUAL_DEFAULTS)
++            state["initial"].update({key: current[key] for key in missing})
++            state["version"] = 2
++            save_state(state)
++        return state
++    initial = live_values()
++    initial.update(VIRTUAL_DEFAULTS)
++    # Scale only configured, enabled animation branches; preserve styles/curves.
++    animations = [a for a in json.loads(ctl("-j", "animations"))[0]
++                  if a["overridden"] and a["enabled"] and a["speed"] > 0
++                  and a["name"] != "global" and not a["name"].startswith("__")]
++    state = {"version": 2, "initial": initial, "animations": animations, "overrides": {}}
++    save_state(state)
++    return state
++
++
++def validated(patch):
++    if not isinstance(patch, dict) or not patch:
++        raise ValueError("Ожидался список изменённых настроек")
++    for key, value in patch.items():
++        if key not in SPEC:
++            raise ValueError("Неизвестная настройка: " + key)
++        kind = SPEC[key][0]
++        if kind == "enum":
++            if not isinstance(value, str) or value not in SPEC[key][1]:
++                raise ValueError("Неизвестный вариант эффекта: " + key)
++            continue
++        _, lo, hi = SPEC[key]
++        if kind == "bool":
++            if type(value) is not bool:
++                raise ValueError("Ожидался переключатель: " + key)
++        elif type(value) not in (int, float) or not math.isfinite(value) or not lo <= value <= hi:
++            raise ValueError("Значение вне допустимого диапазона: " + key)
++        elif kind == "int" and int(value) != value:
++            raise ValueError("Ожидалось целое число: " + key)
++    return patch
++
++
++def lua_value(value):
++    return json.dumps(value, ensure_ascii=False)
++
++
++def accent_color():
++    """Read the same palette that the shell currently displays."""
++    try:
++        theme = json.loads((CONFIG / "serpantinum/settings.json").read_text()).get("theme", {})
++        state_dir = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "serpantinum"
++        if theme.get("matugen", theme.get("activePreset", "Matugen") == "Matugen"):
++            path = state_dir / "qs_matugen_colors.json"
++            colors = json.loads((path if path.exists() else state_dir / "qs_colors.json").read_text())
++        else:
++            colors = theme.get("colors") or theme.get("palette") or json.loads((state_dir / "qs_colors.json").read_text())
++        colors = colors.get("colors", colors)
++        color = colors.get("mauve", colors.get("blue"))
++        if isinstance(color, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", color):
++            return color[1:].lower()
++    except (OSError, ValueError, TypeError):
++        pass
++    return "99ccfa"
++
++
++def glow_code(values):
++    if not any(key.startswith("decoration.glow.") or key == "glowOpacity" for key in values):
++        return ""
++    opacity = values.get("glowOpacity", VIRTUAL_DEFAULTS["glowOpacity"])
++    color = accent_color()
++    return ('hl.config({ decoration = { glow = { color = "rgba(%s%02x)", '
++            'color_inactive = "rgba(%s00)" } } })\n') % (color, round(opacity * 255 / 100), color)
++
++
++def lua_code(values, animations):
++    lines = []
++    for key, value in values.items():
++        if key in VIRTUAL_DEFAULTS:
++            continue
++        if key not in SPEC:
++            raise ValueError("Неизвестная настройка: " + key)
++        nested = lua_value(value)
++        for part in reversed(key.split(".")):
++            nested = "{ " + part + " = " + nested + " }"
++        lines.append("hl.config(" + nested + ")")
++    if "animationSpeed" in values:
++        for anim in animations:
++            speed = round(anim["speed"] * values["animationSpeed"] / 100, 3)
++            lines.append("hl.animation({ leaf = %s, enabled = true, speed = %s, bezier = %s, style = %s })" %
++                         (lua_value(anim["name"]), speed, lua_value(anim["bezier"]), lua_value(anim["style"])))
++    return "\n".join(lines) + "\n" + glow_code(values)
++
++
++def write_overrides(state):
++    atomic_write_text(OUTPUT, "-- Generated by Serpantinum: Окна.\n"
++                      + lua_code(state["overrides"], state["animations"]))
++
++
++def write_settings(state, values, reset=False):
++    previous = state["overrides"]
++    animations = state["animations"]
++    virtual = {key: previous.get(key, default) for key, default in VIRTUAL_DEFAULTS.items()}
++    runtime_values = dict(values)
++    if any(key.startswith("decoration.glow.") for key in values):
++        runtime_values.setdefault("glowOpacity", virtual["glowOpacity"])
++    live = {**live_values(), **virtual}
++    before = {key: live[key] for key in runtime_values}
++    staged = {**state, "overrides": {} if reset else {**previous, **values}}
++    output_before = OUTPUT.read_text() if OUTPUT.exists() else None
++
++    with ExitStack() as rollback:
++        rollback.callback(ctl, "eval", lua_code(before, animations))
++        ctl("eval", lua_code(runtime_values, animations))
++        write_overrides(staged)
++        if output_before is None:
++            rollback.callback(OUTPUT.unlink, missing_ok=True)
++        else:
++            rollback.callback(atomic_write_text, OUTPUT, output_before)
++        save_state(staged)
++        rollback.pop_all()
++    state["overrides"] = staged["overrides"]
++
++
++def main():
++    cmd = sys.argv[1] if len(sys.argv) > 1 else "state"
++    if cmd not in ("state", "set", "reset", "accent"):
++        raise ValueError("Неизвестная команда")
++    patch = validated(json.loads(sys.argv[2])) if cmd == "set" else None
++    STATE.parent.mkdir(parents=True, exist_ok=True)
++    with (STATE.parent / ".windows.lock").open("w") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        state = load()
++        if cmd == "set":
++            write_settings(state, patch)
++        elif cmd == "reset":
++            write_settings(state, state["initial"], reset=True)
++        elif cmd == "accent":
++            code = glow_code(state["overrides"])
++            if code:
++                write_overrides(state)
++                ctl("eval", code)
++        values = live_values()
++        values.update({key: state["overrides"].get(key, default) for key, default in VIRTUAL_DEFAULTS.items()})
++        return {"ok": True, "values": values, "initial": state["initial"],
++                "customized": bool(state["overrides"])}
++
++
++if __name__ == "__main__":
++    try:
++        print(json.dumps(main(), ensure_ascii=False))
++    except Exception as error:
++        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
++        sys.exit(1)
+diff --git a/official/src/quickshell/reusables/media/Visualizer.qml b/build/src/quickshell/reusables/media/Visualizer.qml
+index 1240a7b..0b74a17 100644
+--- a/official/src/quickshell/reusables/media/Visualizer.qml
++++ b/build/src/quickshell/reusables/media/Visualizer.qml
+@@ -43,8 +43,9 @@ Item {
+         let srcLen = Spectrum.barCount;
+         let half = (n - 1) / 2;
+         let ring = root.continuous && root.ringRadius > 0;
+-        let map = new Array(n);
+-        for (let i = 0; i < n; i++) {
++        // A continuous ring mirrors about n/2, not (n-1)/2 like a straight spectrum.
++        let map = new Array(root.mirrored && !ring ? Math.ceil(n / 2) : n);
++        for (let i = 0; i < map.length; i++) {
+             let norm = ring ? Math.abs(i - n / 2) / (n / 2) : (root.mirrored ? (half > 0 ? Math.abs(i - half) / half : 0) : i / (n - 1));
+             let pos = Math.pow(norm, root.curve) * (srcLen - 1);
+             let idx0 = Math.floor(pos);
+@@ -78,7 +79,7 @@ Item {
+ 
+     function mapLevelsInto(source, out) {
+         let map = root.sourceMap;
+-        let n = map.length;
++        let n = root.levelCount;
+         if (!source || source.length === 0) {
+             for (let i = 0; i < n; i++) out[i] = 0.0;
+             return out;
+@@ -87,7 +88,7 @@ Item {
+         let threshold = root.threshold;
+         let gamma = root.gamma;
+         let invRange = threshold < 1.0 ? (1.0 / (1.0 - threshold)) : 1.0;
+-        for (let i = 0; i < n; i++) {
++        for (let i = 0; i < map.length; i++) {
+             let m = map[i];
+             let v0 = source[m.idx0] || 0.0;
+             let v1 = source[m.idx1] || 0.0;
+@@ -96,6 +97,7 @@ Item {
+             let val = raw < threshold ? 0.0 : Math.pow((raw - threshold) * invRange, gamma);
+             out[i] = val <= 0.0 ? 0.0 : (val >= 1.0 ? 1.0 : val);
+         }
++        for (let i = map.length; i < n; i++) out[i] = out[n - 1 - i];
+         return out;
+     }
+ 
+diff --git a/official/src/quickshell/singletons/audio/Lyrics.qml b/build/src/quickshell/singletons/audio/Lyrics.qml
+index bbe520d..5721a4f 100644
+--- a/official/src/quickshell/singletons/audio/Lyrics.qml
++++ b/build/src/quickshell/singletons/audio/Lyrics.qml
+@@ -283,22 +283,27 @@ Item {
+ 
+     Timer {
+         id: positionTimer
++        property int fineTicks: 0
+         interval: 100
+         repeat: true
+         running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
+         onRunningChanged: {
++            positionTimer.fineTicks = 0;
+             if (running) positionTimer.interval = 25;
+         }
+         onTriggered: {
+             if (root.player) {
+-                if (typeof root.player.positionChanged === "function") {
+-                    root.player.positionChanged();
+-                }
+                 root.applyPosition(root.player.position);
+             } else {
+                 root.applyPosition(MprisController.livePosition);
+             }
+-            positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
++            let nextInterval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
++            // Only lyrics need 25 ms ticks. Flush on both cadence changes to avoid a gap in seek bars.
++            if (positionTimer.interval === 100 || nextInterval === 100 || ++positionTimer.fineTicks >= 4) {
++                positionTimer.fineTicks = 0;
++                if (root.player && typeof root.player.positionChanged === "function") root.player.positionChanged();
++            }
++            positionTimer.interval = nextInterval;
+         }
+     }
+ 
