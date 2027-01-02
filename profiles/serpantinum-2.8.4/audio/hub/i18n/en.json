@@ -44,7 +44,7 @@
   "peqTitle": "Parametric EQ",
   "collapse": "Collapse",
   "configure": "Configure",
-  "peqHelp": "Choose a preset, then route apps to EQ in Mixer.",
+  "peqHelp": "Select an app and connect EQ. Drag points or faders to save your custom curve.",
   "headphonesSelected": "✓ Headphones",
   "headphones": "Headphones",
   "speakersSelected": "✓ Speakers",
@@ -113,5 +113,16 @@
   "systemSounds": "System sounds",
   "sfxInfo": "Serpantinum interface and notifications",
   "sfxMuted": "Serpantinum sounds are muted",
-  "sfxPermission": "Allow shell settings access in the plugin settings."
+  "sfxPermission": "Allow shell settings access in the plugin settings.",
+  "peqCinema": "Cinema",
+  "peqBass": "Bass",
+  "peqAdjust": "Fine tuning",
+  "peqCustom": "Custom",
+  "peqSaveCustom": "Save custom",
+  "peqConnect": "Connect EQ",
+  "peqDirect": "Bypass EQ",
+  "peqRouted": "Processed streams: ",
+  "peqNoRoute": "No apps connected to EQ",
+  "peqAdvanced": "Precise settings · Freq / Q / dB",
+  "peqHideAdvanced": "Hide precise settings"
 }

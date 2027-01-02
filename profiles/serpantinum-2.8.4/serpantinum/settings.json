@@ -11,7 +11,7 @@
     "width": 100,
     "height": 40,
     "opacity": 100,
-    "style": "modular",
+    "style": "capsule",
     "time": {
       "format": "HH:mm:ss"
     },
@@ -35,8 +35,7 @@
           "tray",
           "kb",
           "vol",
-          "bt",
-          "wifi",
+          "connections",
           "p:serpantinum.phone-connect/phone",
           "bat"
         ]
@@ -59,11 +58,11 @@
       "ram",
       "temp"
     ],
-    "batStyle": "button",
+    "batStyle": "capsule",
     "wifiStyle": "text",
     "btStyle": "text",
-    "volStyle": "text",
-    "kbStyle": "text",
+    "volStyle": "capsule",
+    "kbStyle": "capsule",
     "mediaInfoMode": "duration",
     "menuShowSettings": true,
     "menuStyle": "icon",

@@ -32,7 +32,7 @@
         "id": "audio",
         "file": "AudioPopup.qml",
         "width": 520,
-        "height": 640
+        "height": 740
       }
     ],
     "launcher": [

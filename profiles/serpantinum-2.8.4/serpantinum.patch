@@ -585,11 +585,175 @@ index 409a1b8..c91ef3a 100644
  
      let rx = 0;
      let ry = 0;
+diff --git a/official/src/quickshell/bar/BarLayout.qml b/build/src/quickshell/bar/BarLayout.qml
+index 18a4337..557af73 100644
+--- a/official/src/quickshell/bar/BarLayout.qml
++++ b/build/src/quickshell/bar/BarLayout.qml
+@@ -684,7 +684,9 @@ Item {
+             color: (groupGlass.active || (ThemeBackend.liquidGlass && groupBlur.active)) ? "transparent" : ((contentWrapper.isSolid && contentWrapper.distinctPills)
+                 ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0)
+                 : Qt.alpha(ThemeBackend.base, (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
+-            radius: ThemeBackend.borderRadius
++            radius: contentWrapper.barStyle === "capsule" && !ThemeBackend.liquidGlass ? Math.min(width, height) / 2 : ThemeBackend.borderRadius
++            border.width: contentWrapper.barStyle === "capsule" && !ThemeBackend.liquidGlass ? 1 : 0
++            border.color: Qt.alpha(ThemeBackend.mauve, 0.14)
+             property Item blurSurface: groupBlur
+ 
+             WallpaperBlur {
+diff --git a/official/src/quickshell/bar/BarModule.qml b/build/src/quickshell/bar/BarModule.qml
+index 234465a..328ed3f 100644
+--- a/official/src/quickshell/bar/BarModule.qml
++++ b/build/src/quickshell/bar/BarModule.qml
+@@ -84,7 +84,11 @@ Rectangle {
+         NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+     }
+ 
+-    radius: ThemeBackend.borderRadius
++    readonly property bool capsuleChrome: barWindow && barWindow.barStyle === "capsule" && !ThemeBackend.liquidGlass
++    readonly property bool hasCapsuleVariant: !!(BarModuleRegistry.types[moduleId]?.variants?.capsule)
++    radius: capsuleChrome ? Math.min(width, height) / 2 : ThemeBackend.borderRadius
++    border.width: capsuleChrome && !isGrouped ? 1 : 0
++    border.color: Qt.alpha(ThemeBackend.mauve, capsuleHover.hovered ? 0.32 : 0.15)
+     color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
+     clip: true
+ 
+@@ -109,6 +113,21 @@ Rectangle {
+         tintAmount: 0.3
+     }
+ 
++    // A single shared shape for grouped modules. Connections already supplies its own capsule.
++    HoverHandler { id: capsuleHover }
++    Rectangle {
++        id: groupedChrome
++        visible: root.capsuleChrome && root.isGrouped && root.moduleId !== "connections" && !root.hasCapsuleVariant && root.effectiveVisible
++        anchors.centerIn: parent
++        width: Math.max(0, root.width - root.s(root.isVertical ? 5 : 3))
++        height: Math.max(0, root.height - root.s(root.isVertical ? 3 : 6))
++        radius: Math.min(width, height) / 2
++        color: Qt.alpha(capsuleHover.hovered ? ThemeBackend.surface1 : ThemeBackend.surface0, capsuleHover.hovered ? 0.85 : 0.55)
++        border.width: 1
++        border.color: Qt.alpha(ThemeBackend.mauve, capsuleHover.hovered ? 0.36 : 0.14)
++        Behavior on color { ColorAnimation { duration: 130 } }
++    }
++
+     readonly property bool isFaceVisible: faceLoader.item ? (faceLoader.item.isFaceVisible !== undefined ? faceLoader.item.isFaceVisible : true) : true
+     readonly property bool effectiveVisible: moduleActive && isFaceVisible && (isVertical ? targetHeight : targetWidth) > 0
+ 
 diff --git a/official/src/quickshell/bar/BarModuleRegistry.qml b/build/src/quickshell/bar/BarModuleRegistry.qml
-index 6001fb5..1a0eed9 100644
+index 6001fb5..3aa4738 100644
 --- a/official/src/quickshell/bar/BarModuleRegistry.qml
 +++ b/build/src/quickshell/bar/BarModuleRegistry.qml
-@@ -823,7 +823,7 @@ QtObject {
+@@ -452,6 +452,13 @@ QtObject {
+                     icon: "󰌌",
+                     face: "faces/kb/KbFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰌌",
++                    face: "faces/kb/KbFace.qml"
++                },
+                 "christmas": {
+                     id: "christmas",
+                     name: I18n.t("guide.bar.kb.style.name.christmas", "Christmas"),
+@@ -461,6 +468,25 @@ QtObject {
+                 }
+             }
+         },
++        "connections": {
++            name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Подключения" : "Connections",
++            icon: "󰛳",
++            defaultVariant: "text",
++            accent: "mauve",
++            z: 1,
++            groupable: true,
++            defaultZone: "right",
++            expandGroupCross: true,
++            face: "faces/connections/ConnectionsFace.qml",
++            variants: {
++                "text": {
++                    id: "text",
++                    name: I18n.t("guide.bar.wifi.style.name.text", "Text"),
++                    icon: "󰛳",
++                    face: "faces/connections/ConnectionsFace.qml"
++                }
++            }
++        },
+         "wifi": {
+             name: I18n.t("guide.bar.modules.network", "Network"),
+             icon: "󰤨",
+@@ -488,6 +514,13 @@ QtObject {
+                     icon: "󰤨",
+                     face: "faces/wifi/WifiFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰤨",
++                    face: "faces/wifi/WifiFace.qml"
++                },
+                 "christmas": {
+                     id: "christmas",
+                     name: I18n.t("guide.bar.wifi.style.name.christmas", "Christmas"),
+@@ -524,6 +557,13 @@ QtObject {
+                     icon: "󰂲",
+                     face: "faces/bt/BtFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰂲",
++                    face: "faces/bt/BtFace.qml"
++                },
+                 "christmas": {
+                     id: "christmas",
+                     name: I18n.t("guide.bar.bt.style.name.christmas", "Christmas"),
+@@ -560,6 +600,13 @@ QtObject {
+                     icon: "󰕾",
+                     face: "faces/vol/VolFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰕾",
++                    face: "faces/vol/VolFace.qml"
++                },
+                 "circle": {
+                     id: "circle",
+                     name: I18n.t("guide.bar.vol.style.name.circle", "Circle"),
+@@ -610,6 +657,13 @@ QtObject {
+                     icon: "󰍬",
+                     face: "faces/mic/MicFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰍬",
++                    face: "faces/mic/MicFace.qml"
++                },
+                 "circle": {
+                     id: "circle",
+                     name: I18n.t("guide.bar.mic.style.name.circle", "Circle"),
+@@ -703,6 +757,13 @@ QtObject {
+                     icon: "󰁹",
+                     face: "faces/bat/BatFace.qml"
+                 },
++                "capsule": {
++                    id: "capsule",
++                    name: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule",
++                    desc: String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Компактная капсула с тонким контуром" : "Compact outlined capsule",
++                    icon: "󰁹",
++                    face: "faces/bat/BatFace.qml"
++                },
+                 "button": {
+                     id: "button",
+                     name: I18n.t("guide.bar.bat.style.name.button", "Button"),
+@@ -823,7 +884,7 @@ QtObject {
          loader.setSource(url, Object.assign(pluginProps, props));
      }
  
@@ -598,7 +762,7 @@ index 6001fb5..1a0eed9 100644
  
      property var pluginMenuItems: ({})
  
-@@ -858,6 +858,7 @@ QtObject {
+@@ -858,6 +919,7 @@ QtObject {
          if (id === "shuffle") return "󰒝";
          if (id === "colorpicker") return "󰈋";
          if (id === "clipboard") return "󰆒";
@@ -606,11 +770,193 @@ index 6001fb5..1a0eed9 100644
          return "";
      }
  
+diff --git a/official/src/quickshell/bar/BarPillFaceBase.qml b/build/src/quickshell/bar/BarPillFaceBase.qml
+index 9b9bb3a..6f37f9b 100644
+--- a/official/src/quickshell/bar/BarPillFaceBase.qml
++++ b/build/src/quickshell/bar/BarPillFaceBase.qml
+@@ -6,7 +6,8 @@ BarFaceBase {
+     id: pillRoot
+ 
+     property string pillStyle: "button"
+-    readonly property bool isTextStyle: pillStyle === "text"
++    readonly property bool isCapsuleStyle: pillStyle === "capsule"
++    readonly property bool isTextStyle: pillStyle === "text" || isCapsuleStyle
+     readonly property bool isChristmasStyle: pillStyle === "christmas"
+ 
+     function festiveFill(base, active) {
+@@ -50,7 +51,7 @@ BarFaceBase {
+     property bool isFaceVisible: showLayout && pillVisibleCondition && targetLength > 0
+ 
+     function syncImplicitSize() {
+-        let cross = module ? module.thickness : (parent ? (isVertical ? parent.width : parent.height) : 0);
++        let cross = module ? module.thickness : (isPreview && isCapsuleStyle ? s(36) : (parent ? (isVertical ? parent.width : parent.height) : 0));
+         implicitWidth = isVertical ? cross : targetLength;
+         implicitHeight = isVertical ? targetLength : cross;
+     }
+@@ -86,6 +87,20 @@ BarFaceBase {
+         onWheel: wheel => pillRoot.textWheel(wheel)
+     }
+ 
++    Rectangle {
++        visible: pillRoot.isCapsuleStyle && pillRoot.pillVisibleCondition
++        anchors.centerIn: parent
++        width: textLayout.implicitWidth + pillRoot.s(pillRoot.isVertical ? 5 : 10)
++        height: textLayout.implicitHeight + pillRoot.s(pillRoot.isVertical ? 10 : 5)
++        radius: Math.min(width, height) / 2
++        opacity: textLayout.opacity
++        color: Qt.alpha(pillRoot.textMouseArea.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0,
++            pillRoot.textMouseArea.containsMouse ? 0.90 : 0.70)
++        border.width: 1
++        border.color: Qt.alpha(ThemeBackend.mauve, pillRoot.textMouseArea.containsMouse ? 0.44 : 0.19)
++        Behavior on color { ColorAnimation { duration: 130 } }
++    }
++
+     AxisFlow {
+         id: textLayout
+         vertical: pillRoot.isVertical
+diff --git a/build/src/quickshell/bar/faces/connections/ConnectionsFace.qml b/build/src/quickshell/bar/faces/connections/ConnectionsFace.qml
+new file mode 100644
+index 0000000..b9281c8
+--- /dev/null
++++ b/build/src/quickshell/bar/faces/connections/ConnectionsFace.qml
+@@ -0,0 +1,108 @@
++import QtQuick
++import "../../"
++import "../../../"
++import "../../../reusables"
++import "../wifi" as Network
++import "../bt" as BluetoothFace
++
++BarPillFaceBase {
++    id: root
++    pillStyle: "text"
++    acceptedTextButtons: Qt.LeftButton | Qt.RightButton
++    textSpacingHorizontal: s(5)
++
++    // Reuse the two existing data watchers rather than adding polling or a new backend.
++    property Item net: Network.WifiFace {
++        module: root.module
++        wifiStyle: "text"
++        visible: false
++    }
++    property Item bt: BluetoothFace.BtFace {
++        module: root.module
++        btStyle: "text"
++        visible: false
++    }
++    readonly property string deviceLabel: bt.isConnected ? bt.btDevice
++        : net.wifiSsid !== "" && !net.showEthernet ? net.wifiSsid : ""
++    onTextClicked: mouse => root.togglePanel("network", mouse.button === Qt.RightButton ? "bt" : (net.showEthernet ? "eth" : "wifi"))
++
++
++    Rectangle {
++        id: capsule
++        width: flow.implicitWidth + root.s(root.isVertical ? 6 : 12)
++        height: flow.implicitHeight + root.s(root.isVertical ? 12 : 4)
++        radius: Math.min(width, height) / 2
++        color: root.textMouseArea.containsMouse
++            ? Qt.alpha(ThemeBackend.surface1, 0.92)
++            : Qt.alpha(ThemeBackend.surface0, 0.74)
++        border.width: 1
++        border.color: Qt.alpha(root.themeAccent("connections"), root.textMouseArea.containsMouse ? 0.52 : 0.17)
++        Behavior on color { ColorAnimation { duration: 130 } }
++        Behavior on border.color { ColorAnimation { duration: 130 } }
++
++        AxisFlow {
++            id: flow
++            anchors.centerIn: parent
++            vertical: root.isVertical
++            horizontalItemAlignment: Grid.AlignHCenter
++            verticalItemAlignment: Grid.AlignVCenter
++            spacing: root.s(5)
++
++            Rectangle {
++                width: root.s(24)
++                height: root.s(20)
++                radius: root.s(7)
++                color: Qt.alpha(root.themeAccent("wifi"), root.net.isActive ? 0.18 : 0.06)
++                Text {
++                    anchors.centerIn: parent
++                    text: root.net.effectiveIcon
++                    font.family: ThemeBackend.iconFont
++                    font.pixelSize: root.s(14)
++                    color: root.net.isActive ? root.themeAccent("wifi") : ThemeBackend.subtext0
++                }
++            }
++
++            Rectangle {
++                visible: root.bt.hasAdapter
++                width: root.isVertical ? root.s(12) : 1
++                height: root.isVertical ? 1 : root.s(12)
++                color: Qt.alpha(ThemeBackend.subtext0, 0.24)
++            }
++
++            Rectangle {
++                visible: root.bt.hasAdapter
++                width: root.s(22)
++                height: root.s(20)
++                radius: root.s(7)
++                color: Qt.alpha(root.themeAccent("bt"), root.bt.isConnected ? 0.18 : 0.05)
++                Text {
++                    anchors.centerIn: parent
++                    text: root.bt.btIcon === "🎧" ? "󰋋" : root.bt.btIcon
++                    font.family: ThemeBackend.iconFont
++                    font.pixelSize: root.s(13)
++                    color: root.bt.isConnected ? root.themeAccent("bt") : ThemeBackend.subtext0
++                }
++            }
++
++            Text {
++                visible: root.deviceLabel !== "" && !root.isVertical
++                text: root.deviceLabel
++                textFormat: Text.PlainText
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: root.s(root.isCompact ? 10 : 11)
++                font.weight: Font.DemiBold
++                width: Math.min(implicitWidth, root.s(80))
++                elide: Text.ElideRight
++                color: ThemeBackend.text
++            }
++
++            Rectangle {
++                visible: root.bt.isConnected || root.net.isActive
++                width: root.s(4)
++                height: width
++                radius: width / 2
++                color: root.bt.isConnected && root.net.isActive ? ThemeBackend.green : root.themeAccent("connections")
++            }
++        }
++    }
++}
 diff --git a/official/src/quickshell/bar/faces/left/ActionsFace.qml b/build/src/quickshell/bar/faces/left/ActionsFace.qml
-index e847806..518fdfd 100644
+index e847806..9b779c6 100644
 --- a/official/src/quickshell/bar/faces/left/ActionsFace.qml
 +++ b/build/src/quickshell/bar/faces/left/ActionsFace.qml
-@@ -375,6 +375,7 @@ BarFaceBase {
+@@ -104,10 +104,22 @@ BarFaceBase {
+         }
+         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+ 
++        Rectangle {
++            visible: root.iconOnly && root.barWindow && root.barWindow.barStyle === "capsule" && !ThemeBackend.liquidGlass
++            anchors.centerIn: parent
++            width: parent.width - root.s(3)
++            height: parent.height - root.s(3)
++            radius: Math.min(width, height) / 2
++            color: Qt.alpha(menuBtn.active ? menuBtn.activeColor : ThemeBackend.surface1, iconMouse.containsMouse ? 0.46 : 0.20)
++            border.width: 1
++            border.color: Qt.alpha(menuBtn.active ? menuBtn.activeColor : ThemeBackend.mauve, iconMouse.containsMouse ? 0.40 : 0.13)
++            Behavior on color { ColorAnimation { duration: 130 } }
++        }
++
+         IconButton {
+             anchors.fill: parent
+             visible: !root.iconOnly && !root.xmas
+-            cornerRadius: Math.max(0, ThemeBackend.borderRadius - root.s(2))
++            cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : Math.max(0, ThemeBackend.borderRadius - root.s(2))
+             buttonIcon: menuBtn.glyph
+             iconOffsetY: menuBtn.glyphYOffset
+             iconFontSize: root.s(root.isCompact ? 14 : 15)
+@@ -375,6 +387,7 @@ BarFaceBase {
                  slot: index
                  slotId: modelData
                  glyph: BarModuleRegistry.menuItemIcon(itemId)
@@ -618,7 +964,7 @@ index e847806..518fdfd 100644
                  glyphYOffset: itemId === "nightlight" ? -1 : 0
                  active: itemId === "nightlight" ? root.nightLightActive : (itemId === "caffeine" ? root.caffeineActive : false)
                  activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.yellow
-@@ -387,6 +388,7 @@ BarFaceBase {
+@@ -387,6 +400,7 @@ BarFaceBase {
                      else if (itemId === "shuffle") root.shuffleWallpaper(menuItem);
                      else if (itemId === "colorpicker") root.openColorPicker();
                      else if (itemId === "clipboard") root.togglePanel("clipboard");
@@ -626,6 +972,64 @@ index e847806..518fdfd 100644
                      else if (itemId.indexOf("p:") === 0) PluginManager.runMenuItem(itemId);
                  }
              }
+diff --git a/official/src/quickshell/bar/faces/media/MediaFace.qml b/build/src/quickshell/bar/faces/media/MediaFace.qml
+index f487fbd..90017d7 100644
+--- a/official/src/quickshell/bar/faces/media/MediaFace.qml
++++ b/build/src/quickshell/bar/faces/media/MediaFace.qml
+@@ -436,7 +436,7 @@ BarFaceBase {
+                             id: prevMediaButton
+                             height: root.s(root.isCompact ? 28 : 30)
+                             width: root.s(root.isCompact ? 28 : 30)
+-                            cornerRadius: root.s(root.isCompact ? 9 : 10)
++                            cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 9 : 10)
+                             buttonIcon: "󰒮"
+                             iconFontSize: root.s(root.isCompact ? 7 : 8)
+                             accentColor: root.buttonFill
+@@ -455,7 +455,7 @@ BarFaceBase {
+                             id: playMediaButton
+                             height: root.s(root.isCompact ? 28 : 30)
+                             width: root.s(root.isCompact ? 28 : 30)
+-                            cornerRadius: root.s(root.isCompact ? 9 : 10)
++                            cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 9 : 10)
+                             buttonIcon: root.isPlaying ? "󰏤" : "󰐊"
+                             iconFontSize: root.s(root.isCompact ? 9 : 10)
+                             accentColor: root.buttonFill
+@@ -480,7 +480,7 @@ BarFaceBase {
+                             id: nextMediaButton
+                             height: root.s(root.isCompact ? 28 : 30)
+                             width: root.s(root.isCompact ? 28 : 30)
+-                            cornerRadius: root.s(root.isCompact ? 9 : 10)
++                            cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 9 : 10)
+                             buttonIcon: "󰒭"
+                             iconFontSize: root.s(root.isCompact ? 7 : 8)
+                             accentColor: root.buttonFill
+@@ -616,7 +616,7 @@ BarFaceBase {
+                     IconButton {
+                         width: root.s(root.isCompact ? 24 : 26)
+                         height: root.s(root.isCompact ? 24 : 26)
+-                        cornerRadius: root.s(root.isCompact ? 7 : 8)
++                        cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 7 : 8)
+                         buttonIcon: "󰒮"
+                         iconFontSize: root.s(root.isCompact ? 6 : 7)
+                         accentColor: root.buttonFill
+@@ -634,7 +634,7 @@ BarFaceBase {
+                     IconButton {
+                         width: root.s(root.isCompact ? 26 : 28)
+                         height: root.s(root.isCompact ? 26 : 28)
+-                        cornerRadius: root.s(root.isCompact ? 7 : 8)
++                        cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 7 : 8)
+                         buttonIcon: (isMediaActive && isPlaying) ? "󰏤" : "󰐊"
+                         iconFontSize: root.s(root.isCompact ? 8 : 9)
+                         accentColor: root.buttonFill
+@@ -658,7 +658,7 @@ BarFaceBase {
+                     IconButton {
+                         width: root.s(root.isCompact ? 24 : 26)
+                         height: root.s(root.isCompact ? 24 : 26)
+-                        cornerRadius: root.s(root.isCompact ? 7 : 8)
++                        cornerRadius: root.barWindow && root.barWindow.barStyle === "capsule" ? Math.min(width, height) / 2 : root.s(root.isCompact ? 7 : 8)
+                         buttonIcon: "󰒭"
+                         iconFontSize: root.s(root.isCompact ? 6 : 7)
+                         accentColor: root.buttonFill
 diff --git a/official/src/quickshell/bar/faces/vol/VolFace.qml b/build/src/quickshell/bar/faces/vol/VolFace.qml
 index 24b2b15..c4ef1a0 100644
 --- a/official/src/quickshell/bar/faces/vol/VolFace.qml
@@ -648,6 +1052,19 @@ index 24b2b15..c4ef1a0 100644
              Behavior on animValue { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
  
              width: circleRow.implicitWidth
+diff --git a/official/src/quickshell/bar/faces/workspaces/NumbersFace.qml b/build/src/quickshell/bar/faces/workspaces/NumbersFace.qml
+index 1781110..efdc40a 100644
+--- a/official/src/quickshell/bar/faces/workspaces/NumbersFace.qml
++++ b/build/src/quickshell/bar/faces/workspaces/NumbersFace.qml
+@@ -11,7 +11,7 @@ Item {
+     readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
+ 
+     property real pillSize: widget ? widget.s(widget.isCompact ? 20 : 24) : 24
+-    property real pillRadius: widget ? widget.s(widget.isCompact ? 6 : 7) : 7
++    property real pillRadius: widget && widget.barWindow && widget.barWindow.barStyle === "capsule" ? pillSize / 2 : (widget ? widget.s(widget.isCompact ? 6 : 7) : 7)
+     property real layoutSpacing: widget ? widget.s(widget.isCompact ? 5 : 6) : 6
+     readonly property real pitch: pillSize + layoutSpacing
+ 
 diff --git a/official/src/quickshell/guide/GuidePopup.qml b/build/src/quickshell/guide/GuidePopup.qml
 index 9c1f895..7d10be2 100644
 --- a/official/src/quickshell/guide/GuidePopup.qml
@@ -668,6 +1085,36 @@ index 9c1f895..7d10be2 100644
          {
              id: "Plugins",
              key: "plugins",
+diff --git a/official/src/quickshell/guide/bar/general/BarStyleSection.qml b/build/src/quickshell/guide/bar/general/BarStyleSection.qml
+index 90cb303..9be260b 100644
+--- a/official/src/quickshell/guide/bar/general/BarStyleSection.qml
++++ b/build/src/quickshell/guide/bar/general/BarStyleSection.qml
+@@ -20,10 +20,10 @@ SettingsBlob {
+ 
+         Switch {
+             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+-            implicitWidth: rootObj.s(210)
++            implicitWidth: rootObj.s(300)
+             implicitHeight: rootObj.s(32)
+-            options: [I18n.t("guide.bar.style.modular"), I18n.t("guide.bar.style.solid"), I18n.t("guide.bar.style.fill")]
+-            currentIndex: section.tab.barStyle === "fill" ? 2 : (section.tab.barStyle === "solid" ? 1 : 0)
++            options: [I18n.t("guide.bar.style.modular"), String(I18n.currentLang).toLowerCase().startsWith("ru") ? "Капсула" : "Capsule", I18n.t("guide.bar.style.solid"), I18n.t("guide.bar.style.fill")]
++            currentIndex: section.tab.barStyle === "fill" ? 3 : (section.tab.barStyle === "solid" ? 2 : (section.tab.barStyle === "capsule" ? 1 : 0))
+             accentColor: ThemeBackend.mauve
+             baseColor: ThemeBackend.surface0
+             textColor: ThemeBackend.subtext0
+@@ -33,8 +33,9 @@ SettingsBlob {
+             onToggled: function(index) {
+                 section.tab.clearPendingGroup();
+                 let st = "modular";
+-                if (index === 1) st = "solid";
+-                else if (index === 2) st = "fill";
++                if (index === 1) st = "capsule";
++                else if (index === 2) st = "solid";
++                else if (index === 3) st = "fill";
+                 section.tab.setBarSetting("style", st);
+             }
+         }
 diff --git a/build/src/quickshell/guide/mouse/MouseTab.qml b/build/src/quickshell/guide/mouse/MouseTab.qml
 new file mode 100644
 index 0000000..77e0ce6
@@ -2381,6 +2828,19 @@ index 088eb59..e5d3c1a 100644
  singleton ShellRouter 1.0 singletons/widgetcontrols/ShellRouter.qml
 +
 +WorkspaceOverview 1.0 overview/WorkspaceOverview.qml
+diff --git a/official/src/quickshell/reusables/behavior/ScreenPositionSelector.qml b/build/src/quickshell/reusables/behavior/ScreenPositionSelector.qml
+index 648fd29..8acffa9 100644
+--- a/official/src/quickshell/reusables/behavior/ScreenPositionSelector.qml
++++ b/build/src/quickshell/reusables/behavior/ScreenPositionSelector.qml
+@@ -120,7 +120,7 @@ Item {
+             visible: root.showBar
+             z: 5
+             color: barGlass.active ? "transparent" : ThemeBackend.surface0
+-            radius: (root.rawBarSettings && root.rawBarSettings.style === "modular") ? root.s(3) : 0
++            radius: (root.rawBarSettings && ["modular", "capsule"].includes(root.rawBarSettings.style)) ? root.s(3) : 0
+ 
+             GlassFill {
+                 id: barGlass
 diff --git a/official/src/quickshell/reusables/display/NotificationBox.qml b/build/src/quickshell/reusables/display/NotificationBox.qml
 index ab54f13..e334e00 100644
 --- a/official/src/quickshell/reusables/display/NotificationBox.qml

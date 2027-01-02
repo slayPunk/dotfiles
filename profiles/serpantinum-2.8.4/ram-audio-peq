@@ -19,6 +19,12 @@ PRESETS = {
     'flat': [(90, .8, 0), (250, 1, 0), (1000, 1, 0), (3400, 1.2, 0), (8000, 1.2, 0)],
     'headphones': [(90, .8, -1.5), (250, 1, -1), (1000, 1, 0), (3400, 1.2, -1), (8000, 1.2, -1.5)],
     'speakers': [(90, .8, -4), (250, 1, -2), (1000, 1, 0), (3400, 1.2, -1), (8000, 1.2, -1)],
+    'music': [(90, .8, -.5), (250, 1, -1.5), (1000, 1, -.5), (3400, 1.2, 0), (8000, 1.2, -.5)],
+    'cinema': [(70, .8, 0), (220, 1, -2), (1000, 1, -1.5), (2500, 1.2, 0), (8500, 1.2, -.8)],
+    'game': [(85, .8, -4), (250, 1, -3), (900, 1, -1.5), (3200, 1.2, 0), (8500, 1.2, -.5)],
+    'voice': [(100, .8, -5), (280, 1, -3), (1000, 1, 0), (2600, 1.2, 0), (8000, 1.2, -2)],
+    'bass': [(95, .8, 0), (260, 1, -1.5), (1000, 1, -3), (3400, 1.2, -2.5), (8000, 1.2, -2)],
+    'night': [(90, .8, -5), (250, 1, -2), (1000, 1, -1), (3400, 1.2, -1), (8000, 1.2, -4)],
 }
 
 
@@ -44,7 +50,20 @@ def validate(bands):
 def load():
     s = json.loads(STATE.read_text()) if STATE.exists() else {'preset': 'flat', 'bands': preset_bands('flat'), 'target': ''}
     validate(s['bands'])
+    s.setdefault('custom_bands', [dict(b) for b in s['bands']])
+    validate(s['custom_bands'])
     return s
+
+
+def select_preset(s, name):
+    s['bands'] = [dict(b) for b in s['custom_bands']] if name == 'custom' else preset_bands(name)
+    s['preset'] = name
+
+
+def store_custom(s):
+    validate(s['bands'])
+    s['custom_bands'] = [dict(b) for b in s['bands']]
+    s['preset'] = 'custom'
 
 
 def atomic_write(path, data):
@@ -247,7 +266,7 @@ def main():
     for cmd in ('status', 'off'):
         sub.add_parser(cmd)
     x = sub.add_parser('on'); x.add_argument('--target')
-    x = sub.add_parser('preset'); x.add_argument('name', choices=PRESETS)
+    x = sub.add_parser('preset'); x.add_argument('name', choices=(*PRESETS, 'custom'))
     x = sub.add_parser('band'); x.add_argument('index', type=int, choices=range(1, 6)); x.add_argument('freq', type=float); x.add_argument('q', type=float); x.add_argument('gain', type=float)
     a = p.parse_args()
     DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -260,9 +279,10 @@ def main():
             off()
         elif a.cmd in ('preset', 'band'):
             if a.cmd == 'preset':
-                s['bands'] = preset_bands(a.name); s['preset'] = a.name
+                select_preset(s, a.name)
             else:
-                s['bands'][a.index-1] = dict(freq=a.freq, q=a.q, gain=a.gain); s['preset'] = 'custom'
+                s['bands'][a.index-1] = dict(freq=a.freq, q=a.q, gain=a.gain)
+                store_custom(s)
             validate(s['bands'])
             if active():
                 apply_live(s['bands'])

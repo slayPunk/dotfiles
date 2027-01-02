@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Serpantinum Audio Hub: small, allowlisted bridge to native audio controls."""
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 BIN = Path.home() / ".local/bin"
 PROFILES = {"flat", "music", "game", "voice", "night"}
@@ -137,7 +137,26 @@ def run(argv):
         backend("ram-audio-mic","mute","toggle")
     elif action=="peq" and len(args)==1 and args[0] in {"on","off"}:
         backend("ram-audio-peq",args[0])
-    elif action=="peq-preset" and len(args)==1 and args[0] in {"flat","headphones","speakers"}:
+    elif action=="peq-route" and len(args)==2:
+        stream_id = validated_stream(args[0], args[1])
+        eq = safe_status("ram-audio-peq")
+        if not eq.get("enabled"):
+            eq = json.loads(backend("ram-audio-peq", "on"))
+        if not (eq.get("enabled") and eq.get("ready") and eq.get("controls_confirmed")):
+            raise ValueError("PEQ not ready")
+        stream_id = validated_stream(args[0], args[1])
+        sink = validated_sink("ram_audio_peq")
+        sink_id = next(x["index"] for x in lists("sinks") if x["name"] == sink)
+        call("pactl", "move-sink-input", stream_id, sink)
+        for _ in range(5):
+            if any(str(i["index"]) == stream_id and
+                   str(i.get("properties", {}).get("object.serial", "")) == args[1] and
+                   i.get("sink") == sink_id for i in lists("sink-inputs")):
+                break
+            time.sleep(.08)
+        else:
+            raise ValueError("PEQ stream route was not confirmed")
+    elif action=="peq-preset" and len(args)==1 and args[0] in {"flat","headphones","speakers","music","cinema","game","voice","bass","night","custom"}:
         backend("ram-audio-peq","preset",args[0])
     elif action=="peq-band" and len(args)==4:
         # CLI owns full range/finite/attenuation validation.

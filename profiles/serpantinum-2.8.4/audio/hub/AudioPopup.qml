@@ -40,7 +40,44 @@ Popup {
             name: plugin.t("night", "Night")
         }
     ]
+    readonly property var peqModes: [
+        {key: "flat", icon: "󰓃", name: plugin.t("flat", "Flat")},
+        {key: "headphones", icon: "󰋋", name: plugin.t("headphones", "Headphones")},
+        {key: "speakers", icon: "󰓃", name: plugin.t("speakers", "Speakers")},
+        {key: "music", icon: "󰝚", name: plugin.t("music", "Music")},
+        {key: "cinema", icon: "󰎁", name: plugin.t("peqCinema", "Cinema")},
+        {key: "game", icon: "󰊖", name: plugin.t("game", "Game")},
+        {key: "voice", icon: "󰍬", name: plugin.t("voice", "Voice")},
+        {key: "bass", icon: "󰕾", name: plugin.t("peqBass", "Bass")},
+        {key: "night", icon: "󰖔", name: plugin.t("night", "Night")}
+    ]
     property int bandIndex: 0
+    property var draftBand: null
+    property bool advancedEq: false
+    property string eqStreamSerial: ""
+    readonly property var eqBands: (peq.bands || []).map((b, i) => draftBand && draftBand.index === i ? draftBand.band : b)
+    readonly property var eqOutput: outputs.find(o => o.name === "ram_audio_peq" || o.name === "serpantinum_audio_hub_peq")
+    readonly property var eqStreams: streams.filter(item => !!item.serial)
+    readonly property var eqStream: eqStreams.find(item => item.serial === eqStreamSerial) || eqStreams[0] || null
+    readonly property int eqRoutedCount: eqOutput ? eqStreams.filter(item => item.sink === eqOutput.id).length : 0
+
+    function editBand(index, freq, q, gain) {
+        draftBand = {index: index, band: {freq: freq, q: q, gain: gain}};
+        bandIndex = index;
+    }
+    function commitBand(index) {
+        if (!draftBand || draftBand.index !== index) return;
+        const b = draftBand.band;
+        draftBand = null;
+        action(["peq-band", index + 1, b.freq, b.q, b.gain]);
+    }
+    function freqLabel(f) {
+        return f >= 1000 ? (Math.round(f / 100) / 10) + "k" : String(Math.round(f));
+    }
+    function gainLabel(g) {
+        return (g > 0 ? "+" : "") + Number(g).toFixed(1);
+    }
+
     property string lastBands: ""
     onPeqChanged: {
         const serial = JSON.stringify(peq.bands || []);
@@ -500,33 +537,11 @@ Popup {
                                 }
                             }
                         }
-                        PluginCard {
+                        Caption {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: profileInfo.implicitHeight + plugin.s(20)
-                            ColumnLayout {
-                                id: profileInfo
-                                anchors.fill: parent
-                                anchors.margins: plugin.s(10)
-                                spacing: plugin.s(6)
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: plugin.t("activeProfile", "Active profile")
-                                        font.bold: true
-                                    }
-                                    Label {
-                                        text: root.profileName(pb.profile) + (pb.auto ? plugin.t("autoSuffix", " (auto)") : "")
-                                        color: plugin.theme.mauve
-                                        font.bold: true
-                                    }
-                                }
-                                Caption {
-                                    Layout.fillWidth: true
-                                    wrapMode: Text.Wrap
-                                    text: pb.routing_warning || plugin.t("profileInfo", "Manual selection overrides Auto. Flat keeps the direct audio route.")
-                                }
-                            }
+                            visible: !!pb.routing_warning
+                            wrapMode: Text.Wrap
+                            text: pb.routing_warning || ""
                         }
                         Section {
                             text: plugin.t("diagnostics", "Diagnostics")
@@ -946,9 +961,43 @@ Popup {
                                 onClicked: root.action(["peq", peq.enabled ? "off" : "on"])
                             }
                         }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: plugin.s(5)
+                            Picker {
+                                Layout.fillWidth: true
+                                options: root.eqStreams.map(item => item.app)
+                                currentIndex: root.eqStream ? root.eqStreams.findIndex(item => item.serial === root.eqStream.serial) : -1
+                                enabled: root.eqStreams.length > 0 && !root.busy
+                                onSelected: function(index, v) {
+                                    if (index >= 0 && index < root.eqStreams.length)
+                                        root.eqStreamSerial = root.eqStreams[index].serial;
+                                }
+                            }
+                            Action {
+                                property bool routed: root.eqStream && root.eqOutput && root.eqStream.sink === root.eqOutput.id
+                                text: routed ? plugin.t("peqDirect", "Direct") : plugin.t("peqConnect", "Connect EQ")
+                                enabled: !root.busy && !!root.eqStream && peq.available !== false
+                                onClicked: {
+                                    const stream = root.eqStream;
+                                    if (routed) {
+                                        const original = stream.app === "Spotify" ? root.outputs.find(o => o.name === "serpantinum_sink") : null;
+                                        root.action(["route", stream.id, stream.serial, original ? original.name : snap.default]);
+                                    } else {
+                                        root.action(["peq-route", stream.id, stream.serial]);
+                                    }
+                                }
+                            }
+                        }
+                        Caption {
+                            Layout.fillWidth: true
+                            text: root.eqRoutedCount > 0 ? plugin.t("peqRouted", "Processed streams: ") + root.eqRoutedCount
+                                : plugin.t("peqNoRoute", "No apps connected to EQ")
+                            color: root.eqRoutedCount > 0 ? root.accentText : plugin.theme.subtext0
+                        }
                         PluginCard {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: plugin.s(190)
+                            Layout.preferredHeight: plugin.s(155)
                             ColumnLayout {
                                 anchors.fill: parent
                                 anchors.margins: plugin.s(10)
@@ -967,11 +1016,29 @@ Popup {
                                     id: curve
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    property var bands: peq.bands || []
+                                    property var bands: root.eqBands
                                     property color lineColor: plugin.theme.mauve
                                     property color gridColor: plugin.theme.surface2
                                     property color labelColor: plugin.theme.subtext0
+                                    property int dragIndex: -1
+                                    property bool changed: false
                                     property int selectedBand: root.bandIndex
+                                    function freqAt(x) {
+                                        const t = Math.max(0, Math.min(1, (x - 27) / Math.max(1, width - 39)));
+                                        return Math.round(20 * Math.pow(1000, t));
+                                    }
+                                    function gainAt(y) {
+                                        const t = Math.max(0, Math.min(1, (y - 8) / Math.max(1, height - 29)));
+                                        return Math.max(-12, Math.min(6, Math.round((upper - t * (upper-lower)) * 2) / 2));
+                                    }
+                                    function nearestBand(x, y) {
+                                        let nearest = -1, distance = plugin.s(22);
+                                        for (let i=0; i<bands.length; i++) {
+                                            const d = Math.hypot(x-dx(bands[i].freq), y-dy(bands[i].gain));
+                                            if (d < distance) { nearest=i; distance=d; }
+                                        }
+                                        return nearest;
+                                    }
                                     onSelectedBandChanged: requestPaint()
                                     onBandsChanged: requestPaint()
                                     onLineColorChanged: requestPaint()
@@ -1007,9 +1074,9 @@ Popup {
                                             samples.push(response(20 * Math.pow(1000, i / 240)));
                                         const high = Math.max(6, Math.ceil(Math.max(...samples) / 6) * 6);
                                         const low = Math.min(-18, Math.floor(Math.min(...samples) / 6) * 6);
-                                        if (upper !== high)
+                                        if (dragIndex < 0 && upper !== high)
                                             upper = high;
-                                        if (lower !== low)
+                                        if (dragIndex < 0 && lower !== low)
                                             lower = low;
                                         ctx.font = String(Math.round(plugin.s(10))) + "px sans-serif";
                                         ctx.fillStyle = labelColor;
@@ -1043,46 +1110,146 @@ Popup {
                                         }
                                         ctx.stroke();
                                         for (let i = 0; i < bands.length; i++) {
-                                            const x = dx(bands[i].freq), y = dy(response(bands[i].freq));
+                                            const x = dx(bands[i].freq), y = dy(bands[i].gain);
                                             ctx.beginPath();
-                                            ctx.arc(x, y, i === selectedBand ? 5 : 3, 0, Math.PI * 2);
+                                            ctx.arc(x, y, i === selectedBand ? 6 : 4, 0, Math.PI * 2);
                                             ctx.fillStyle = lineColor;
                                             ctx.fill();
+                                            ctx.lineWidth = 1;
+                                            ctx.strokeStyle = plugin.theme.base;
+                                            ctx.stroke();
+                                        }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        enabled: !root.busy && peq.available !== false
+                                        hoverEnabled: true
+                                        preventStealing: true
+                                        cursorShape: curve.dragIndex >= 0 ? Qt.ClosedHandCursor :
+                                            curve.nearestBand(mouseX, mouseY) >= 0 ? Qt.OpenHandCursor : Qt.ArrowCursor
+                                        onPressed: mouse => {
+                                            curve.dragIndex = curve.nearestBand(mouse.x, mouse.y);
+                                            curve.changed = false;
+                                            if (curve.dragIndex < 0) { mouse.accepted = false; return; }
+                                            root.loadBand(curve.dragIndex);
+                                        }
+                                        onPositionChanged: mouse => {
+                                            if (!pressed || curve.dragIndex < 0) return;
+                                            const b = (peq.bands || [])[curve.dragIndex];
+                                            if (!b) return;
+                                            root.editBand(curve.dragIndex, curve.freqAt(mouse.x), b.q, curve.gainAt(mouse.y));
+                                            curve.changed = true;
+                                        }
+                                        onReleased: {
+                                            const index = curve.dragIndex;
+                                            curve.dragIndex = -1;
+                                            if (curve.changed && index >= 0) root.commitBand(index);
+                                            curve.requestPaint();
+                                        }
+                                        onCanceled: {
+                                            root.draftBand = null;
+                                            curve.dragIndex = -1;
+                                            curve.requestPaint();
                                         }
                                     }
                                 }
                             }
                         }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 3
+                            columnSpacing: plugin.s(5)
+                            rowSpacing: plugin.s(5)
+                            Repeater {
+                                model: root.peqModes
+                                delegate: Choice {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    icon: modelData.icon
+                                    text: modelData.name
+                                    selected: peq.preset === modelData.key
+                                    enabled: peq.available !== false && !root.busy
+                                    onClicked: root.action(["peq-preset", modelData.key])
+                                }
+                            }
+                        }
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: plugin.s(5)
-                            Choice {
+                            spacing: plugin.s(6)
+                            Section {
                                 Layout.fillWidth: true
-                                Layout.preferredWidth: 1
-                                selected: peq.preset === "flat"
-                                text: plugin.t("flat", "Flat")
-                                enabled: peq.available !== false && !root.busy
-                                onClicked: root.action(["peq-preset", "flat"])
+                                text: plugin.t("peqAdjust", "Fine tuning")
                             }
                             Choice {
-                                Layout.fillWidth: true
-                                Layout.preferredWidth: 1
-                                selected: peq.preset === "headphones"
-                                text: plugin.t("headphones", "Headphones")
+                                icon: "󰒓"
+                                text: plugin.t("peqCustom", "Custom")
+                                selected: peq.preset === "custom"
                                 enabled: peq.available !== false && !root.busy
-                                onClicked: root.action(["peq-preset", "headphones"])
-                            }
-                            Choice {
-                                Layout.fillWidth: true
-                                Layout.preferredWidth: 1
-                                selected: peq.preset === "speakers"
-                                text: plugin.t("speakers", "Speakers")
-                                enabled: peq.available !== false && !root.busy
-                                onClicked: root.action(["peq-preset", "speakers"])
+                                onClicked: root.action(["peq-preset", "custom"])
                             }
                         }
                         PluginCard {
                             Layout.fillWidth: true
+                            Layout.preferredHeight: plugin.s(126)
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: plugin.s(8)
+                                spacing: plugin.s(5)
+                                Repeater {
+                                    model: peq.bands || []
+                                    delegate: ColumnLayout {
+                                        id: fader
+                                        required property var modelData
+                                        required property int index
+                                        Layout.fillWidth: true
+                                        Layout.preferredWidth: 1
+                                        spacing: plugin.s(4)
+                                        Label {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            text: root.gainLabel((root.eqBands[fader.index] || fader.modelData).gain)
+                                            font.bold: true
+                                            color: root.bandIndex === fader.index ? root.accentText : plugin.theme.text
+                                        }
+                                        PluginSlider {
+                                            id: gainSlider
+                                            Layout.alignment: Qt.AlignHCenter
+                                            Layout.preferredWidth: plugin.s(18)
+                                            Layout.preferredHeight: plugin.s(67)
+                                            vertical: true
+                                            from: -12
+                                            to: 6
+                                            stepSize: 0.5
+                                            showValueBubble: false
+                                            property real liveGain: fader.modelData.gain
+                                            value: liveGain
+                                            onLiveGainChanged: if (!isDragging) value = liveGain
+                                            enabled: peq.available !== false && !root.busy
+                                            onMoved: function(v) {
+                                                value = v;
+                                                root.editBand(fader.index, fader.modelData.freq, fader.modelData.q, v);
+                                            }
+                                            onDragFinished: root.commitBand(fader.index)
+                                            Accessible.name: root.freqLabel(fader.modelData.freq) + " Hz"
+                                        }
+                                        Caption {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            text: root.freqLabel(fader.modelData.freq) + " Hz"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Choice {
+                            Layout.fillWidth: true
+                            selected: root.advancedEq
+                            text: root.advancedEq ? plugin.t("peqHideAdvanced", "Hide precise settings") : plugin.t("peqAdvanced", "Precise settings · Freq / Q / dB")
+                            icon: root.advancedEq ? "󰅃" : "󰅀"
+                            onClicked: root.advancedEq = !root.advancedEq
+                        }
+                        PluginCard {
+                            Layout.fillWidth: true
+                            visible: root.advancedEq
                             Layout.preferredHeight: bandFields.implicitHeight + plugin.s(20)
                             ColumnLayout {
                                 id: bandFields
@@ -1135,7 +1302,7 @@ Popup {
                                 }
                                 Action {
                                     Layout.fillWidth: true
-                                    text: plugin.t("apply", "Apply")
+                                    text: plugin.t("peqSaveCustom", "Save custom")
                                     enabled: peq.available !== false && !root.busy && Number(freqEdit.text) >= 20 && Number(freqEdit.text) <= 20000 && Number(qEdit.text) >= 0.2 && Number(qEdit.text) <= 10 && gainEdit.text.trim() !== "" && Number(gainEdit.text) >= -12 && Number(gainEdit.text) <= 6
                                     onClicked: root.action(["peq-band", root.bandIndex + 1, freqEdit.text, qEdit.text, gainEdit.text])
                                 }
