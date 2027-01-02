@@ -1,0 +1,9 @@
+[Unit]
+Description=RAM local microphone DSP (not an audio server)
+After=pipewire.service wireplumber.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c %h/.config/ram-audio-mic/clean.conf
+
+[Install]
+WantedBy=default.target

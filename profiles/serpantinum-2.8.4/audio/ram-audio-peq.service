@@ -1,0 +1,7 @@
+[Unit]
+Description=RAM opt-in standalone PipeWire parametric EQ
+After=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/pipewire -c %h/.config/ram-audio-peq/chain.conf

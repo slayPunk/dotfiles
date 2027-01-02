@@ -2871,7 +2871,7 @@ index 4be4adb..daa9c0c 100644
 +SystemPanelPresentation 1.0 SystemPanelPresentation.qml
 +MixerStream 1.0 MixerStream.qml
 diff --git a/official/src/quickshell/volume/VolumePopup.qml b/build/src/quickshell/volume/VolumePopup.qml
-index ad616f6..dab740a 100644
+index ad616f6..a92ecaa 100644
 --- a/official/src/quickshell/volume/VolumePopup.qml
 +++ b/build/src/quickshell/volume/VolumePopup.qml
 @@ -10,7 +10,7 @@ HostedPanel {
@@ -2915,7 +2915,42 @@ index ad616f6..dab740a 100644
          return Audio.getNodeName(activeNode);
      }
  
-@@ -561,7 +554,7 @@ HostedPanel {
+@@ -169,6 +162,7 @@ HostedPanel {
+         return Audio.getNodeSubDesc(activeNode);
+     }
+ 
++    readonly property int volumeLimit: activeTab === "inputs" ? 100 : 150
+     readonly property int activeVol: activeNode && activeNode.audio ? Math.round(activeNode.audio.volume * 100) : 0
+     readonly property bool activeMute: activeNode && activeNode.audio ? activeNode.audio.muted : false
+ 
+@@ -391,7 +385,7 @@ HostedPanel {
+                                 Behavior on border.color { ColorAnimation { duration: 250 } }
+ 
+                                 property real orbWavePhase: 0.8
+-                                readonly property real orbFillLevel: Math.max(0.0, Math.min(1.0, window.activeVol / 100.0))
++                                readonly property real orbFillLevel: Math.max(0.0, Math.min(1.0, window.activeVol / window.volumeLimit))
+                                 readonly property real orbWaveAmp: orbFillLevel < 0.99 ? (window.s(6) * Math.sin(orbFillLevel * Math.PI)) : 0
+                                 readonly property color orbColor1: window.activeMute ? Qt.lighter(window.displayMuteColor, 1.15) : Qt.lighter(window.displayTabColor, 1.15)
+                                 readonly property color orbColor2: window.activeMute ? window.displayMuteColor : window.displayTabColor
+@@ -400,7 +394,7 @@ HostedPanel {
+                                     id: orbWaveAnim
+                                     target: centralCore
+                                     property: "orbWavePhase"
+-                                    running: window.visible && coreMa.containsMouse && window.activeVol > 0 && window.activeVol < 100
++                                    running: window.visible && coreMa.containsMouse && window.activeVol > 0 && window.activeVol < window.volumeLimit
+                                     loops: Animation.Infinite
+                                     from: 0
+                                     to: Math.PI * 2
+@@ -515,7 +509,7 @@ HostedPanel {
+                                     onWheel: (wheel) => {
+                                         if (!window.activeNode) return;
+                                         let delta = wheel.angleDelta.y > 0 ? 5 : -5;
+-                                        let newVol = Math.max(0, Math.min(100, window.activeVol + delta));
++                                        let newVol = Math.max(0, Math.min(window.volumeLimit, window.activeVol + delta));
+                                         Audio.setVolumeAndUnmute(window.activeNode, newVol, false);
+                                     }
+                                 }
+@@ -561,7 +555,7 @@ HostedPanel {
                                  }
  
                                  Repeater {
@@ -2924,7 +2959,7 @@ index ad616f6..dab740a 100644
  
                                      IconButton {
                                          required property var modelData
-@@ -573,7 +566,7 @@ HostedPanel {
+@@ -573,7 +567,7 @@ HostedPanel {
                                          iconFontSize: window.s(15)
                                          accentColor: ThemeBackend.surface1
                                          textColor: ThemeBackend.text
@@ -2933,6 +2968,42 @@ index ad616f6..dab740a 100644
                                      }
                                  }
                              }
+@@ -627,7 +621,7 @@ HostedPanel {
+                                         id: mainVolSlider
+                                         anchors.fill: parent
+                                         from: 0.0
+-                                        to: 100.0
++                                        to: window.volumeLimit
+                                         value: window.activeVol
+                                         backgroundColor: Festive.decorations ? Qt.darker(Festive.red, 1.85) : ThemeBackend.surface1
+                                         accentColor: window.activeMute
+@@ -657,7 +651,7 @@ HostedPanel {
+                                         handleBorderColor: Qt.rgba(0, 0, 0, 0.2)
+ 
+                                         onMoved: (val) => {
+-                                            let pct = Math.max(0, Math.min(100, Math.round(val)));
++                                            let pct = Math.max(0, Math.min(window.volumeLimit, Math.round(val)));
+                                             Audio.setVolumeAndUnmute(window.activeNode, pct, false);
+                                         }
+                                     }
+@@ -844,7 +838,7 @@ HostedPanel {
+                                         Layout.preferredHeight: window.s(16)
+                                         Layout.alignment: Qt.AlignVCenter
+                                         from: 0.0
+-                                        to: 100.0
++                                        to: window.volumeLimit
+                                         value: controlsRow.row ? controlsRow.row.nodeVol : 0
+                                         backgroundColor: ThemeBackend.surface1
+                                         accentColor: (controlsRow.row && controlsRow.row.nodeMute) ? ThemeBackend.surface2 : window.displayTabColor
+@@ -861,7 +855,7 @@ HostedPanel {
+ 
+                                         onMoved: (val) => {
+                                             if (!controlsRow.row) return;
+-                                            let pct = Math.max(0, Math.min(100, Math.round(val)));
++                                            let pct = Math.max(0, Math.min(window.volumeLimit, Math.round(val)));
+                                             Audio.setVolumeAndUnmute(controlsRow.row.node, pct, false);
+                                         }
+                                     }
 diff --git a/official/src/quickshell/wallpaper/WallpaperEngine.qml b/build/src/quickshell/wallpaper/WallpaperEngine.qml
 index d1e7a9d..b2be023 100644
 --- a/official/src/quickshell/wallpaper/WallpaperEngine.qml
@@ -4209,7 +4280,7 @@ index 262d957..9edf1de 100644
                  panel: view.panel
                  actionId: "wifi"
 diff --git a/official/src/quickshell/singletons/audio/Audio.qml b/build/src/quickshell/singletons/audio/Audio.qml
-index f23b4a4..efde57d 100644
+index f23b4a4..a04142e 100644
 --- a/official/src/quickshell/singletons/audio/Audio.qml
 +++ b/build/src/quickshell/singletons/audio/Audio.qml
 @@ -57,10 +57,12 @@ Singleton {
@@ -4226,12 +4297,83 @@ index f23b4a4..efde57d 100644
          }
          return AudioCache.updateOutputs(arr);
      }
-@@ -160,7 +162,7 @@ Singleton {
+@@ -160,15 +162,28 @@ Singleton {
      }
  
      function setDefaultOutput(node) {
 -        if (node) Pipewire.preferredDefaultAudioSink = node;
 +        if (node && node !== root.equalizerSink) Pipewire.preferredDefaultAudioSink = node;
++    }
++
++    // Route explicit microphone controls through the clean-source mute bridge.
++    function ramMic(action, value) {
++        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/ram-audio-mic", action, value]);
      }
  
      function setDefaultInput(node) {
+-        if (node) Pipewire.preferredDefaultAudioSource = node;
++        if (node && node.name === "ram_mic_clean") {
++            root.ramMic("mode", "clean");
++        } else if (node && node.name === "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
++                   && root.defaultSource && root.defaultSource.name === "ram_mic_clean") {
++            root.ramMic("mode", "raw");
++        } else if (node) Pipewire.preferredDefaultAudioSource = node;
+     }
+ 
+     function toggleMute(node) {
+-        if (node && node.audio) node.audio.muted = !node.audio.muted;
++        if (!node || !node.audio) return;
++        if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name) {
++            root.ramMic("mute", "toggle");
++        } else node.audio.muted = !node.audio.muted;
+     }
+ 
+     function setVolume(node, pct) {
+@@ -178,7 +193,11 @@ Singleton {
+     function _applyVolumeAndUnmute(node, percent) {
+         if (!node || !node.audio) return;
+         let pct = Math.max(0, Math.min(150, Math.round(Number(percent) || 0)));
+-        if (pct > 0 && node.audio.muted) node.audio.muted = false;
++        if (pct > 0 && node.audio.muted) {
++            if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name)
++                root.ramMic("mute", "off");
++            else node.audio.muted = false;
++        }
+         root.setVolume(node, pct);
+     }
+ 
+diff --git a/official/src/quickshell/bar/faces/vol/VolFace.qml b/build/src/quickshell/bar/faces/vol/VolFace.qml
+index 24b2b15..c4ef1a0 100644
+--- a/official/src/quickshell/bar/faces/vol/VolFace.qml
++++ b/build/src/quickshell/bar/faces/vol/VolFace.qml
+@@ -50,7 +50,7 @@ BarPillFaceBase {
+         resetInterval: 200
+         onStepped: delta => {
+             if (root.isPreview || !root.audioNode) return;
+-            let newVol = Math.max(0, Math.min(100, root.sysVolume + (delta * 5)));
++            let newVol = Math.max(0, Math.min(root.isInput ? 100 : 150, root.sysVolume + (delta * 5)));
+             Audio.setVolume(root.audioNode, newVol);
+         }
+     }
+@@ -187,7 +187,7 @@ BarPillFaceBase {
+             readonly property bool hovered: circleMouse.containsMouse
+             readonly property color ringColor: root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0
+ 
+-            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / 100)) : 0
++            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / (root.isInput ? 100 : 150))) : 0
+             Behavior on animValue { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
+ 
+             width: circleRow.implicitWidth
+diff --git a/official/src/scripts/volume.sh b/build/src/scripts/volume.sh
+index 8b7e7da..bfdc3c0 100755
+--- a/official/src/scripts/volume.sh
++++ b/build/src/scripts/volume.sh
+@@ -4,7 +4,7 @@ ACTION=$1
+ 
+ case $ACTION in
+     raise)
+-        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
++        wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+         ;;
+     lower)
+         wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-

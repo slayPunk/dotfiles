@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from capture import (ALL, APPEARANCE, APPS, COLORS, DESKTOP, HOME, MAIN, OVERRIDES,
+from capture import (ALL, APPEARANCE, APPS, AUDIO, COLORS, DESKTOP, HOME, MAIN, OVERRIDES,
                      PROFILE, SETTINGS, WIDGETS, WINDOWS, backup, read)
 
 sys.path.insert(0, str(PROFILE))
@@ -127,6 +127,8 @@ def main(args):
     names = list(DESKTOP)
     if args.apps:
         names.extend(APPS)
+    if args.audio:
+        names.extend(AUDIO)
     if args.settings:
         names.extend(APPEARANCE)
     elif read(HOME / OVERRIDES) is None or read(HOME / SETTINGS) is None:
@@ -153,6 +155,7 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='back up and apply the previewed changes')
+    parser.add_argument('--audio', action='store_true', help='restore Audio Hub files without starting or enabling services')
     parser.add_argument('--apps', action='store_true', help='replace Kitty, Cava, Fastfetch and .zshrc')
     parser.add_argument('--settings', action='store_true', help='merge appearance settings and restore window overrides')
     parser.add_argument('--widgets', action='store_true', help='replace the eDP-1 widget layout')

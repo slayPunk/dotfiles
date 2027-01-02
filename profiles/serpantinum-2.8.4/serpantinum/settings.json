@@ -35,8 +35,10 @@
           "tray",
           "kb",
           "vol",
+          "p:punk.audio-hub/audio",
           "bt",
           "wifi",
+          "p:serpantinum.phone-connect/phone",
           "bat"
         ]
       ]
@@ -146,30 +148,33 @@
   "launcher": {
     "position": "bottom",
     "width": 600,
-    "itemCount": 9,
+    "itemCount": 10,
     "smartRanking": true,
-    "appLayout": "list"
+    "appLayout": "grid",
+    "gridColumns": 8,
+    "gridRows": 5
   },
   "dock": {
     "enabled": true,
     "position": "bottom",
     "onTop": true,
-    "elementSize": 44,
+    "elementSize": 32,
     "floating": false,
     "background": true,
     "exclusive": false,
-    "autohide": false,
+    "autohide": true,
     "smartAutohide": true,
-    "autohideTimeout": 1000,
+    "autohideTimeout": 250,
     "overrideBoundsCorrection": false,
     "enableScrolling": false,
     "visibleElements": 7,
     "hoverScale": 120,
-    "cascadeScale": false,
+    "cascadeScale": true,
     "focusRunning": true,
     "showRunningIndicators": true,
     "showRunningApps": true,
-    "runningScope": "auto"
+    "runningScope": "auto",
+    "iconsOnly": true
   },
   "wallpaperPicker": {
     "style": "grid"

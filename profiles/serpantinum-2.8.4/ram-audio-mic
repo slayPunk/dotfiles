@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Local mic management; never records audio or changes playback routing."""
+import fcntl
+import json
+import os
+import subprocess as sp
+import sys
+import time
+from pathlib import Path
+
+RAW = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
+CLEAN = "ram_mic_clean"
+SERVICE = "ram-audio-mic.service"
+BT_KEY = "bluetooth.autoswitch-to-headset-profile"
+ENV = {**os.environ, "LC_ALL": "C"}
+
+
+def run(*args, check=True):
+    p = sp.run(args, text=True, capture_output=True, env=ENV, timeout=15)
+    if check and p.returncode:
+        raise RuntimeError(f"{args[0]}: {p.stderr.strip() or p.stdout.strip() or p.returncode}")
+    return p.stdout.strip()
+
+
+def sources():
+    return {s["name"]: s for s in json.loads(run("pactl", "-f", "json", "list", "sources"))}
+
+
+def default():
+    return run("pactl", "get-default-source")
+
+
+def set_mute(name, muted):
+    run("pactl", "set-source-mute", name, "1" if muted else "0")
+
+
+def status():
+    ss = sources()
+    active = default()
+    raw, clean = ss.get(RAW), ss.get(CLEAN)
+    mode = "clean" if active == CLEAN else "raw"
+    muted = bool(raw["mute"] or clean["mute"]) if mode == "clean" and raw and clean else (ss.get(active) or {}).get("mute")
+    bt = run("wpctl", "settings", BT_KEY).lower().splitlines()
+    return {"mode": mode, "muted": muted, "bt": any(v.strip().split()[:2] == ["value:", "false"] for v in bt),
+            "raw_source": RAW, "clean_source": CLEAN, "active_source": active,
+            "raw_available": bool(raw), "clean_available": bool(clean),
+            "raw_muted": raw["mute"] if raw else None, "clean_muted": clean["mute"] if clean else None,
+            "aec": False}
+
+
+def assert_idle(ss):
+    # Audio/Source RUNNING also catches native PipeWire capture clients.
+    if any(s["state"] == "RUNNING" for n, s in ss.items() if not n.endswith(".monitor")):
+        raise RuntimeError("Активная запись микрофона: сначала завершите её.")
+
+
+def mode(value):
+    ss = sources()
+    old = default()
+    if RAW not in ss:
+        raise RuntimeError("Встроенный цифровой микрофон не найден.")
+    if value == "clean" and old == CLEAN and CLEAN in ss:
+        return
+    if value == "raw" and old == RAW and CLEAN not in ss:
+        run("systemctl", "--user", "disable", "--now", SERVICE)
+        return
+    assert_idle(ss)
+    if value == "clean":
+        started = CLEAN not in ss
+        try:
+            if started:
+                run("systemctl", "--user", "start", SERVICE)
+            for _ in range(25):
+                now = sources()
+                if CLEAN in now:
+                    break
+                time.sleep(.12)
+            else:
+                raise RuntimeError("Clean source не появился; проверьте журнал ram-audio-mic.service.")
+            if RAW not in now or old != default():
+                raise RuntimeError("Изменился исходный источник; переключение отменено.")
+            assert_idle(now)
+            # Keep physical mute unchanged; apply its state to the new source.
+            set_mute(CLEAN, now[RAW]["mute"])
+            run("pactl", "set-default-source", CLEAN)
+            if default() != CLEAN:
+                raise RuntimeError("Clean source не стал источником по умолчанию.")
+            run("systemctl", "--user", "enable", SERVICE)
+        except Exception:
+            if default() == CLEAN and old in sources():
+                run("pactl", "set-default-source", old, check=False)
+            if started:
+                run("systemctl", "--user", "disable", "--now", SERVICE, check=False)
+            raise
+    else:
+        # Never silently unmute the physical microphone, including external UI mute.
+        if old == CLEAN and ss[CLEAN]["mute"] and not ss[RAW]["mute"]:
+            set_mute(RAW, True)
+        run("pactl", "set-default-source", RAW)
+        if default() != RAW:
+            raise RuntimeError("Raw source не стал источником по умолчанию.")
+        run("systemctl", "--user", "disable", "--now", SERVICE)
+
+
+def mute(value):
+    ss = sources()
+    current = default()
+    state = status()
+    if current not in ss:
+        raise RuntimeError("Текущий источник недоступен.")
+    muted = not state["muted"] if value == "toggle" else value == "on"
+    if current != CLEAN:
+        set_mute(current, muted)
+        return
+    if RAW not in ss:
+        raise RuntimeError("Встроенный микрофон недоступен.")
+    # Explicit user command is the only path that can unmute the raw microphone.
+    first, second = (CLEAN, RAW) if muted else (RAW, CLEAN)
+    set_mute(first, muted)
+    try:
+        set_mute(second, muted)
+    except Exception:
+        if not muted:
+            set_mute(first, ss[first]["mute"])
+        raise
+
+
+def main():
+    args = sys.argv[1:]
+    if args == ["status"]:
+        print(json.dumps(status(), ensure_ascii=False))
+        return
+    if len(args) != 2 or args[0] not in {"mode", "bt", "mute"} or args[1] not in {
+        "mode": {"clean", "raw"}, "bt": {"on", "off"}, "mute": {"on", "off", "toggle"}
+    }[args[0]]:
+        raise RuntimeError("Использование: ram-audio-mic status | mode clean|raw | bt on|off | mute on|off|toggle")
+    runtime = Path(os.environ["XDG_RUNTIME_DIR"]) / "ram-audio-mic.lock"
+    with runtime.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        action, value = args
+        if action == "mode":
+            mode(value)
+        elif action == "mute":
+            mute(value)
+        else:
+            # Explicit preference only: don't switch the current BT profile or route.
+            run("wpctl", "settings", "--save", BT_KEY, "false" if value == "on" else "true")
+        print(json.dumps(status(), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, sp.TimeoutExpired, KeyError) as err:
+        print(str(err), file=sys.stderr)
+        sys.exit(1)

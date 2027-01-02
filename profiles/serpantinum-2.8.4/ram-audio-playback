@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Playback-only profile manager for Serpantinum's native equalizer."""
+import argparse
+import fcntl
+import json
+from os import environ, replace
+from pathlib import Path
+import re
+import subprocess
+import time
+
+HOME = Path.home()
+STATE_DIR = Path(environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'ram-audio-playback'
+STATE = STATE_DIR / 'state.json'
+EQ = HOME / '.local/share/serpantinum/current/src/quickshell/media/equalizer.sh'
+DSP = HOME / '.local/bin/serpantinum-audio'
+VIRTUAL = 'serpantinum_sink'
+# Subtractive starting curves, not measured correction. Bands follow native EQ.
+CURVES = {
+    'flat': [0]*10,
+    'music': [-1, -0.5, -1, -2, -2, -1.5, -1, -1, -1.5, -2],
+    'game': [-4, -3, -2, -1.5, -1, -0.5, 0, -0.5, -1, -2],
+    'voice': [-6, -5, -3, -1.5, -0.5, 0, 0, -1, -2, -4],
+    'night': [-6, -5, -3, -2, -1, -1, -1, -2, -3, -4],
+}
+DYNAMICS = {'flat': 'off', 'music': 'off', 'game': 'off', 'voice': 'balanced', 'night': 'night'}
+
+
+def run(*args, check=True):
+    result = subprocess.run([str(x) for x in args], capture_output=True, text=True, timeout=7)
+    if check and result.returncode:
+        raise RuntimeError(f'{args[0]}: {result.stderr.strip() or result.stdout.strip()}')
+    return result.stdout.strip() if result.returncode == 0 else ''
+
+
+def pa_list(kind):
+    return json.loads(run('pactl', '-f', 'json', 'list', kind))
+
+
+def snapshot():
+    return run('pactl', 'get-default-sink'), pa_list('sinks'), pa_list('sink-inputs')
+
+
+def identity(stream):
+    return str(stream['properties'].get('object.serial', stream['index']))
+
+
+def volume(stream):
+    return list(v['value'] for v in stream['volume'].values())
+
+
+def select_device(default, sinks):
+    sink = next((s for s in sinks if s['name'] == default), {})
+    if sink.get('description') == 'A088':
+        return 'A088'
+    if 'speaker' in default.casefold() or 'speaker' in sink.get('description', '').casefold():
+        return 'speakers'
+    return 'generic'
+
+
+def profile_args(profile, device):
+    gains = CURVES[profile].copy()
+    if profile != 'flat' and device == 'speakers':
+        gains[0] = min(gains[0], -6)
+        gains[1] = min(gains[1], -4)
+        gains[2] = min(gains[2], -2)
+    elif profile == 'music' and device == 'generic':
+        gains = [0, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+    return gains, DYNAMICS[profile]
+
+
+def dsp_status():
+    raw = run(DSP, 'ctl', 'status', check=False)
+    fields = dict(re.findall(r'(\w+)=([^ ]+)', raw.split(' set ')[0]))
+    return {'running': raw.startswith('ok '), 'target': fields.get('target'),
+            'streams': int(fields.get('streams', 0)), 'underruns': int(fields.get('underruns', 0)),
+            'settings': raw.split(' set ', 1)[-1].split() if ' set ' in raw else []}
+
+
+def apply(profile, device):
+    gains, dynamics = profile_args(profile, device)
+    assert all(-12 <= gain <= 0 for gain in gains)
+    if not dsp_status()['running']:
+        run(DSP, 'start')
+    old = json.loads(run(EQ, 'get'))
+    # Native API updates the UI's shared state as well as the actual daemon.
+    if old.get('dyneq'):
+        run(EQ, 'set_dyneq', 'false')
+    if old.get('dynamics') != dynamics:
+        run(EQ, 'set_dynamics', dynamics)
+    if profile == 'flat':
+        run(EQ, 'preset', 'Flat')
+    else:
+        run(EQ, 'set_bands', *gains)
+    after = dsp_status()['settings']
+    if len(after) < 16 or [float(x) for x in after[:10]] != gains or after[13] != dynamics or after[15] != '0':
+        raise RuntimeError('DSP не подтвердил настройки профиля')
+    return {'profile': profile, 'device': device, 'bands': gains, 'dynamics': dynamics}
+
+
+def active_application():
+    raw = run('hyprctl', 'activewindow', '-j', check=False)
+    try:
+        a = json.loads(raw)
+        return ' '.join((a.get('class', ''), a.get('initialClass', ''))).strip().lower()
+    except (ValueError, AttributeError):
+        return ''
+
+
+def auto_profile(app, streams):
+    if re.search(r'steam_app_\d+|steam_app_\w+|\b(wine|gamescope|osu!|osu-lazer|war thunder|stalker)\b', app):
+        return 'game'
+    if re.search(r'discord|vesktop|zoom|teams|mumble|skype|element', app):
+        return 'voice'
+    if re.search(r'spotify|audacious|vlc|mpv|strawberry|rhythmbox|music', app):
+        return 'music'
+    roles = {s['properties'].get('media.role', '').lower() for s in streams if not s.get('corked', False)}
+    if roles & {'game'}:
+        return 'game'
+    if roles & {'phone', 'communication'}:
+        return 'voice'
+    return 'music' if roles & {'music', 'video', 'movie'} else 'flat'
+
+
+def safe_move(s, sink):
+    before = (identity(s), volume(s), s['mute'])
+    run('pactl', 'move-sink-input', s['index'], sink['name'])
+    moved = None
+    for _ in range(4):
+        moved = next((x for x in pa_list('sink-inputs') if x['index'] == s['index'] and identity(x) == before[0]), None)
+        if moved is None or moved['sink'] == sink['index']:
+            break
+        time.sleep(0.08)
+    if moved is None:
+        return False  # Closed during move.
+    if moved['sink'] != sink['index'] or volume(moved) != before[1] or moved['mute'] != before[2]:
+        dest = next((x for x in pa_list('sinks') if x['index'] == s['sink']), None)
+        if dest:
+            run('pactl', 'move-sink-input', s['index'], dest['name'])
+            now = next((x for x in pa_list('sink-inputs') if identity(x) == before[0]), None)
+            if now and volume(now) != before[1]:
+                run('pactl', 'set-sink-input-volume', s['index'], *before[1])
+            if now and now['mute'] != before[2]:
+                run('pactl', 'set-sink-input-mute', s['index'], '1' if before[2] else '0')
+        raise RuntimeError('Маршрут или уровень потока изменился непредвиденно; исходный маршрут восстановлен если доступен')
+    return True
+
+
+def route(state, profile, default, sinks, streams, dsp):
+    names = {s['name']: s for s in sinks}
+    target, virtual = names.get(default), names.get(VIRTUAL)
+    current = {identity(s): s for s in streams}
+    managed = state['managed']
+    # User's explicit per-app routing wins; don't re-enroll a moved stream.
+    seen = set(state['seen']) & current.keys()
+    excluded = set(state.get('excluded', [])) & current.keys()
+    for serial in list(managed):
+        s = current.get(serial)
+        if not s or not virtual or s['sink'] != virtual['index']:
+            if s and virtual and s['sink'] != virtual['index']:
+                excluded.add(serial)
+            managed.pop(serial)
+    state['excluded'] = sorted(excluded)
+    if profile == 'flat':
+        if target and default != VIRTUAL:
+            for serial, origin in list(managed.items()):
+                if safe_move(current[serial], target):
+                    managed.pop(serial)
+        if virtual and state.get('prepared_sink') == virtual['index']:
+            remaining = pa_list('sink-inputs')
+            if not any(s['sink'] == virtual['index'] for s in remaining):
+                values = volume(next(s for s in pa_list('sinks') if s['name'] == VIRTUAL))
+                if all(v == 65536 for v in values) and state.get('virtual_volume_before'):
+                    run('pactl', 'set-sink-volume', VIRTUAL, *state['virtual_volume_before'])
+                state.pop('prepared_sink', None)
+                state.pop('virtual_volume_before', None)
+        state['seen'] = []
+        return
+    if not virtual or not target or default == VIRTUAL or dsp['target'] != default:
+        state['routing_warning'] = 'DSP target does not match default physical output; streams left untouched'
+        return
+    # A new empty virtual sink must be unity for transparent routing. Never alter
+    # existing explicitly routed streams' gain, or raise a hardware/app volume.
+    if not any(s['sink'] == virtual['index'] for s in streams) and state.get('prepared_sink') != virtual['index']:
+        state['virtual_volume_before'] = volume(virtual)
+        if volume(virtual) != [65536]*len(volume(virtual)):
+            run('pactl', 'set-sink-volume', VIRTUAL, '100%')
+        state['prepared_sink'] = virtual['index']
+        virtual = next(s for s in pa_list('sinks') if s['name'] == VIRTUAL)
+    if virtual['mute'] or any(v > 65536 for v in volume(virtual)):
+        state['routing_warning'] = 'DSP sink muted or above unity; left existing routes untouched'
+        return
+    for serial, s in current.items():
+        if serial in seen or serial in managed or serial in excluded:
+            continue
+        p = s['properties']
+        label = ' '.join(str(p.get(key, '')) for key in ('application.name', 'application.process.binary', 'node.name', 'node.group', 'node.link-group')).lower()
+        role = p.get('media.role', '').lower()
+        is_application = (p.get('application.name') and p.get('media.class') == 'Stream/Output/Audio'
+                          and not re.search(r'serpantinum|quickshell|pipewire|loopback|ram_mic|wireplumber', label)
+                          and role not in {'event', 'notification', 'system', 'test'})
+        if s['sink'] == target['index'] and is_application and all(v <= 65536 for v in volume(s)):
+            try:
+                if safe_move(s, virtual):
+                    managed[serial] = default
+            except RuntimeError as err:
+                state['routing_warning'] = str(err)
+        seen.add(serial)
+    state['seen'] = sorted(seen)
+
+
+def load_state():
+    if not STATE.exists():
+        return {'profile': 'flat', 'auto': False, 'managed': {}, 'seen': [], 'applied': None}
+    return json.loads(STATE.read_text())
+
+
+def save(state):
+    tmp = STATE.with_suffix('.tmp')
+    tmp.write_text(json.dumps(state, ensure_ascii=False))
+    replace(tmp, STATE)
+
+
+def reconcile(state, force=False):
+    default, sinks, streams = snapshot()
+    device = select_device(default, sinks)
+    app = active_application()
+    if state['auto']:
+        candidate = auto_profile(app, streams)
+        if force or (candidate == state.get('candidate') and time.monotonic() - state.get('candidate_since', 0) >= 2):
+            if state['profile'] != candidate:
+                state['profile'] = candidate
+        if candidate != state.get('candidate'):
+            state.update(candidate=candidate, candidate_since=time.monotonic())
+    profile = state['profile']
+    dsp = dsp_status()
+    applied = state.get('applied') or {}
+    if force or profile != applied.get('profile') or device != applied.get('device') or not dsp['running']:
+        if profile != 'flat' or force or dsp['running']:
+            state['applied'] = apply(profile, device)
+            dsp = dsp_status()
+    state.pop('routing_warning', None)
+    route(state, profile, default, sinks, streams, dsp)
+
+
+def status(state):
+    default, sinks, streams = snapshot()
+    dsp = dsp_status()
+    applied = state.get('applied') or {}
+    virtual = next((s for s in sinks if s['name'] == VIRTUAL), None)
+    via_dsp = sum(virtual is not None and s['sink'] == virtual['index'] for s in streams)
+    settings = dsp['settings']
+    override = bool(applied and settings and ([float(x) for x in settings[:10]] != applied.get('bands') or settings[13] != applied.get('dynamics') or settings[15] != '0'))
+    return {'profile': state['profile'], 'auto': state['auto'], 'device': select_device(default, sinks),
+            'physical_output': default, 'active_app': active_application(), 'dsp': dsp,
+            'managed_streams': len(state['managed']), 'processed_streams': via_dsp,
+            'routing_warning': state.get('routing_warning'), 'error': state.get('error'),
+            'external_eq_override': override, 'preset_calibrated': False, 'latency_mode': 'native DSP; no Bluetooth latency changes'}
+
+
+def locked(action):
+    STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (STATE_DIR/'lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = load_state()
+        if action[0] == 'status':
+            print(json.dumps(status(state), ensure_ascii=False))
+            return
+        try:
+            if action[0] == 'profile':
+                state.update(profile=action[1], auto=False, seen=[])
+            elif action[0] == 'auto':
+                state['auto'] = action[1] == 'on'
+                if state['auto']:
+                    state['seen'] = []
+            reconcile(state, force=action[0]=='profile' or action==('auto','on'))
+            state.pop('error', None)
+        except Exception as e:
+            state['error'] = str(e)
+            if action[0] != 'watch':
+                raise
+        finally:
+            save(state)
+        if action[0] != 'watch':
+            print(json.dumps(status(state), ensure_ascii=False))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('status')
+    sub.add_parser('watch')
+    p = sub.add_parser('profile'); p.add_argument('name', choices=CURVES)
+    p = sub.add_parser('auto'); p.add_argument('mode', choices=['on','off'])
+    a = parser.parse_args()
+    if a.command == 'watch':
+        while True:
+            try:
+                locked(('watch',))
+            except Exception as e:
+                print(f'Playback watcher: {e}', flush=True)
+            time.sleep(3)
+    else:
+        try:
+            locked((a.command, getattr(a, 'name', getattr(a, 'mode', None))))
+        except Exception as e:
+            parser.exit(1, f'{e}\n')
+
+if __name__ == '__main__':
+    main()

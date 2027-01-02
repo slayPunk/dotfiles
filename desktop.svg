@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="title">
+  <title id="title">Serpantinum — Hyprland / CachyOS</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".36">
+      <stop stop-color="#1c1926"/><stop offset=".48" stop-color="#352034"/><stop offset="1" stop-color="#a24e59"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff1bb"/><stop offset="1" stop-color="#ff998b"/></linearGradient>
+    <clipPath id="frame"><rect width="1200" height="260" rx="24"/></clipPath>
+    <path id="star" d="M0 -7Q0 0 6 0Q0 0 0 7Q0 0 -6 0Q0 0 0 -7"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="260" fill="url(#sky)"/>
+    <g fill="#ffe1bb"><use href="#star" x="642" y="72"/><use href="#star" x="775" y="40"/><use href="#star" x="1106" y="52"/>
+      <circle cx="715" cy="92" r="1.7"/><circle cx="578" cy="38" r="1.3"/><circle cx="844" cy="64" r="1.2"/></g>
+    <circle cx="950" cy="127" r="87" fill="url(#sun)"/>
+    <circle cx="950" cy="127" r="101" fill="none" stroke="#ffcf9b" stroke-opacity=".35"/>
+    <path fill="#d47970" d="M590 203L747 119L790 130L841 102L951 158L1055 94L1103 110L1200 60V260H590Z"/>
+    <path fill="#874153" d="M500 240L674 145L730 155L809 122L913 156L961 143L998 149L1147 90L1200 115V260H500Z"/>
+    <path fill="#522c44" d="M338 260L524 216L596 183L643 186L750 163L908 190L1020 152L1088 142L1200 100V260Z"/>
+    <path fill="#211926" d="M0 225C329 204 411 278 651 214S856 227 1026 189L1200 151V260H0Z"/>
+    <path fill="#ffb3a5" d="M949 160C772 177 1021 180 890 194S732 216 833 229Q904 243 778 260H633Q886 244 803 230C691 211 760 201 885 191S766 175 949 160Z"/>
+    <g font-family="DejaVu Sans, sans-serif">
+      <text x="60" y="87" fill="#ffb3a5" font-size="19" font-weight="bold" letter-spacing="4">HYPRLAND  /  CACHYOS</text>
+      <text x="55" y="171" fill="#fff1e9" font-size="76" font-weight="bold" letter-spacing="-3">Serpantinum</text>
+    </g>
+  </g>
+</svg>

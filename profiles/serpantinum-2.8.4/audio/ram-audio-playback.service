@@ -1,0 +1,12 @@
+[Unit]
+Description=RAM native Serpantinum playback profile watcher
+After=pipewire.service wireplumber.service graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/ram-audio-playback watch
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

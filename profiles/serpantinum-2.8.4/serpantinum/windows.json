@@ -107,6 +107,7 @@
     "animations.enabled": true,
     "decoration.glow.enabled": true,
     "decoration.glow.range": 10,
-    "glowOpacity": 18
+    "glowOpacity": 18,
+    "decoration.wobble.intensity": 0.4
   }
 }

@@ -1,7 +1,7 @@
 {
   "version": "2.8.4",
   "upstream": "6dd3cd611f2165669217b1d5bc5effbda54c6bc4",
-  "build": "3fe6762e307f4716f3cce7617640608539051a0d",
+  "build": "ba0af076ff7432747282d90c64f899f84c6349e5",
   "upstream_src_sha256": "3d5b97fc36f4bcc00c3923afec8fb9718d50d6fb5e9b437c70ef789fbbb29f3c",
   "changes": {
     "src/assets/languages/en.json": "9374e8e713cb74d56284215b189549757ee54392cf3283d41218530b28ec4cae",
@@ -26,7 +26,7 @@
     "src/quickshell/syspanel/SystemPanelSensors.qml": "98b793f3eb79929aae0b376c46ed5c3e2bff3f704777cc2545259073d856d9de",
     "src/quickshell/syspanel/SystemPanelSliders.qml": "1d74ef6503477d61d879c9d67b6fa60ff3b435b7e713952f240ba9f1e1f47d89",
     "src/quickshell/syspanel/qmldir": "2e1e180666db13a97acd315789e1f76ce865e405e2890149378cd9dfc0b9780d",
-    "src/quickshell/volume/VolumePopup.qml": "55a99d0d2c22c77220ac2d58597427c210cb8901c9f8066e8f8e83bde77edbdf",
+    "src/quickshell/volume/VolumePopup.qml": "093e5605f1ce3fc977925306e29e841c206c715f8418c3678b49d9b52fb31d8c",
     "src/quickshell/wallpaper/WallpaperEngine.qml": "409aadd600cd5472422171b4557884e2df397fe83220dfc0832e5e8970f443fe",
     "src/scripts/attack-shark-v5.py": "a72aeb2c3d7843e53e4bb17aec876b14ab6bd29b07fc68bcc3b9d8fb175caff3",
     "src/scripts/display-mode.py": "3fbb4df5bc4da35fd5021029e2f690b0fe352fc667d9628cce10caa2242c29ed",
@@ -38,7 +38,9 @@
     "src/quickshell/polkit/Polkit.qml": "0374f8d6c7d3a09e2fc47fa7486795a533933b7b80bd0957be4e6709fb83a5a6",
     "src/quickshell/singletons/system/Compositor.qml": "c56e11f448ec2c0cebf2ac05e860e06640b391899daee5dc9bbc25367e56904c",
     "src/quickshell/syspanel/SystemPanelQuickActions.qml": "668e47fde1eff2765a9d95f98d6541fef27f9c9bd91f69e16adb7f05ef268f8e",
-    "src/quickshell/singletons/audio/Audio.qml": "b8c434cc68373384c6ba2a7e32f84feff1af2049825b2032c1f527a1762c332d"
+    "src/quickshell/singletons/audio/Audio.qml": "4bb8dd859ec34901e3cca98ac18579a13875a2acda469d35b84f8cb7741be79e",
+    "src/quickshell/bar/faces/vol/VolFace.qml": "7099d6bbde598c6f1f5bac8408976b4fae0ae88c93e244fd08f063af69a8b480",
+    "src/scripts/volume.sh": "8f39e16e00575a302a68fab4c911985b14570420b3576ee4bf6d548a9218858d"
   },
   "libexec_sha256": {
     "serpantinum-audio": "5a3dd013e216a24214086049b8f00bc6d6da17fc158ad0f99dc56b6293366254",

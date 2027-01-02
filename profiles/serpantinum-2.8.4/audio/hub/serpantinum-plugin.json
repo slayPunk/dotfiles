@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "punk.audio-hub",
+  "name": "Audio Hub",
+  "description": "Профили звука, микрофон, маршрутизация и диагностика PipeWire",
+  "version": "1.0.0",
+  "authors": [
+    "punk"
+  ],
+  "license": "MIT",
+  "api": 1,
+  "icon": "󰋋",
+  "permissions": [
+    "exec"
+  ],
+  "programs": [
+    "python3"
+  ],
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      {
+        "id": "audio",
+        "name": "Audio Hub",
+        "icon": "󰋋",
+        "face": "BarAudio.qml"
+      }
+    ],
+    "popups": [
+      {
+        "id": "audio",
+        "file": "AudioPopup.qml",
+        "width": 520,
+        "height": 640
+      }
+    ],
+    "launcher": [
+      {
+        "id": "open",
+        "name": "Audio Hub",
+        "file": "LauncherEntry.qml",
+        "global": true
+      }
+    ],
+    "menuItems": [
+      {
+        "id": "audio",
+        "name": "Audio Hub",
+        "icon": "󰋋",
+        "action": {
+          "popup": "audio"
+        }
+      }
+    ]
+  },
+  "i18n": "i18n"
+}

@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Opt-in standalone PipeWire parametric playback EQ; never routes applications."""
+import argparse
+import fcntl
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+DIR = Path.home() / '.config/ram-audio-peq'
+STATE = DIR / 'settings.json'
+CONF = DIR / 'chain.conf'
+UNIT = 'ram-audio-peq.service'
+SINK = 'ram_audio_peq'
+OUT = SINK + '_out'
+PRESETS = {
+    'flat': [(90, .8, 0), (250, 1, 0), (1000, 1, 0), (3400, 1.2, 0), (8000, 1.2, 0)],
+    'headphones': [(90, .8, -1.5), (250, 1, -1), (1000, 1, 0), (3400, 1.2, -1), (8000, 1.2, -1.5)],
+    'speakers': [(90, .8, -4), (250, 1, -2), (1000, 1, 0), (3400, 1.2, -1), (8000, 1.2, -1)],
+}
+
+
+def run(*args, check=True):
+    p = subprocess.run(args, text=True, capture_output=True, timeout=8)
+    if check and p.returncode:
+        raise RuntimeError(f'{args[0]}: {p.stderr.strip() or p.stdout.strip()}')
+    return p.stdout.strip()
+
+
+def preset_bands(name):
+    return [dict(zip(('freq', 'q', 'gain'), v)) for v in PRESETS[name]]
+
+
+def validate(bands):
+    if len(bands) != 5:
+        raise ValueError('Нужно ровно пять полос')
+    for b in bands:
+        if not (20 <= b['freq'] <= 20000 and .2 <= b['q'] <= 10 and -12 <= b['gain'] <= 6):
+            raise ValueError('Freq: 20–20000 Гц, Q: 0.2–10, Gain: −12…+6 дБ')
+
+
+def load():
+    s = json.loads(STATE.read_text()) if STATE.exists() else {'preset': 'flat', 'bands': preset_bands('flat'), 'target': ''}
+    validate(s['bands'])
+    return s
+
+
+def atomic_write(path, data):
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(data)
+    tmp.replace(path)
+
+
+def save(s):
+    atomic_write(STATE, json.dumps(s, ensure_ascii=False, indent=2) + '\n')
+
+
+def headroom(bands):
+    return -6 - sum(max(0, b['gain']) for b in bands)
+
+
+def controls(bands):
+    c = {'headroom:Mult': 10 ** (headroom(bands) / 20)}
+    for i, b in enumerate(bands, 1):
+        c.update({f'band{i}:Freq': b['freq'], f'band{i}:Q': b['q'], f'band{i}:Gain': b['gain']})
+    return c
+
+
+def graph():
+    return json.loads(run('pw-dump'))
+
+
+def nodes(g):
+    return [x for x in g if x['type'].endswith(':Node')]
+
+
+def props(n):
+    return n['info']['props']
+
+
+def named(g, name):
+    found = [n for n in nodes(g) if props(n).get('node.name') == name]
+    if len(found) > 1:
+        raise RuntimeError(f'Неоднозначный узел PipeWire: {name}')
+    return found[0] if found else None
+
+
+def links(g):
+    return [(x['info']['output-node-id'], x['info']['input-node-id']) for x in g if x['type'].endswith(':Link')]
+
+
+def active():
+    return run('systemctl', '--user', 'is-active', UNIT, check=False) == 'active'
+
+
+def target_allowed(n):
+    if not n:
+        return False
+    p = props(n)
+    return p.get('media.class') == 'Audio/Sink' and (p.get('device.api') in ('alsa', 'bluez5') or (p.get('node.name') == 'ram_peq_test_null' and p.get('factory.name') == 'support.null-audio-sink' and str(p.get('ram.peq.test')).lower() == 'true'))
+
+
+def runtime(g):
+    source, output = named(g, SINK), named(g, OUT)
+    if not source or not output:
+        return False, '', source
+    target = props(output).get('target.object', '')
+    dest = named(g, str(target))
+    actual = [b for a, b in links(g) if a == output['id']]
+    ready = bool(target_allowed(dest) and len(actual) >= 2 and all(b == dest['id'] for b in actual))
+    return ready, str(target), source
+
+
+def read_controls(node):
+    result = {}
+    for entry in node['info']['params'].get('Props', []):
+        p = entry.get('params', [])
+        result.update(zip(p[::2], p[1::2]))
+    return result
+
+
+def verified(values, expected):
+    return all(isinstance(values.get(k), (int, float)) and math.isclose(values[k], v, rel_tol=1e-5, abs_tol=1e-6) for k, v in expected.items())
+
+
+def set_controls(node_id, values):
+    params = [x for k, v in values.items() for x in (k, float(v))]
+    run('pw-cli', 'set-param', str(node_id), 'Props', json.dumps({'params': params}))
+
+
+def wait_controls(node_id, expected):
+    for _ in range(10):
+        n = named(graph(), SINK)
+        if n and n['id'] == node_id and verified(read_controls(n), expected):
+            return
+        time.sleep(.1)
+    raise RuntimeError('PipeWire не подтвердил значения PEQ')
+
+
+def apply_live(bands):
+    ready, _, n = runtime(graph())
+    if not ready:
+        raise RuntimeError('PEQ не подключён к заданному выходу')
+    new = controls(bands)
+    current = read_controls(n)
+    old = {k: current[k] for k in new}
+    safe = {'headroom:Mult': min(old['headroom:Mult'], new['headroom:Mult'])}
+    try:
+        set_controls(n['id'], safe)
+        wait_controls(n['id'], safe)
+        band_values = {k: v for k, v in new.items() if k != 'headroom:Mult'}
+        set_controls(n['id'], band_values)
+        wait_controls(n['id'], band_values)
+        set_controls(n['id'], {'headroom:Mult': new['headroom:Mult']})
+        wait_controls(n['id'], new)
+    except (RuntimeError, subprocess.SubprocessError):
+        # Attenuate first, then recover the previously verified controls.
+        try:
+            set_controls(n['id'], safe)
+            old_bands = {k: v for k, v in old.items() if k != 'headroom:Mult'}
+            set_controls(n['id'], old_bands)
+            wait_controls(n['id'], old_bands)
+            set_controls(n['id'], {'headroom:Mult': old['headroom:Mult']})
+            wait_controls(n['id'], old)
+        except (RuntimeError, subprocess.SubprocessError) as err:
+            raise RuntimeError(f'Сбой обновления PEQ и восстановления: {err}') from err
+        raise
+
+
+def generate(s, target):
+    bands = s['bands']
+    filters = [{'type': 'builtin', 'name': 'headroom', 'label': 'linear', 'control': {'Mult': controls(bands)['headroom:Mult'], 'Add': 0}}]
+    filters += [{'type': 'builtin', 'name': f'band{i}', 'label': 'bq_peaking', 'control': dict(Freq=b['freq'], Q=b['q'], Gain=b['gain'])} for i, b in enumerate(bands, 1)]
+    # Hard sample cap, not a compressor or true-peak limiter.
+    filters.append({'type': 'builtin', 'name': 'cap', 'label': 'clamp', 'control': {'Min': -.95, 'Max': .95}})
+    description = 'RAM Parametric EQ (opt-in)'
+    args = {'node.description': description, 'media.name': description, 'audio.channels': 2, 'audio.position': ['FL', 'FR'], 'audio.rate': 48000,
+            'filter.graph': {'nodes': filters, 'links': [{'output': a['name'] + ':Out', 'input': b['name'] + ':In'} for a, b in zip(filters, filters[1:])]},
+            'capture.props': {'node.name': SINK, 'node.description': description, 'media.class': 'Audio/Sink', 'node.virtual': True, 'priority.session': -10000, 'node.autoconnect': False, 'node.link-group': SINK, 'state.restore-props': False},
+            'playback.props': {'node.name': OUT, 'node.passive': True, 'target.object': target, 'node.dont-fallback': True, 'node.dont-move': True, 'node.dont-reconnect': True, 'node.link-group': SINK, 'state.restore-props': False}}
+    base = Path('/usr/share/pipewire/filter-chain.conf').read_text().rstrip()
+    if not base.endswith(']'):
+        raise RuntimeError('Неожиданный формат базового filter-chain.conf')
+    atomic_write(CONF, base[:-1] + '\n    ' + json.dumps({'name': 'libpipewire-module-filter-chain', 'args': args}, ensure_ascii=False, indent=2) + '\n]\n')
+
+
+def status(s):
+    enabled = active()
+    ready, target, n = runtime(graph()) if enabled else (False, '', None)
+    confirmed = bool(ready and n and verified(read_controls(n), controls(s['bands'])))
+    return dict(enabled=enabled, ready=ready, preset=s['preset'], bands=s['bands'], target=target or s['target'], headroom_db=headroom(s['bands']), preset_calibrated=False, controls_confirmed=confirmed,
+                error=None if not enabled or confirmed else 'PEQ не подтвердил маршрут или параметры')
+
+
+def on(s, target):
+    if active():
+        ready, actual, _ = runtime(graph())
+        if ready and (target is None or actual == target):
+            return
+        raise RuntimeError('PEQ уже включён. Сначала выключите его для смены выхода')
+    default_before = run('pactl', 'get-default-sink')
+    target = target or default_before
+    g = graph()
+    if named(g, SINK) or named(g, OUT):
+        raise RuntimeError('Узлы PEQ уже существуют вне отдельной службы')
+    if not target_allowed(named(g, target)):
+        raise RuntimeError('Выберите существующий физический ALSA/BlueZ sink, не другой DSP')
+    generate(s, target)
+    run('systemctl', '--user', 'start', UNIT)
+    try:
+        for _ in range(20):
+            ready, actual, node = runtime(graph())
+            if ready and actual == target and verified(read_controls(node), controls(s['bands'])):
+                if run('pactl', 'get-default-sink') != default_before:
+                    raise RuntimeError('Выход по умолчанию изменился при запуске; PEQ отменён')
+                s['target'] = target
+                save(s)
+                return
+            if not active():
+                break
+            time.sleep(.15)
+        raise RuntimeError('PEQ не подтвердил целевой маршрут и параметры')
+    except Exception:
+        run('systemctl', '--user', 'stop', UNIT)
+        raise
+
+
+def off():
+    if not active():
+        return
+    g = graph()
+    n = named(g, SINK)
+    if n and run('pactl', 'get-default-sink') == SINK:
+        raise RuntimeError('PEQ выбран выходом по умолчанию. Сначала вручную выберите физический выход')
+    if n and any(n['id'] in link for link in links(g)):
+        raise RuntimeError('PEQ используется. Сначала вручную переключите приложения с этого выхода')
+    run('systemctl', '--user', 'stop', UNIT)
+    if active() or named(graph(), SINK):
+        raise RuntimeError('PEQ не остановлен')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest='cmd', required=True)
+    for cmd in ('status', 'off'):
+        sub.add_parser(cmd)
+    x = sub.add_parser('on'); x.add_argument('--target')
+    x = sub.add_parser('preset'); x.add_argument('name', choices=PRESETS)
+    x = sub.add_parser('band'); x.add_argument('index', type=int, choices=range(1, 6)); x.add_argument('freq', type=float); x.add_argument('q', type=float); x.add_argument('gain', type=float)
+    a = p.parse_args()
+    DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (DIR / 'lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        s = load()
+        if a.cmd == 'on':
+            on(s, a.target)
+        elif a.cmd == 'off':
+            off()
+        elif a.cmd in ('preset', 'band'):
+            if a.cmd == 'preset':
+                s['bands'] = preset_bands(a.name); s['preset'] = a.name
+            else:
+                s['bands'][a.index-1] = dict(freq=a.freq, q=a.q, gain=a.gain); s['preset'] = 'custom'
+            validate(s['bands'])
+            if active():
+                apply_live(s['bands'])
+            save(s)
+        print(json.dumps(status(s), ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError, KeyError) as err:
+        print(f'PEQ: {err}', file=sys.stderr)
+        sys.exit(1)

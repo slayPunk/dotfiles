@@ -24,15 +24,22 @@ def config(names):
 
 DESKTOP = config(['hypr/hyprlock.conf', 'hypr/xdph.conf', 'hypr/scripts/lock.sh',
                   'xdg-desktop-portal/portals.conf', 'xdg-desktop-portal/hyprland-portals.conf'])
-DESKTOP.update({'.local/bin/' + name: name for name in ('hyprland-hotkeys', 'serpantinum-session')})
+DESKTOP.update({'.local/bin/' + name: name for name in ('hyprland-hotkeys', 'serpantinum-session', 'ram-audio-mic')})
 DESKTOP.update(config(['hypr/serpantinum/' + name + '.lua' for name in
                        ('autostart', 'env', 'keybinds', 'low-load', 'monitors', 'settings', 'variables', 'windowrules')]))
 APPS = config(['kitty/kitty.conf', 'kitty/themes/serpantinum.conf', 'cava/config',
                'cava/themes/serpantinum', 'fastfetch/config.jsonc'])
 APPS['.zshrc'] = 'zshrc'
+AUDIO = {'.local/bin/' + name: name for name in ('ram-audio-peq', 'ram-audio-playback')}
+AUDIO.update({'.config/systemd/user/' + name: 'audio/' + name for name in
+              ('ram-audio-mic.service', 'ram-audio-peq.service', 'ram-audio-playback.service')})
+AUDIO['.config/ram-audio-mic/clean.conf'] = 'audio/clean.conf'
+AUDIO.update({'.local/share/ram-audio-hub/' + name: 'audio/hub/' + name for name in
+              ('serpantinum-plugin.json', 'Main.qml', 'BarAudio.qml', 'LauncherEntry.qml', 'AudioPopup.qml', 'control.py',
+               'i18n/en.json', 'i18n/ru.json')})
 APPEARANCE = {name: name.removeprefix('.config/') for name in (SETTINGS, WINDOWS, OVERRIDES)}
 MAIN = config(['hypr/hyprland.lua'])
-ALL = DESKTOP | MAIN | APPS | APPEARANCE | {WIDGETS: 'serpantinum/widgets.json'}
+ALL = DESKTOP | MAIN | APPS | AUDIO | APPEARANCE | {WIDGETS: 'serpantinum/widgets.json'}
 
 
 def check_path(path):

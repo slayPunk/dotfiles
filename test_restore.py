@@ -61,7 +61,7 @@ class RestoreTest(unittest.TestCase):
         return result.stdout + result.stderr
 
     def test_roundtrip(self):
-        args = ('--settings', '--widgets', '--apps')
+        args = ('--settings', '--widgets', '--apps', '--audio')
         before = self.settings.read_bytes()
         self.assertIn('Preview', self.cli(*args))
         self.assertFalse(self.state.exists())
@@ -79,6 +79,9 @@ class RestoreTest(unittest.TestCase):
         self.assertIn('theme', current)
         self.assertEqual((self.hypr / 'display-mode.json').read_text(), 'local')
         self.assertTrue(os.access(self.home / '.local/bin/serpantinum-session', os.X_OK))
+        for name, saved in capture.AUDIO.items():
+            self.assertEqual((self.home / name).read_bytes(), (self.profile / saved).read_bytes())
+        self.assertFalse((self.home / '.config/systemd/user/default.target.wants').exists())
         self.assertIn('Already up to date', self.cli('--apply', *args))
         self.assertEqual(list(self.state.iterdir()), [backup])
         self.cli(script='capture.py')
@@ -92,6 +95,8 @@ class RestoreTest(unittest.TestCase):
         self.assertFalse(json.loads(self.settings.read_text())['general']['autoUpdate'])
         self.assertFalse((self.home / '.zshrc').exists())
         self.assertFalse((self.home / capture.WIDGETS).exists())
+        self.assertTrue(os.access(self.home / '.local/bin/ram-audio-mic', os.X_OK))
+        self.assertFalse(any((self.home / name).exists() for name in capture.AUDIO))
 
     def test_backup_git_boundary(self):
         marker = self.home / '.git'
