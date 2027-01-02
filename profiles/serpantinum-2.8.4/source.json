@@ -1,11 +1,11 @@
 {
   "version": "2.8.4",
   "upstream": "6dd3cd611f2165669217b1d5bc5effbda54c6bc4",
-  "build": "ba0af076ff7432747282d90c64f899f84c6349e5",
+  "build": "a0fdeea9095955aff0077df87a45c70240195461",
   "upstream_src_sha256": "3d5b97fc36f4bcc00c3923afec8fb9718d50d6fb5e9b437c70ef789fbbb29f3c",
   "changes": {
-    "src/assets/languages/en.json": "9374e8e713cb74d56284215b189549757ee54392cf3283d41218530b28ec4cae",
-    "src/assets/languages/ru.json": "b0bc4a0892d827206e9b1d7fc7a4e2dab6e9d8ed3ca74f020eedd45356a3faf1",
+    "src/assets/languages/en.json": "fd0d7f1c0057601231f8492412b098a624271125348758e0ecff89a03eca59f2",
+    "src/assets/languages/ru.json": "f8bf99360c92b04bd2abd9df6fe63cd3f9c3db389f1bfdf2eed9010c00589609",
     "src/quickshell/Shell.qml": "0a40d71565c3bf3dd1035f987d2929d581259100ee4e6c0ecd5e4843469999b0",
     "src/quickshell/bar/BarModuleRegistry.qml": "2eef8c0bbd0edc26e6ef86c9de8fc6c8a2036d1d5cbca9d124544d5c8dddd86e",
     "src/quickshell/bar/faces/left/ActionsFace.qml": "d1a60c8a6b7d3aa17d7b8cd7f4a01fd60ccdc29ae83f579fd382629d9aa043fe",
@@ -19,13 +19,11 @@
     "src/quickshell/overview/qmldir": "9532963e88a1f4f68c07ce6de06972b2fc132c4d493398907d36a9f7659467fe",
     "src/quickshell/qmldir": "b4543e62093ef0067be9ed96c02ba8fa17d7a1cbadf5e72b064ac86c84c6fb40",
     "src/quickshell/reusables/inputs/Switch.qml": "e0c0e405d62d7d6f3243e2204126c7f37bd68c25dffac00b98ca0377abf5bb18",
-    "src/quickshell/syspanel/MixerStream.qml": "7d66e4d229da93290931579576ae715e6d5b8869a467c86370898d1adb5c41a5",
     "src/quickshell/syspanel/SystemPanel.qml": "31d707dafb4e3c2c4d4d8972d4a15524d17297b9f02a2048db60e35f48f52aba",
-    "src/quickshell/syspanel/SystemPanelMixer.qml": "245f41c8fc5070a1adfcc01c1a613d78007939e7512abb03938022fdfe7f8d78",
     "src/quickshell/syspanel/SystemPanelPresentation.qml": "149c65d1f44afd4463d94e60c39f020a294731ee3764680003ef6714590bc469",
     "src/quickshell/syspanel/SystemPanelSensors.qml": "98b793f3eb79929aae0b376c46ed5c3e2bff3f704777cc2545259073d856d9de",
-    "src/quickshell/syspanel/SystemPanelSliders.qml": "1d74ef6503477d61d879c9d67b6fa60ff3b435b7e713952f240ba9f1e1f47d89",
-    "src/quickshell/syspanel/qmldir": "2e1e180666db13a97acd315789e1f76ce865e405e2890149378cd9dfc0b9780d",
+    "src/quickshell/syspanel/SystemPanelSliders.qml": "f45cb1d591182da2d94c829da57a313b997c754dae163f4e0187ab3f773c6264",
+    "src/quickshell/syspanel/qmldir": "ebe5fc0bf052948d4d42736e9cd2ba506a1e4b7693b4227c670bb119bf148d3e",
     "src/quickshell/volume/VolumePopup.qml": "093e5605f1ce3fc977925306e29e841c206c715f8418c3678b49d9b52fb31d8c",
     "src/quickshell/wallpaper/WallpaperEngine.qml": "409aadd600cd5472422171b4557884e2df397fe83220dfc0832e5e8970f443fe",
     "src/scripts/attack-shark-v5.py": "a72aeb2c3d7843e53e4bb17aec876b14ab6bd29b07fc68bcc3b9d8fb175caff3",
@@ -40,10 +38,11 @@
     "src/quickshell/syspanel/SystemPanelQuickActions.qml": "668e47fde1eff2765a9d95f98d6541fef27f9c9bd91f69e16adb7f05ef268f8e",
     "src/quickshell/singletons/audio/Audio.qml": "4bb8dd859ec34901e3cca98ac18579a13875a2acda469d35b84f8cb7741be79e",
     "src/quickshell/bar/faces/vol/VolFace.qml": "7099d6bbde598c6f1f5bac8408976b4fae0ae88c93e244fd08f063af69a8b480",
-    "src/scripts/volume.sh": "8f39e16e00575a302a68fab4c911985b14570420b3576ee4bf6d548a9218858d"
+    "src/scripts/volume.sh": "8f39e16e00575a302a68fab4c911985b14570420b3576ee4bf6d548a9218858d",
+    "src/quickshell/singletons/widgetcontrols/ShellRouter.qml": "b5fdd4a8a4751896becd185cfa69742eebe0382a0a1765df011b218fbe12f50a"
   },
   "libexec_sha256": {
-    "serpantinum-audio": "5a3dd013e216a24214086049b8f00bc6d6da17fc158ad0f99dc56b6293366254",
+    "serpantinum-audio": "70221a632b7078c5ff9f63ab6ce47df15aa0cec0dc4bacde659f0e1e681714b1",
     "serpantinum-core": "143130352e443ed893811b1e38d10e25c240f368894e6f55e98925ecb3744bfb",
     "serpantinum-gamma": "91f8f075686e2a0efafe620b22ed980e48f6cc94108cf7110eb0e91e537bf749"
   }

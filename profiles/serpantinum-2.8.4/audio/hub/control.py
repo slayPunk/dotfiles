@@ -20,12 +20,52 @@ def volume(item):
         return min(150, max(0, round(next(iter(item["volume"].values()))["value"] / 655.36)))
     except (KeyError, TypeError, StopIteration):
         return 0
+def devices(nodes, kind):
+    result = []
+    for node in nodes:
+        name = node["name"]
+        props = node.get("properties", {})
+        if kind == "sink" and name in {"serpantinum_sink", "ram_audio_peq"}:
+            continue
+        if kind == "source" and (name.endswith(".monitor") or props.get("media.class") == "Audio/Sink"
+                                 or node.get("monitor_of_sink") not in (None, "n/a", 4294967295)):
+            continue
+        label = node.get("description") or name
+        if name.startswith("alsa_"):
+            label = props.get("device.profile.description") or label
+            label = re.sub(r"^(HDMI / DisplayPort [0-9]+) Output\Z", r"\1", label)
+        result.append({"name": name, "serial": str(props.get("object.serial", "")), "label": label})
+    return result
+
+def validate_device(kind, name, serial):
+    nodes = devices(lists(kind + "s"), kind)
+    if not any(d["name"] == name and d["serial"] == serial for d in nodes):
+        raise ValueError("Устройство больше не доступно")
+
+def select_device(kind, name, serial):
+    validate_device(kind, name, serial)
+    current = call("pactl", "get-default-" + kind)
+    if name == current:
+        return
+    if kind == "source":
+        if name == "ram_mic_clean":
+            backend("ram-audio-mic", "mode", "clean")
+            return
+        if current == "ram_mic_clean":
+            # The mic backend owns the raw source identity and keeps both mutes in sync.
+            mic = json.loads(backend("ram-audio-mic", "status"))
+            if name == mic["raw_source"]:
+                backend("ram-audio-mic", "mode", "raw")
+                return
+    call("pactl", "set-default-" + kind, name)
+
 def snapshot():
     sinks = lists("sinks")
     inputs = lists("sink-inputs")
-    default = call("pactl", "get-default-sink")
+    default = call("pactl", "get-default-sink") if sinks else ""
     sources = lists("sources")
-    source = call("pactl", "get-default-source")
+    source = call("pactl", "get-default-source") if sources else ""
+    current_source = next((s for s in sources if s["name"] == source), {})
     def sink_item(s):
         p = s.get("properties", {})
         return {"id": s["index"], "name": s["name"], "label": s.get("description", s["name"]),
@@ -67,7 +107,8 @@ def snapshot():
             "graph_errors":graph_errors,"bt_warnings":bt_warnings,
             "peq":safe_status("ram-audio-peq"),
             "outputs":outputs,"streams":streams,"default":default,"source":source,
-            "source_muted":next((s.get("mute",False) for s in sources if s["name"]==source),False),
+            "sinks":devices(sinks, "sink"), "sources":devices(sources, "source"),
+            "source_muted":current_source.get("mute"), "source_volume":volume(current_source),
             "codec":active_bt.get("codec",""),"rate":rate,"quantum":eff,
             "buffer_ms":round(eff*1000/rate,1),
             "device":current.get("label",default),"volume":current.get("volume",0)}
@@ -104,6 +145,17 @@ def run(argv):
         if not (1<=i<=5 and 20<=freq<=20000 and 0.2<=q<=10 and -12<=gain<=6):
             raise ValueError("Полоса вне безопасного диапазона")
         backend("ram-audio-peq","band",str(i),str(freq),str(q),str(gain))
+    elif action in {"sink", "source"} and len(args)==2:
+        select_device(action, *args)
+    elif action=="input-volume" and len(args)==3:
+        name, serial, amount = args
+        vol = int(amount)
+        if not 0 <= vol <= 100:
+            raise ValueError("Громкость вне диапазона")
+        validate_device("source", name, serial)
+        if name != call("pactl", "get-default-source"):
+            raise ValueError("Устройство больше не доступно")
+        call("pactl", "set-source-volume", name, f"{vol}%")
     elif action=="route" and len(args)==3:
         call("pactl","move-sink-input",validated_stream(args[0],args[1]),validated_sink(args[2]))
     elif action=="master" and len(args)==2:

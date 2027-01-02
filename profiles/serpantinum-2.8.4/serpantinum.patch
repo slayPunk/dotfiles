@@ -1,5 +1,5 @@
 diff --git a/official/src/assets/languages/en.json b/build/src/assets/languages/en.json
-index ada6d06..b95ac89 100644
+index ada6d06..178195b 100644
 --- a/official/src/assets/languages/en.json
 +++ b/build/src/assets/languages/en.json
 @@ -54,7 +54,9 @@
@@ -35,23 +35,19 @@ index ada6d06..b95ac89 100644
      },
      "battery": {
        "fully_charged": "Fully charged",
-@@ -2312,6 +2318,15 @@
+@@ -2312,6 +2318,11 @@
        "system_name": "System",
        "hibernate_error_title": "Hibernation unavailable",
        "hibernate_error_body": "Hibernation is unavailable on this system. Please check your swap configuration."
 +    },
 +    "low_load": "Low load",
-+    "audio": {
-+      "mixer": "Sound mixer",
-+      "mixer_description": "Apps and output devices"
-+    },
 +    "sensors": {
 +      "rpm": "RPM",
 +      "sleeping": "Asleep"
      }
    },
    "volumepopup": {
-@@ -3521,5 +3536,178 @@
+@@ -3521,5 +3532,178 @@
        "partFailed": "{file} failed to load: {error}",
        "programMissing": "{name} is not installed"
      }
@@ -231,7 +227,9 @@ index ada6d06..b95ac89 100644
    }
  }
 diff --git a/official/src/assets/languages/ru.json b/build/src/assets/languages/ru.json
-index cde1a88..e0970a5 100755
+old mode 100755
+new mode 100644
+index cde1a88..d87a274
 --- a/official/src/assets/languages/ru.json
 +++ b/build/src/assets/languages/ru.json
 @@ -54,7 +54,9 @@
@@ -267,23 +265,19 @@ index cde1a88..e0970a5 100755
      },
      "battery": {
        "fully_charged": "Полностью заряжено",
-@@ -2313,6 +2319,15 @@
+@@ -2313,6 +2319,11 @@
        "system_name": "Система",
        "hibernate_error_title": "Гибернация недоступна",
        "hibernate_error_body": "Гибернация недоступна на этой системе. Проверьте настройки swap."
 +    },
 +    "low_load": "Низкая нагрузка",
-+    "audio": {
-+      "mixer": "Микшер звука",
-+      "mixer_description": "Приложения и устройства вывода"
-+    },
 +    "sensors": {
 +      "rpm": "об/мин",
 +      "sleeping": "Спит"
      }
    },
    "volumepopup": {
-@@ -3522,5 +3537,178 @@
+@@ -3522,5 +3533,178 @@
        "partFailed": "Не удалось загрузить {file}: {error}",
        "programMissing": "{name} не установлен"
      }
@@ -1894,173 +1888,6 @@ index 2edf494..454b61e 100644
                          onClicked: {
                              if (!root.enabled) return;
                              if (root.currentIndex !== optionItem.index) {
-diff --git a/build/src/quickshell/syspanel/MixerStream.qml b/build/src/quickshell/syspanel/MixerStream.qml
-new file mode 100644
-index 0000000..56e6da5
---- /dev/null
-+++ b/build/src/quickshell/syspanel/MixerStream.qml
-@@ -0,0 +1,161 @@
-+import QtQuick
-+import QtQuick.Controls
-+import QtQuick.Layouts
-+import Quickshell.Io
-+import Quickshell.Services.Pipewire
-+import "../"
-+import "../reusables"
-+
-+Rectangle {
-+    id: root
-+    required property var panel
-+    required property var node
-+    property bool microphone: false
-+    property var playbackOutputs: []
-+    readonly property var audio: node ? node.audio : null
-+    readonly property bool muted: audio ? audio.muted : false
-+    readonly property var playbackOutput: microphone ? null : playbackOutputs.find(output =>
-+        Pipewire.linkGroups.values.some(link => link.source === root.node && link.target === output.node))
-+    property bool outputChangeFailed: false
-+    implicitHeight: panel.s(70)
-+    radius: panel.s(12)
-+    color: Qt.alpha(ThemeBackend.surface1, 0.65)
-+
-+    Process {
-+        id: moveOutput
-+        onExited: exitCode => { root.outputChangeFailed = exitCode !== 0; }
-+    }
-+
-+    ColumnLayout {
-+        anchors.fill: parent
-+        anchors.margins: root.panel.s(10)
-+        spacing: root.panel.s(6)
-+        RowLayout {
-+            spacing: root.panel.s(8)
-+            IconButton {
-+                size: root.panel.s(25)
-+                cornerRadius: root.panel.s(8)
-+                buttonIcon: root.microphone ? (root.muted ? "󰍭" : "󰍬") : (root.muted ? "󰖁" : "󰕾")
-+                iconFontSize: root.panel.s(15)
-+                accentColor: ThemeBackend.surface2
-+                textColor: root.muted ? ThemeBackend.overlay0 : root.panel.volColor
-+                onClicked: Audio.toggleMute(root.node)
-+            }
-+            Text {
-+                Layout.fillWidth: true
-+                text: root.microphone ? "Микрофон" : Audio.getNodeAppName(root.node)
-+                elide: Text.ElideRight
-+                font.family: ThemeBackend.fontFamily
-+                font.pixelSize: root.panel.s(12)
-+                font.weight: Font.DemiBold
-+                color: ThemeBackend.text
-+            }
-+            ClickButton {
-+                id: outputButton
-+                visible: !root.microphone
-+                enabled: root.node !== null && root.playbackOutputs.length > 0 && !moveOutput.running
-+                Layout.preferredHeight: root.panel.s(25)
-+                maxWidth: root.panel.s(170)
-+                cornerRadius: root.panel.s(8)
-+                buttonText: root.outputChangeFailed ? "Ошибка вывода" : (root.playbackOutput?.label ?? "Устройство вывода")
-+                buttonIcon: "󰅀"
-+                textFontSize: root.panel.s(10)
-+                accentColor: ThemeBackend.surface2
-+                textColor: ThemeBackend.subtext0
-+                Accessible.role: Accessible.Button
-+                Accessible.name: "Устройство вывода — " + Audio.getNodeAppName(root.node)
-+                Accessible.onPressAction: clicked()
-+                onClicked: {
-+                    root.outputChangeFailed = false;
-+                    outputMenu.open();
-+                }
-+
-+                Menu {
-+                    id: outputMenu
-+                    y: outputButton.height
-+                    width: root.panel.s(225)
-+                    margins: root.panel.s(6)
-+                    padding: root.panel.s(5)
-+                    background: Rectangle {
-+                        color: ThemeBackend.surface0
-+                        border.color: ThemeBackend.surface2
-+                        radius: root.panel.s(8)
-+                    }
-+
-+                    Instantiator {
-+                        model: root.playbackOutputs
-+                        onObjectAdded: (index, item) => outputMenu.insertItem(index, item)
-+                        onObjectRemoved: (index, item) => outputMenu.removeItem(item)
-+                        delegate: MenuItem {
-+                            id: choice
-+                            required property var modelData
-+                            readonly property bool selected: root.playbackOutput === modelData
-+                            text: modelData.label
-+                            implicitHeight: root.panel.s(29)
-+                            leftPadding: root.panel.s(8)
-+                            rightPadding: leftPadding
-+                            contentItem: Text {
-+                                text: (choice.selected ? "✓  " : "") + choice.text
-+                                font.family: ThemeBackend.fontFamily
-+                                font.pixelSize: root.panel.s(11)
-+                                color: ThemeBackend.text
-+                                elide: Text.ElideRight
-+                                verticalAlignment: Text.AlignVCenter
-+                            }
-+                            background: Rectangle {
-+                                color: choice.highlighted ? ThemeBackend.surface2
-+                                    : (choice.selected ? Qt.alpha(root.panel.volColor, 0.18) : "transparent")
-+                                radius: root.panel.s(5)
-+                            }
-+                            onTriggered: {
-+                                if (selected || !root.node || moveOutput.running) return;
-+                                moveOutput.command = ["pw-metadata", "-n", "default", String(root.node.id),
-+                                    "target.object", modelData.node.name, "Spa:String"];
-+                                moveOutput.running = true;
-+                            }
-+                        }
-+                    }
-+                }
-+            }
-+            Text {
-+                text: root.muted ? "Выкл." : Math.round(level.effectiveValue) + "%"
-+                font.family: ThemeBackend.fontFamily
-+                font.pixelSize: root.panel.s(11)
-+                color: root.muted ? ThemeBackend.overlay0 : root.panel.volColor
-+            }
-+        }
-+        Draggable {
-+            id: level
-+            Layout.fillWidth: true
-+            implicitHeight: root.panel.s(10)
-+            from: 0
-+            to: 100
-+            stepSize: 1
-+            value: root.audio ? Math.round(root.audio.volume * 100) : 0
-+            enabled: root.audio !== null
-+            accentColor: root.muted ? ThemeBackend.surface2 : root.panel.volColor
-+            backgroundColor: ThemeBackend.surface0
-+            handleSize: root.panel.s(14)
-+            cornerRadius: root.panel.s(5)
-+            showValueBubble: false
-+            onMoved: val => {
-+                pending.target = Math.round(val);
-+                if (!pending.running) pending.start();
-+            }
-+            onDragFinished: pending.flush()
-+        }
-+    }
-+    Timer {
-+        id: pending
-+        interval: 50
-+        property int target: -1
-+        function flush() {
-+            stop();
-+            if (target < 0 || !root.audio) return;
-+            if (target > 0 && root.audio.muted) root.audio.muted = false;
-+            Audio.setVolume(root.node, target);
-+            target = -1;
-+        }
-+        onTriggered: flush()
-+    }
-+}
 diff --git a/official/src/quickshell/syspanel/SystemPanel.qml b/build/src/quickshell/syspanel/SystemPanel.qml
 index 12f08ce..bf4123f 100644
 --- a/official/src/quickshell/syspanel/SystemPanel.qml
@@ -2263,144 +2090,6 @@ index 12f08ce..bf4123f 100644
                              }
                          }
  
-diff --git a/build/src/quickshell/syspanel/SystemPanelMixer.qml b/build/src/quickshell/syspanel/SystemPanelMixer.qml
-new file mode 100644
-index 0000000..c6f866d
---- /dev/null
-+++ b/build/src/quickshell/syspanel/SystemPanelMixer.qml
-@@ -0,0 +1,132 @@
-+import QtQuick
-+import QtQuick.Controls
-+import QtQuick.Layouts
-+import "../"
-+import "../reusables"
-+
-+ColumnLayout {
-+    id: root
-+    required property var panel
-+    readonly property var streams: Audio.apps.filter(node => node.properties?.["media.class"] === "Stream/Output/Audio" && node.properties?.["application.name"] !== "Serpantinum audio")
-+    readonly property var playbackOutputs: Audio.outputs.map(node => ({
-+        node: node,
-+        label: Audio.getNodeName(node).replace(/^.*HD Audio /, "").replace(/^Speaker$/, "Динамики")
-+    }))
-+    spacing: panel.s(8)
-+
-+    function outputsFor(node) {
-+        if (node?.properties?.["application.process.binary"] !== "spotify" || !Audio.equalizerSink)
-+            return root.playbackOutputs;
-+        return root.playbackOutputs.concat([{node: Audio.equalizerSink, label: "Через эквалайзер"}]);
-+    }
-+
-+    Text {
-+        text: "УСТРОЙСТВО ВЫВОДА"
-+        font.family: ThemeBackend.fontFamily
-+        font.pixelSize: root.panel.s(9)
-+        font.weight: Font.Bold
-+        font.letterSpacing: 1
-+        color: ThemeBackend.subtext0
-+    }
-+    Flickable {
-+        Layout.fillWidth: true
-+        Layout.preferredHeight: Math.min(outputs.implicitHeight, root.panel.s(86))
-+        contentHeight: outputs.implicitHeight
-+        clip: true
-+        boundsBehavior: Flickable.StopAtBounds
-+        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-+        ColumnLayout {
-+            id: outputs
-+            width: parent.width
-+            spacing: root.panel.s(5)
-+            Repeater {
-+                model: root.playbackOutputs.slice()
-+                    .sort((a, b) => Number(b.node === Audio.defaultSink) - Number(a.node === Audio.defaultSink))
-+                delegate: ClickButton {
-+                    required property var modelData
-+                    readonly property bool selected: Audio.defaultSink === modelData.node
-+                    Layout.fillWidth: true
-+                    Layout.preferredHeight: root.panel.s(36)
-+                    cornerRadius: root.panel.s(10)
-+                    contentAlignment: Qt.AlignLeft
-+                    buttonIcon: selected ? "󰄬" : "󰓃"
-+                    buttonText: modelData.label
-+                    textFontSize: root.panel.s(11)
-+                    iconFontSize: root.panel.s(16)
-+                    accentColor: selected ? Qt.alpha(root.panel.volColor, 0.18) : ThemeBackend.surface1
-+                    textColor: selected ? root.panel.volColor : ThemeBackend.subtext0
-+                    onClicked: Audio.setDefaultOutput(modelData.node)
-+                }
-+            }
-+            Text {
-+                visible: Audio.outputs.length === 0
-+                text: "Нет подключённых устройств"
-+                color: ThemeBackend.subtext0
-+                font.family: ThemeBackend.fontFamily
-+                font.pixelSize: root.panel.s(11)
-+            }
-+        }
-+    }
-+    RowLayout {
-+        Layout.fillWidth: true
-+        Text {
-+            text: "ПРИЛОЖЕНИЯ"
-+            font.family: ThemeBackend.fontFamily
-+            font.pixelSize: root.panel.s(9)
-+            font.weight: Font.Bold
-+            font.letterSpacing: 1
-+            color: ThemeBackend.subtext0
-+        }
-+        Item { Layout.fillWidth: true }
-+        Text {
-+            text: root.streams.length
-+            color: root.panel.volColor
-+            font.family: ThemeBackend.fontFamily
-+            font.pixelSize: root.panel.s(10)
-+        }
-+    }
-+    Flickable {
-+        Layout.fillWidth: true
-+        Layout.preferredHeight: Math.min(apps.implicitHeight, root.panel.s(220))
-+        contentHeight: apps.implicitHeight
-+        clip: true
-+        boundsBehavior: Flickable.StopAtBounds
-+        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-+        ColumnLayout {
-+            id: apps
-+            width: parent.width
-+            spacing: root.panel.s(6)
-+            Repeater {
-+                model: root.streams
-+                delegate: MixerStream {
-+                    required property var modelData
-+                    Layout.fillWidth: true
-+                    panel: root.panel
-+                    node: modelData
-+                    playbackOutputs: root.outputsFor(modelData)
-+                }
-+            }
-+            Rectangle {
-+                visible: root.streams.length === 0
-+                Layout.fillWidth: true
-+                implicitHeight: root.panel.s(55)
-+                radius: root.panel.s(10)
-+                color: Qt.alpha(ThemeBackend.surface1, 0.5)
-+                Text {
-+                    anchors.centerIn: parent
-+                    text: "Здесь появятся приложения со звуком"
-+                    color: ThemeBackend.subtext0
-+                    font.family: ThemeBackend.fontFamily
-+                    font.pixelSize: root.panel.s(11)
-+                }
-+            }
-+        }
-+    }
-+    MixerStream {
-+        Layout.fillWidth: true
-+        visible: Audio.defaultSource !== null
-+        panel: root.panel
-+        node: Audio.defaultSource
-+        microphone: true
-+    }
-+}
 diff --git a/build/src/quickshell/syspanel/SystemPanelPresentation.qml b/build/src/quickshell/syspanel/SystemPanelPresentation.qml
 new file mode 100644
 index 0000000..ba64119
@@ -2720,7 +2409,7 @@ index 0000000..cc326e4
 +    }
 +}
 diff --git a/official/src/quickshell/syspanel/SystemPanelSliders.qml b/build/src/quickshell/syspanel/SystemPanelSliders.qml
-index 8d40aa0..96d4c62 100644
+index 8d40aa0..ca69eef 100644
 --- a/official/src/quickshell/syspanel/SystemPanelSliders.qml
 +++ b/build/src/quickshell/syspanel/SystemPanelSliders.qml
 @@ -1,6 +1,7 @@
@@ -2731,11 +2420,10 @@ index 8d40aa0..96d4c62 100644
  import "../"
  import "../reusables"
  
-@@ -10,6 +11,38 @@ Rectangle {
+@@ -10,6 +11,37 @@ Rectangle {
      property alias volumeSlider: volSlider
      property alias brightnessSlider: briSlider
  
-+    property bool mixerExpanded: false
 +    property bool displayExpanded: false
 +    property string displayMode: "mirror"
 +    property bool hdmiConnected: false
@@ -2770,7 +2458,7 @@ index 8d40aa0..96d4c62 100644
      Timer {
          id: volSyncDelay
          interval: 800
-@@ -24,9 +57,7 @@ Rectangle {
+@@ -24,9 +56,7 @@ Rectangle {
          onTriggered: panel.isDraggingBri = false
      }
  
@@ -2781,30 +2469,10 @@ index 8d40aa0..96d4c62 100644
      radius: panel.boxRadius
      color: slidersGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
      opacity: panel.introSliders
-@@ -251,6 +282,76 @@ Rectangle {
+@@ -251,6 +281,56 @@ Rectangle {
                  seed: index
              }
          }
-+
-+        ClickButton {
-+            Layout.fillWidth: true
-+            Layout.preferredHeight: panel.s(42)
-+            cornerRadius: panel.s(8)
-+            buttonIcon: "󰓅"
-+            buttonText: I18n.t("syspanel.audio.mixer", "Sound mixer")
-+            subText: slidersBox.mixerExpanded ? "Свернуть микшер  ▴" : "Приложения и устройства  ▾"
-+            iconFontSize: panel.s(17)
-+            textFontSize: panel.s(12)
-+            accentColor: ThemeBackend.surface1
-+            textColor: ThemeBackend.text
-+            onClicked: slidersBox.mixerExpanded = !slidersBox.mixerExpanded
-+        }
-+
-+        SystemPanelMixer {
-+            Layout.fillWidth: true
-+            visible: slidersBox.mixerExpanded
-+            panel: slidersBox.panel
-+        }
 +
 +        ClickButton {
 +            Layout.fillWidth: true
@@ -2859,17 +2527,15 @@ index 8d40aa0..96d4c62 100644
  
      PluginParts {
 diff --git a/official/src/quickshell/syspanel/qmldir b/build/src/quickshell/syspanel/qmldir
-index 4be4adb..daa9c0c 100644
+index 4be4adb..2c02461 100644
 --- a/official/src/quickshell/syspanel/qmldir
 +++ b/build/src/quickshell/syspanel/qmldir
-@@ -12,3 +12,7 @@ SystemPanelPowerChristmasDecor 1.0 SystemPanelPowerChristmasDecor.qml
+@@ -12,3 +12,5 @@ SystemPanelPowerChristmasDecor 1.0 SystemPanelPowerChristmasDecor.qml
  SystemPanelControlGlow 1.0 SystemPanelControlGlow.qml
  SystemPanelButtonChristmasDecor 1.0 SystemPanelButtonChristmasDecor.qml
  SystemPanelSwitchChristmasDecor 1.0 SystemPanelSwitchChristmasDecor.qml
 +SystemPanelSensors 1.0 SystemPanelSensors.qml
-+SystemPanelMixer 1.0 SystemPanelMixer.qml
 +SystemPanelPresentation 1.0 SystemPanelPresentation.qml
-+MixerStream 1.0 MixerStream.qml
 diff --git a/official/src/quickshell/volume/VolumePopup.qml b/build/src/quickshell/volume/VolumePopup.qml
 index ad616f6..a92ecaa 100644
 --- a/official/src/quickshell/volume/VolumePopup.qml
@@ -4377,3 +4043,45 @@ index 8b7e7da..bfdc3c0 100755
          ;;
      lower)
          wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+diff --git a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
+index afc03a9..fede842 100644
+--- a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
++++ b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
+@@ -116,8 +116,18 @@ QtObject {
+         return "";
+     }
+ 
+-    function open(id, arg, screen) {
++    function _surface(id) {
+         let surface = Registry.getSurface(id);
++        if (surface && surface.id === "volume") {
++            let hub = PluginManager.contextFor("punk.audio-hub");
++            if (hub && hub.main && hub.permissions.has("exec"))
++                return Registry.getSurface("p:punk.audio-hub/audio") || surface;
++        }
++        return surface;
++    }
++
++    function open(id, arg, screen) {
++        let surface = _surface(id);
+         if (!surface) return;
+ 
+         let effectiveArg = _effectiveArg(id, surface.id, arg);
+@@ -162,7 +172,7 @@ QtObject {
+             closeAll();
+             return;
+         }
+-        let surface = Registry.getSurface(id);
++        let surface = _surface(id);
+         if (!surface) return;
+         if (surface.id === "guide") settingsWindowOpen = false;
+         if (surface.host === "standalone") {
+@@ -175,7 +185,7 @@ QtObject {
+     }
+ 
+     function toggle(id, arg, screen) {
+-        let surface = Registry.getSurface(id);
++        let surface = _surface(id);
+         if (!surface) return;
+ 
+         let effectiveArg = _effectiveArg(id, surface.id, arg);

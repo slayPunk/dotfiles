@@ -11,7 +11,8 @@
   "api": 1,
   "icon": "󰋋",
   "permissions": [
-    "exec"
+    "exec",
+    "shell-settings"
   ],
   "programs": [
     "python3"

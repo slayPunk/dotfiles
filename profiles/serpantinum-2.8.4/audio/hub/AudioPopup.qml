@@ -77,6 +77,15 @@ Popup {
         if (main)
             main.selectedPage = name;
     }
+    function activate(arg) {
+        const tab = String(arg).trim().toLowerCase();
+        if (["output", "outputs", "sink", "sinks", "playback"].includes(tab))
+            selectPage("playback");
+        else if (["input", "inputs", "source", "sources", "microphone"].includes(tab))
+            selectPage("microphone");
+        else if (["app", "apps", "stream", "streams", "mixer"].includes(tab))
+            selectPage("mixer");
+    }
     function profileName(key) {
         const p = profiles.find(x => x.key === key);
         return p ? p.name : "—";
@@ -199,6 +208,64 @@ Popup {
             border.color: plugin.theme.text
         }
     }
+    component DevicePicker: Picker {
+        plugin: root.plugin
+        required property string kind
+        required property var devices
+        required property string activeName
+        readonly property int activeIndex: devices.findIndex(d => d.name === activeName)
+        readonly property var device: devices[activeIndex] || null
+        Layout.fillWidth: true
+        enabled: devices.length > 0 && !root.busy
+        fontPixelSize: plugin.s(13)
+        activeTextColor: root.readable(plugin.theme.base, accentColor, plugin.theme.text)
+        placeholderText: !root.snap.rate && root.main && root.main.refreshing ? plugin.t("loading", "Loading…") : devices.length ? plugin.t("unavailable", "Unavailable") : plugin.t("noDevices", "No devices available")
+        Accessible.role: Accessible.ComboBox
+        Accessible.description: currentValue || placeholderText
+        options: {
+            const labels = [];
+            for (const d of devices) {
+                let label = d.label;
+                if (label === "Speaker")
+                    label = plugin.t("speakers", "Speakers");
+                else if (label === "Digital Microphone")
+                    label = plugin.t("builtInMic", "Built-in microphone");
+                else if (label === "Stereo Microphone")
+                    label = plugin.t("stereoMic", "Stereo microphone");
+                let unique = label;
+                for (let n = 2; labels.includes(unique); ++n)
+                    unique = n + " · " + label;
+                labels.push(unique);
+            }
+            return labels;
+        }
+        // Dropdown writes currentIndex itself. Only a PipeWire snapshot confirms a selection.
+        Component.onCompleted: currentIndex = activeIndex
+        onActiveIndexChanged: currentIndex = activeIndex
+        onSelected: function (index) {
+            const target = devices[index];
+            currentIndex = activeIndex;
+            if (target && target.name !== activeName)
+                root.action([kind, target.name, target.serial]);
+        }
+        onClosed: currentIndex = activeIndex
+        Keys.onDownPressed: {
+            openPopup();
+            currentIndex = Math.min(devices.length - 1, currentIndex + 1);
+        }
+        Keys.onUpPressed: {
+            openPopup();
+            currentIndex = Math.max(0, currentIndex - 1);
+        }
+        Keys.onReturnPressed: {
+            if (isOpen) {
+                selected(currentIndex, currentValue);
+                closePopup();
+            } else {
+                openPopup();
+            }
+        }
+    }
     component Stat: ColumnLayout {
         required property string title
         required property string number
@@ -280,7 +347,7 @@ Popup {
                     ColumnLayout {
                         id: soundContent
                         width: soundScroll.width
-                        spacing: plugin.s(10)
+                        spacing: plugin.s(8)
                         PluginCard {
                             Layout.fillWidth: true
                             Layout.preferredHeight: masterContent.implicitHeight + plugin.s(24)
@@ -288,7 +355,7 @@ Popup {
                                 id: masterContent
                                 anchors.fill: parent
                                 anchors.margins: plugin.s(12)
-                                spacing: plugin.s(9)
+                                spacing: plugin.s(7)
                                 RowLayout {
                                     Layout.fillWidth: true
                                     ColumnLayout {
@@ -297,12 +364,11 @@ Popup {
                                         Caption {
                                             text: plugin.t("currentOutput", "Output device")
                                         }
-                                        Label {
-                                            text: snap.device || plugin.t("loading", "Loading…")
-                                            font.bold: true
-                                            font.pixelSize: plugin.s(17)
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
+                                        DevicePicker {
+                                            kind: "sink"
+                                            devices: snap.sinks || []
+                                            activeName: snap.default || ""
+                                            Accessible.name: plugin.t("currentOutput", "Output device")
                                         }
                                         Caption {
                                             text: (snap.codec ? snap.codec.toUpperCase() + " · " : "") + (snap.rate ? snap.rate / 1000 : "—") + plugin.t("unitKhz", " kHz")
@@ -528,7 +594,44 @@ Popup {
                                 id: micHero
                                 anchors.fill: parent
                                 anchors.margins: plugin.s(13)
-                                spacing: plugin.s(12)
+                                spacing: plugin.s(8)
+                                Caption {
+                                    text: plugin.t("currentInput", "Input device")
+                                }
+                                DevicePicker {
+                                    id: sourcePicker
+                                    kind: "source"
+                                    devices: snap.sources || []
+                                    activeName: snap.source || ""
+                                    Accessible.name: plugin.t("currentInput", "Input device")
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    VolumeControl {
+                                        id: inputSlider
+                                        Layout.fillWidth: true
+                                        to: 100
+                                        liveValue: Math.min(100, snap.source_volume || 0)
+                                        enabled: !!sourcePicker.device && !root.busy
+                                        Accessible.name: plugin.t("inputVolume", "Microphone volume")
+                                        property var editDevice: null
+                                        onDragStarted: editDevice = sourcePicker.device
+                                        onMoved: if (!isDragging)
+                                            editDevice = sourcePicker.device
+                                        onCommitVolume: function (amount) {
+                                            const d = editDevice;
+                                            if (d && d.name === sourcePicker.device?.name && d.serial === sourcePicker.device.serial)
+                                                root.action(["input-volume", d.name, d.serial, amount]);
+                                            else
+                                                value = liveValue;
+                                        }
+                                    }
+                                    Label {
+                                        text: sourcePicker.device ? Math.round(inputSlider.value) + "%" : "—"
+                                        font.bold: true
+                                        color: root.accentText
+                                    }
+                                }
                                 RowLayout {
                                     Layout.fillWidth: true
                                     PluginIcon {
@@ -554,14 +657,14 @@ Popup {
                                     }
                                     Action {
                                         text: (mic.muted ?? snap.source_muted) ? plugin.t("unmute", "Unmute") : plugin.t("mute", "Mute")
-                                        enabled: mic.available !== false && !root.busy
+                                        enabled: !!sourcePicker.device && mic.available !== false && !root.busy
                                         onClicked: root.action(["micmute", "toggle"])
                                     }
                                 }
                                 Caption {
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
-                                    text: mic.available === false ? plugin.t("missingMic", "Microphone backend is unavailable") : (mic.muted ?? snap.source_muted) === undefined ? "—" : (mic.muted ?? snap.source_muted) ? plugin.t("micMuted", "Microphone is muted") : plugin.t("micEnabled", "Microphone is enabled")
+                                    text: !sourcePicker.device ? plugin.t("noDevices", "No devices available") : mic.available === false ? plugin.t("missingMic", "Microphone backend is unavailable") : (mic.muted ?? snap.source_muted) == null ? "—" : (mic.muted ?? snap.source_muted) ? plugin.t("micMuted", "Microphone is muted") : plugin.t("micEnabled", "Microphone is enabled")
                                 }
                             }
                         }
@@ -674,8 +777,62 @@ Popup {
                         id: mixerContent
                         width: mixerScroll.width
                         spacing: plugin.s(9)
+                        PluginCard {
+                            id: sfxCard
+                            readonly property var settings: root.plugin?.shellSettings ?? null
+                            readonly property bool muted: settings?.get("general.muteSfx", false) ?? false
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: sfxFields.implicitHeight + plugin.s(22)
+                            ColumnLayout {
+                                id: sfxFields
+                                anchors.fill: parent
+                                anchors.margins: plugin.s(11)
+                                spacing: plugin.s(7)
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    PluginIcon {
+                                        text: "󰂚"
+                                        font.pixelSize: plugin.s(17)
+                                        color: plugin.theme.mauve
+                                    }
+                                    Section {
+                                        text: plugin.t("systemSounds", "System sounds")
+                                    }
+                                    Label {
+                                        visible: !!sfxCard.settings
+                                        text: Math.round(sfxSlider.value) + "%"
+                                        font.bold: true
+                                        color: root.accentText
+                                    }
+                                    Action {
+                                        visible: !!sfxCard.settings
+                                        icon: sfxCard.muted ? "󰖁" : "󰕾"
+                                        Accessible.name: plugin.t("systemSounds", "System sounds") + ": " + (sfxCard.muted ? plugin.t("unmuteApp", "Unmute") : plugin.t("muteApp", "Mute"))
+                                        onClicked: sfxCard.settings.set("general.muteSfx", !sfxCard.muted)
+                                    }
+                                }
+                                VolumeControl {
+                                    id: sfxSlider
+                                    Layout.fillWidth: true
+                                    visible: !!sfxCard.settings
+                                    to: 100
+                                    defaultValue: 100
+                                    liveValue: sfxCard.settings?.get("general.sfxVolume", 100) ?? 100
+                                    Accessible.name: plugin.t("systemSounds", "System sounds")
+                                    onCommitVolume: function (amount) {
+                                        if (sfxCard.settings)
+                                            sfxCard.settings.set("general.sfxVolume", amount);
+                                    }
+                                }
+                                Caption {
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.Wrap
+                                    text: !sfxCard.settings ? plugin.t("sfxPermission", "Allow shell settings access in the plugin settings.") : sfxCard.muted ? plugin.t("sfxMuted", "Serpantinum sounds are muted") : plugin.t("sfxInfo", "Serpantinum interface and notifications")
+                                }
+                            }
+                        }
                         Section {
-                            text: plugin.t("mixer", "Mixer and routing") + " · " + streams.length
+                            text: plugin.t("mixer", "Applications") + " · " + streams.length
                         }
                         Caption {
                             Layout.fillWidth: true
@@ -779,7 +936,7 @@ Popup {
                                 text: plugin.t("peqTitle", "Parametric EQ")
                             }
                             Caption {
-                                text: peq.enabled ? plugin.t("active", "Active") : plugin.t("bypassed", "Bypassed")
+                                text: peq.enabled ? plugin.t("eqEnabled", "Enabled") : plugin.t("eqDisabled", "Disabled")
                                 color: peq.enabled ? root.accentText : root.readable(plugin.theme.subtext0, plugin.theme.base, plugin.theme.text)
                             }
                             Choice {
