@@ -1,0 +1,2 @@
+# Empty context lines in unified diffs must keep their leading space.
+serpantinum*.patch -text whitespace=-blank-at-eol,-blank-at-eof

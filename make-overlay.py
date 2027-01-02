@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the Serpantinum 2.7.4 profile from the active local deployment, without installing it."""
+"""Rebuild the Serpantinum 2.8.4 profile from the active local deployment, without installing it."""
 import argparse
 import json
 import os
@@ -11,7 +11,7 @@ import tempfile
 from capture import git_root
 
 REPO = Path(__file__).resolve().parent
-sys.path.insert(0, str(REPO / 'profiles/serpantinum-2.7.4'))
+sys.path.insert(0, str(REPO / 'profiles/serpantinum-2.8.4'))
 from release import INSTALL, PROFILE, active_release, digest, regular, snapshot
 
 

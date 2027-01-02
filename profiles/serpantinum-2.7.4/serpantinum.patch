@@ -1,5 +1,5 @@
 diff --git a/official/src/assets/languages/en.json b/build/src/assets/languages/en.json
-index ad25831..37e3b1f 100644
+index ad25831..fd52ef1 100644
 --- a/official/src/assets/languages/en.json
 +++ b/build/src/assets/languages/en.json
 @@ -52,7 +52,9 @@
@@ -23,7 +23,15 @@ index ad25831..37e3b1f 100644
          },
          "style": {
            "title": "Style",
-@@ -2112,7 +2115,10 @@
+@@ -2097,6 +2100,7 @@
+     "hold_to_start": "Hold to get started"
+   },
+   "syspanel": {
++    "low_load": "Low load",
+     "user": {
+       "default_name": "User",
+       "default_os": "Linux",
+@@ -2112,7 +2116,10 @@
      "profiles": {
        "performance": "Performance",
        "balanced": "Balanced",
@@ -35,7 +43,7 @@ index ad25831..37e3b1f 100644
      },
      "battery": {
        "fully_charged": "Fully charged",
-@@ -2127,6 +2133,14 @@
+@@ -2127,6 +2134,14 @@
        "system_name": "System",
        "hibernate_error_title": "Hibernation unavailable",
        "hibernate_error_body": "Hibernation is unavailable on this system. Please check your swap configuration."
@@ -50,7 +58,7 @@ index ad25831..37e3b1f 100644
      }
    },
    "volumepopup": {
-@@ -3142,5 +3156,178 @@
+@@ -3142,5 +3157,178 @@
        "title": "Christmas update",
        "no": "No thanks"
      }
@@ -230,7 +238,9 @@ index ad25831..37e3b1f 100644
    }
  }
 diff --git a/official/src/assets/languages/ru.json b/build/src/assets/languages/ru.json
-index 5afe267..b97c05d 100755
+old mode 100755
+new mode 100644
+index 5afe267..0dc7b65
 --- a/official/src/assets/languages/ru.json
 +++ b/build/src/assets/languages/ru.json
 @@ -52,7 +52,9 @@
@@ -254,7 +264,15 @@ index 5afe267..b97c05d 100755
          },
          "style": {
            "title": "Стиль",
-@@ -2113,7 +2116,10 @@
+@@ -2098,6 +2101,7 @@
+     "hold_to_start": "Удерживайте, чтобы начать"
+   },
+   "syspanel": {
++    "low_load": "Низкая нагрузка",
+     "user": {
+       "default_name": "Пользователь",
+       "default_os": "Linux",
+@@ -2113,7 +2117,10 @@
      "profiles": {
        "performance": "Производительность",
        "balanced": "Баланс",
@@ -266,7 +284,7 @@ index 5afe267..b97c05d 100755
      },
      "battery": {
        "fully_charged": "Полностью заряжено",
-@@ -2128,6 +2134,14 @@
+@@ -2128,6 +2135,14 @@
        "system_name": "Система",
        "hibernate_error_title": "Гибернация недоступна",
        "hibernate_error_body": "Гибернация недоступна на этой системе. Проверьте настройки swap."
@@ -281,7 +299,7 @@ index 5afe267..b97c05d 100755
      }
    },
    "volumepopup": {
-@@ -3143,5 +3157,178 @@
+@@ -3143,5 +3158,178 @@
        "title": "Новогоднее обновление",
        "no": "Нет, спасибо"
      }
@@ -461,32 +479,20 @@ index 5afe267..b97c05d 100755
    }
  }
 diff --git a/official/src/quickshell/Shell.qml b/build/src/quickshell/Shell.qml
-index 193a70c..a98f1dd 100644
+index 193a70c..126bc68 100644
 --- a/official/src/quickshell/Shell.qml
 +++ b/build/src/quickshell/Shell.qml
-@@ -9,7 +9,20 @@ import "notifications/battery"
+@@ -9,7 +9,8 @@ import "notifications/battery"
  ShellRoot {
      id: shellRoot
  
 -    readonly property bool performanceMode: !!(Config.getSetting("general.performance", false))
-+    readonly property bool performanceMode: sessionMode.enabled || !!Config.getSetting("general.performance", false)
++    readonly property bool performanceMode: Compositor.lowLoadActive || !!Config.getSetting("general.performance", false)
 +
-+    FileView {
-+        id: sessionMode
-+        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || ""
-+        readonly property string signature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
-+        property bool enabled: false
-+        path: runtime && signature ? runtime + "/hypr/" + signature + "/low-load" : ""
-+        watchChanges: true
-+        printErrors: false
-+        onFileChanged: reload()
-+        onLoaded: enabled = text().trim() === "on"
-+        onLoadFailed: enabled = false
-+    }
      readonly property bool quickactionsEnabled: Config.getSetting("general.quickactions", true) !== false
      readonly property bool dockEnabled: Config.getSetting("dock.enabled", true) !== false
      readonly property bool bluetoothPairingAgentEnabled: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
-@@ -58,6 +71,7 @@ ShellRoot {
+@@ -58,6 +59,7 @@ ShellRoot {
          }
      }
  
@@ -4032,3 +4038,123 @@ index bbe520d..5721a4f 100644
          }
      }
  
+diff --git a/official/src/quickshell/Dim.qml b/build/src/quickshell/Dim.qml
+index d4edc48..ab627a0 100644
+--- a/official/src/quickshell/Dim.qml
++++ b/build/src/quickshell/Dim.qml
+@@ -8,6 +8,7 @@ Scope {
+     property bool active: false
+     property real opacity: 0.5
+     property bool blockInput: false
++    property var excludedScreen: null
+     property int duration: 250
+     property string namespace: "serpantinum-dim"
+ 
+@@ -60,7 +61,7 @@ Scope {
+             required property var modelData
+ 
+             screen: modelData
+-            visible: dimRect.opacity > 0
++            visible: modelData !== dimScope.excludedScreen && dimRect.opacity > 0
+             color: "transparent"
+ 
+             anchors {
+diff --git a/official/src/quickshell/polkit/Polkit.qml b/build/src/quickshell/polkit/Polkit.qml
+index af2f153..09fb416 100644
+--- a/official/src/quickshell/polkit/Polkit.qml
++++ b/build/src/quickshell/polkit/Polkit.qml
+@@ -11,6 +11,8 @@ Scope {
+     id: polkitScope
+ 
+     Dim {
++        id: backdrop
++        excludedScreen: polkitWindow.screen
+         active: PolkitService.isActive
+         opacity: 0.55
+         blockInput: true
+@@ -24,6 +26,8 @@ Scope {
+         property var _resolvedScreen: null
+ 
+         WlrLayershell.namespace: "serpantinum-polkit"
++        // A separate overlay can map above the prompt and intercept clicks.
++        color: Qt.rgba(0, 0, 0, backdrop.opacity)
+         screen: _resolvedScreen
+         overlayOpen: PolkitService.isActive
+         visible: PolkitService.isActive
+diff --git a/official/src/quickshell/singletons/system/Compositor.qml b/build/src/quickshell/singletons/system/Compositor.qml
+index e89341b..5895657 100644
+--- a/official/src/quickshell/singletons/system/Compositor.qml
++++ b/build/src/quickshell/singletons/system/Compositor.qml
+@@ -1,6 +1,7 @@
+ pragma Singleton
+ import QtQuick
+ import Quickshell
++import Quickshell.Io
+ import Quickshell.Wayland
+ import Quickshell.Hyprland
+ import "../../"
+@@ -18,6 +19,28 @@ Item {
+         return "unknown";
+     }
+ 
++    readonly property bool lowLoadAvailable: name === "hyprland" && lowLoadFlag.path !== ""
++    readonly property bool lowLoadActive: lowLoadFlag.enabled
++
++    FileView {
++        id: lowLoadFlag
++        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || ""
++        readonly property string signature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
++        property bool enabled: false
++        path: runtime && signature ? runtime + "/hypr/" + signature + "/low-load" : ""
++        watchChanges: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: enabled = text().trim() === "on"
++        onLoadFailed: enabled = false
++    }
++
++    function toggleLowLoad() {
++        if (root.lowLoadAvailable) {
++            Quickshell.execDetached(["hyprctl", "eval", "require('serpantinum/low-load')(true)"]);
++        }
++    }
++
+     readonly property int interactiveKeyboardFocus: name === "mango" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+     readonly property bool requiresBottomExclusionLayer: name === "mango"
+     readonly property bool supportsPerMonitorWorkspaceNumbering: name === "hyprland"
+diff --git a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
+index 6b2f2d8..e5b6987 100644
+--- a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml
++++ b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
+@@ -1,4 +1,5 @@
+ import QtQuick
++import QtQuick.Controls as Controls
+ import QtQuick.Layouts
+ import Quickshell
+ import "../"
+@@ -234,6 +235,25 @@ Item {
+             }
+         }
+ 
++        QuickActionBtn {
++            actionId: "low-load"
++            visible: Compositor.lowLoadAvailable
++            activeColor: ThemeBackend.green
++            isActive: Compositor.lowLoadActive
++            iconText: "󰊴"
++            Accessible.role: Accessible.CheckBox
++            Accessible.name: I18n.t("syspanel.low_load", "Low load") + " (Super+G)"
++            Accessible.checked: isActive
++            Accessible.onPressAction: leftClicked()
++            Controls.ToolTip.visible: isHovered && view.panel.visible
++            Controls.ToolTip.delay: 450
++            Controls.ToolTip.text: Accessible.name
++            onLeftClicked: {
++                Sounds.playSfx("system/quick_click.wav");
++                Compositor.toggleLowLoad();
++            }
++        }
++
+         QuickActionBtn {
+             actionId: "wifi"
+             festiveBulbColor: Festive.blue

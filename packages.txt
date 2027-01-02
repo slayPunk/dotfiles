@@ -7,6 +7,7 @@ python
 python-jeepney
 python-websockets
 qt6-websockets
+qt6-imageformats
 lm_sensors
 git
 patch

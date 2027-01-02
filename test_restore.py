@@ -29,15 +29,15 @@ class RestoreTest(unittest.TestCase):
         tree = install / 'versions/staging'
         (tree / 'src').mkdir(parents=True)
         (tree / 'src/example').write_text('test')
-        (tree / 'version.txt').write_text('2.7.4\n')
+        (tree / 'version.txt').write_text('2.8.4\n')
         files = release.snapshot(tree, None, ())
         for name in ('serpantinum', 'serpantinumd'):
             files['bin/' + name] = dict(sha256=hashlib.sha256(b'').hexdigest(), mode='755', size=0)
         build = release.digest(files)[:40]
-        (tree / '.manifest.json').write_text(json.dumps(dict(name='serpantinum', version='2.7.4', commit=build, files=files)))
-        self.live = tree.rename(tree.with_name('2.7.4-' + build[:12]))
+        (tree / '.manifest.json').write_text(json.dumps(dict(name='serpantinum', version='2.8.4', commit=build, files=files)))
+        self.live = tree.rename(tree.with_name('2.8.4-' + build[:12]))
         (install / 'current').symlink_to(self.live.relative_to(install))
-        (self.profile / 'source.json').write_text(json.dumps(dict(version='2.7.4', build=build, libexec_sha256={})))
+        (self.profile / 'source.json').write_text(json.dumps(dict(version='2.8.4', build=build, libexec_sha256={})))
         (self.live / 'bin').mkdir()
         (self.home / '.local/bin').mkdir()
         for name in ('serpantinum', 'serpantinumd'):

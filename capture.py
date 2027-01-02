@@ -9,7 +9,7 @@ import tempfile
 
 HOME = Path.home().resolve()
 REPO = Path(__file__).resolve().parent
-PROFILE = REPO / 'profiles/serpantinum-2.7.4'
+PROFILE = REPO / 'profiles/serpantinum-2.8.4'
 STATE = HOME / '.local/state/desktop-config'
 COLORS = '.config/hypr/matugen-colors.conf'
 OVERRIDES = '.config/hypr/serpantinum/window-overrides.lua'

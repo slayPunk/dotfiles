@@ -1,0 +1,58 @@
+--- a/src/exclude.h
++++ b/src/exclude.h
+@@ -2,6 +2,7 @@
+ 
+ #include <cctype>
+ #include <string>
++#include <string_view>
+ 
+ namespace sa {
+ 
+@@ -34,4 +35,8 @@
+     return isVoiceApp(appName) || isVoiceApp(binary) || isCallRole(role);
+ }
+ 
++inline bool shouldEqualize(const char* appName, const char* binary, const char* role) {
++    return binary && std::string_view(binary) == "spotify" && !isExcludedStream(appName, binary, role);
++}
++
+ }
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -738,8 +738,8 @@
+         const char* name = spa_dict_lookup(props, PW_KEY_NODE_NAME);
+         if (name && std::strcmp(name, kOutputName) == 0) return false;
+         if (spa_dict_lookup(props, PW_KEY_NODE_LINK_GROUP)) return false;
+-        if (sa::isExcludedStream(spa_dict_lookup(props, PW_KEY_APP_NAME), spa_dict_lookup(props, PW_KEY_APP_PROCESS_BINARY),
+-                                 spa_dict_lookup(props, PW_KEY_MEDIA_ROLE)))
++        if (!sa::shouldEqualize(spa_dict_lookup(props, PW_KEY_APP_NAME), spa_dict_lookup(props, PW_KEY_APP_PROCESS_BINARY),
++                                spa_dict_lookup(props, PW_KEY_MEDIA_ROLE)))
+             return false;
+         for (const char* key : {kTargetObjectKey, kTargetNodeKey, "node.target"}) {
+             const char* target = spa_dict_lookup(props, key);
+--- a/test/exclude_test.cpp
++++ b/test/exclude_test.cpp
+@@ -4,6 +4,23 @@
+ #include "../src/exclude.h"
+ 
+ int main() {
++    assert(sa::shouldEqualize("Spotify", "spotify", "Music"));
++    assert(sa::shouldEqualize(nullptr, "spotify", nullptr));
++    assert(!sa::shouldEqualize("Spotify", nullptr, nullptr));
++    assert(!sa::shouldEqualize("Spotify", "", nullptr));
++    assert(!sa::shouldEqualize("Spotify", "spotify", "Communication"));
++    assert(!sa::shouldEqualize("Spotify", "zen-bin", "Music"));
++    assert(!sa::shouldEqualize("Spotify", "spotify-helper", nullptr));
++    assert(!sa::shouldEqualize("Spotify Web", nullptr, nullptr));
++    assert(!sa::shouldEqualize("Zen", "zen-bin", "Movie"));
++    assert(!sa::shouldEqualize("Firefox", "firefox", nullptr));
++    assert(!sa::shouldEqualize("Chromium", "chrome", nullptr));
++    assert(!sa::shouldEqualize("VLC", "vlc", nullptr));
++    assert(!sa::shouldEqualize("mpv", "mpv", nullptr));
++    assert(!sa::shouldEqualize("Game", "wine", "Game"));
++    assert(!sa::shouldEqualize(nullptr, nullptr, nullptr));
++    assert(!sa::shouldEqualize("", "", ""));
++
+     assert(sa::isExcludedStream("Discord", "Discord", nullptr));
+     assert(sa::isExcludedStream(nullptr, "DiscordPTB", nullptr));
+     assert(sa::isExcludedStream("Discord Canary", nullptr, nullptr));

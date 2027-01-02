@@ -1,12 +1,12 @@
 {
   "version": "2.7.4",
   "upstream": "1ef8f80b86c7c11413aaea291e3cceaefe6d51bf",
-  "build": "051151d0cc4c4d43742fe721e8a2308f639e9e27",
+  "build": "6d61edcbafc9baf9ef2360fcaa6497b1064ab440",
   "upstream_src_sha256": "1f1156d65a9f91af36cbdae14b7f98e526f2dda8341be5a8dea0f6c13bf3119d",
   "changes": {
-    "src/assets/languages/en.json": "c9beabc5d26b48fc849b3170a90644de3790ca3ef3463dcb721b0e3d15149e72",
-    "src/assets/languages/ru.json": "92d7711a314ef8f6f44f97a505340ec5f6f2b1228b5273b553abdbdd1f1c8ff5",
-    "src/quickshell/Shell.qml": "d9943b64f31d2622ac418f87af950b448831029f9c94c8aa57f3a17181aa663d",
+    "src/assets/languages/en.json": "3aa740a871ba0a6616874e7ea91e92f76e6c02d4e14e352a9c6ae54d874aea3f",
+    "src/assets/languages/ru.json": "aafe62e2dc6abf132c8943f2cca2ab22712162082a8620435813cd769d5a9035",
+    "src/quickshell/Shell.qml": "4cc9c5ff25b23116974ca3e0b8b4b678abdd1929517a7124ab9338e8675dfd5a",
     "src/quickshell/bar/BarModuleRegistry.qml": "30773903c28750db0e8a1f5ceecb0e162c332700f6a8e069fda071f80911f0cf",
     "src/quickshell/bar/faces/left/ActionsFace.qml": "4c48d8f9f40d13d4470ad4232868242d97ec6e96e870537b8b36d1f15b4e4f62",
     "src/quickshell/guide/GuidePopup.qml": "f3b383e47ac436213cadd52e667b042dfab9ae1a20c5f09c769a4a0a7f573fb4",
@@ -34,7 +34,11 @@
     "src/scripts/power-profile.py": "217f17fe84956004950d3833a95c7a617071d9e5e6dc7c1c2e0fdc9f468c3971",
     "src/scripts/window-settings.py": "eb7c8cfbce69639a49fb043dfd474d2c1b824078e42644511d41fe31d355a300",
     "src/quickshell/reusables/media/Visualizer.qml": "62ddb03e64620a066006cd3a3b91d71df7f22ea6e52d41c609c235b58f9f3803",
-    "src/quickshell/singletons/audio/Lyrics.qml": "48c602b260d06631a1b0d96b3e700ba815f182c6f2ff47aa7118b8da56e0f48c"
+    "src/quickshell/singletons/audio/Lyrics.qml": "48c602b260d06631a1b0d96b3e700ba815f182c6f2ff47aa7118b8da56e0f48c",
+    "src/quickshell/Dim.qml": "7083673d8642091adf491a083d6a035e9ab1295503744039ada91e3e913c9a4a",
+    "src/quickshell/polkit/Polkit.qml": "c7547708518eda35c9934dff6740a109b22f1a5f657f6aade0e86188b8ea8063",
+    "src/quickshell/singletons/system/Compositor.qml": "d5e58b88941b1262073a09b8c8ef956f44ce669ef3e6992ea952d19438ed84b3",
+    "src/quickshell/syspanel/SystemPanelQuickActions.qml": "5f8fdacf52af384443560f4852b3fcc60de26523ee590eaa624d19cee052d7f5"
   },
   "libexec_sha256": {
     "serpantinum-core": "27c5d183a3102049e1d6b5bddf4524b71a2326c6d80f47abb0f4eaac05b27212",
