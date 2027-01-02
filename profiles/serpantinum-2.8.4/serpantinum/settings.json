@@ -146,7 +146,7 @@
   },
   "launcher": {
     "position": "bottom",
-    "width": 600,
+    "width": 760,
     "itemCount": 10,
     "smartRanking": true,
     "appLayout": "grid",

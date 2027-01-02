@@ -107,19 +107,8 @@ def active_application():
         return ''
 
 
-def auto_profile(app, streams):
-    if re.search(r'steam_app_\d+|steam_app_\w+|\b(wine|gamescope|osu!|osu-lazer|war thunder|stalker)\b', app):
-        return 'game'
-    if re.search(r'discord|vesktop|zoom|teams|mumble|skype|element', app):
-        return 'voice'
-    if re.search(r'spotify|audacious|vlc|mpv|strawberry|rhythmbox|music', app):
-        return 'music'
-    roles = {s['properties'].get('media.role', '').lower() for s in streams if not s.get('corked', False)}
-    if roles & {'game'}:
-        return 'game'
-    if roles & {'phone', 'communication'}:
-        return 'voice'
-    return 'music' if roles & {'music', 'video', 'movie'} else 'flat'
+def auto_profile(streams):
+    return 'music' if any(is_spotify_stream(s) and not s.get('corked', False) for s in streams) else 'flat'
 
 
 def safe_move(s, sink):
@@ -146,6 +135,17 @@ def safe_move(s, sink):
     return True
 
 
+def is_spotify_stream(stream):
+    props = stream.get('properties', {})
+    def normalized(value):
+        return ''.join(c for c in str(value).casefold() if c.isascii() and c.isalnum())
+    allowed = {'spotify', 'comspotifyclient'}
+    role = normalized(props.get('media.role', ''))
+    return role not in {'communication', 'phone'} and (
+        normalized(props.get('application.name', '')) in allowed or
+        normalized(Path(str(props.get('application.process.binary', ''))).name) in allowed)
+
+
 def route(state, profile, default, sinks, streams, dsp):
     names = {s['name']: s for s in sinks}
     target, virtual = names.get(default), names.get(VIRTUAL)
@@ -160,6 +160,18 @@ def route(state, profile, default, sinks, streams, dsp):
             if s and virtual and s['sink'] != virtual['index']:
                 excluded.add(serial)
             managed.pop(serial)
+    # Spotify alone may use the native equalizer. Manual Audio Hub PEQ routing stays independent.
+    eq_ids = {node['index'] for node in sinks if node['name'] == VIRTUAL}
+    for serial, stream in current.items():
+        if is_spotify_stream(stream):
+            continue
+        excluded.add(serial)
+        managed.pop(serial, None)
+        if target and target['index'] not in eq_ids and stream['sink'] in eq_ids:
+            try:
+                safe_move(stream, target)
+            except RuntimeError as err:
+                state['routing_warning'] = str(err)
     state['excluded'] = sorted(excluded)
     if profile == 'flat':
         if target and default != VIRTUAL:
@@ -224,9 +236,8 @@ def save(state):
 def reconcile(state, force=False):
     default, sinks, streams = snapshot()
     device = select_device(default, sinks)
-    app = active_application()
     if state['auto']:
-        candidate = auto_profile(app, streams)
+        candidate = auto_profile(streams)
         if force or (candidate == state.get('candidate') and time.monotonic() - state.get('candidate_since', 0) >= 2):
             if state['profile'] != candidate:
                 state['profile'] = candidate

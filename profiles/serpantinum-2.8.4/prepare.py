@@ -30,6 +30,16 @@ with tempfile.TemporaryDirectory() as work:
     cmd = ['git', '--no-pager', 'apply', '-p2', str(profile / 'serpantinum.patch')]
     subprocess.run(cmd + ['--check'], cwd=stage, check=True)
     subprocess.run(cmd, cwd=stage, check=True)
+    if metadata.get('daemon_changes'):
+        shutil.copytree(release / 'bin', stage / 'bin', symlinks=True)
+        daemon_cmd = ['git', '--no-pager', 'apply', '-p2', str(profile / 'serpantinum-daemon.patch')]
+        subprocess.run(daemon_cmd + ['--check'], cwd=stage, check=True)
+        subprocess.run(daemon_cmd, cwd=stage, check=True)
+        for filename, expected in metadata['daemon_changes'].items():
+            file = stage / filename
+            if version == metadata['version'] and hashlib.sha256(file.read_bytes()).hexdigest() != expected:
+                raise SystemExit(f'Unexpected patched daemon: {filename}')
+            subprocess.run(['bash', '-n', str(file)], check=True)
     for filename, digest in metadata['changes'].items():
         file = stage / filename
         if version == metadata['version'] and hashlib.sha256(file.read_bytes()).hexdigest() != digest:
@@ -43,6 +53,8 @@ with tempfile.TemporaryDirectory() as work:
     if args.output is not None:
         args.output.mkdir()
         shutil.copytree(stage / 'src', args.output / 'src', symlinks=True)
+        if (stage / 'bin').exists():
+            shutil.copytree(stage / 'bin', args.output / 'bin', symlinks=True)
         shutil.copy2(release / 'version.txt', args.output / 'version.txt')
     print(f'Patch and syntax checks passed for {version}. No installed files changed.')
     if version != metadata['version']:

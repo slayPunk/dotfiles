@@ -1,0 +1,76 @@
+diff --git a/src/exclude.h b/src/exclude.h
+index 2365328..93292e5 100644
+--- a/src/exclude.h
++++ b/src/exclude.h
+@@ -13,25 +13,18 @@ inline std::string normalizeName(const char* value) {
+     return out;
+ }
+ 
+-inline bool isVoiceApp(const char* value) {
+-    static const char* const kApps[] = {
+-        "discord",  "discordptb", "discordcanary", "vesktop",           "equibop",         "legcord", "armcord",
+-        "webcord",  "zoom",       "teamsforlinux", "webrtcvoiceengine", "zoomvoiceengine",
+-    };
+-    const std::string name = normalizeName(value);
+-    if (name.empty()) return false;
+-    for (const char* app : kApps)
+-        if (name == app) return true;
+-    return false;
+-}
+-
+ inline bool isCallRole(const char* role) {
+     const std::string r = normalizeName(role);
+     return r == "communication" || r == "phone";
+ }
+ 
++inline bool isSpotifyApp(const char* value) {
++    const std::string name = normalizeName(value);
++    return name == "spotify" || name == "comspotifyclient";
++}
++
+ inline bool isExcludedStream(const char* appName, const char* binary, const char* role) {
+-    return isVoiceApp(appName) || isVoiceApp(binary) || isCallRole(role);
++    return isCallRole(role) || !(isSpotifyApp(appName) || isSpotifyApp(binary));
+ }
+ 
+ }
+diff --git a/test/exclude_test.cpp b/test/exclude_test.cpp
+index 6d1465d..518edec 100644
+--- a/test/exclude_test.cpp
++++ b/test/exclude_test.cpp
+@@ -18,16 +18,27 @@ int main() {
+     assert(sa::isExcludedStream("GNOME Calls", "gnome-calls", "Communication"));
+     assert(sa::isExcludedStream("softphone", nullptr, "phone"));
+ 
+-    assert(!sa::isExcludedStream("Firefox", "firefox", nullptr));
+-    assert(!sa::isExcludedStream("Chromium", "chrome", nullptr));
+-    assert(!sa::isExcludedStream("Telegram Desktop", "telegram-desktop", "Game"));
++    assert(sa::isExcludedStream("Mozilla zen", "zen-bin", nullptr));
++    assert(sa::isExcludedStream("Zen", nullptr, "Music"));
++    assert(sa::isExcludedStream(nullptr, "zen-bin", nullptr));
++    assert(sa::isExcludedStream(nullptr, "zen-browser", nullptr));
++    assert(sa::isExcludedStream("Zenith", "zenith", nullptr));
++    assert(sa::isExcludedStream("Firefox", "firefox", nullptr));
++    assert(sa::isExcludedStream("Chromium", "chrome", nullptr));
++    assert(sa::isExcludedStream("Telegram Desktop", "telegram-desktop", "Game"));
+     assert(!sa::isExcludedStream("Spotify", "spotify", "Music"));
+-    assert(!sa::isExcludedStream("OBS", "obs", nullptr));
+-    assert(!sa::isExcludedStream("discord-rpc-bridge", nullptr, nullptr));
+-    assert(!sa::isExcludedStream("electron", "electron", nullptr));
+-    assert(!sa::isExcludedStream(nullptr, nullptr, nullptr));
+-    assert(!sa::isExcludedStream("", "", ""));
++    assert(sa::isExcludedStream("OBS", "obs", nullptr));
++    assert(sa::isExcludedStream("discord-rpc-bridge", nullptr, nullptr));
++    assert(sa::isExcludedStream("electron", "electron", nullptr));
++    assert(sa::isExcludedStream(nullptr, nullptr, nullptr));
++    assert(sa::isExcludedStream("", "", ""));
+ 
++    assert(!sa::isExcludedStream("Spotify", nullptr, "Music"));
++    assert(!sa::isExcludedStream(nullptr, "spotify", nullptr));
++    assert(!sa::isExcludedStream("com.spotify.Client", nullptr, nullptr));
++    assert(sa::isExcludedStream("Spotify", nullptr, "phone"));
++    assert(sa::isExcludedStream("Spotify Web Player", "zen-bin", nullptr));
++    assert(sa::isExcludedStream("Spotify helper", "electron", nullptr));
+     std::printf("exclude ok\n");
+     return 0;
+ }

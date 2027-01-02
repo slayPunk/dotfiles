@@ -1,0 +1,36 @@
+diff --git a/official/bin/serpantinum b/build/bin/serpantinum
+index 2039341..53e38ba 100755
+--- a/official/bin/serpantinum
++++ b/build/bin/serpantinum
+@@ -70,7 +70,7 @@ ensure_daemon() {
+ 
+     if [ -z "$pid" ] || ! is_alive "$pid"; then
+         [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
+-        "$BIN_DIR/serpantinumd" start > /dev/null 2>&1 &
++        setsid "$BIN_DIR/serpantinumd" start </dev/null >/dev/null 2>&1 &
+ 
+         local count=0
+         while [ "$count" -lt 15 ]; do
+diff --git a/official/bin/serpantinumd b/build/bin/serpantinumd
+index d5556d6..d4c6b64 100755
+--- a/official/bin/serpantinumd
++++ b/build/bin/serpantinumd
+@@ -474,6 +474,18 @@ if [ "$COMMAND" == "start" ]; then
+         QS_PID=$!
+     }
+ 
++    # Recover detached children left by a crashed supervisor, under the daemon lock.
++    for orphan in $(pgrep -u "$(id -u)" -x quickshell 2>/dev/null); do
++        [ "$(ps -o ppid= -p "$orphan" 2>/dev/null | tr -d ' ')" = 1 ] || continue
++        while IFS= read -r -d '' arg; do
++            case "$arg" in
++                "$MAIN_QML"|"$BASE_DIR"/versions/*/src/quickshell/Shell.qml)
++                    terminate_and_wait "$orphan" 2
++                    break
++                    ;;
++            esac
++        done < "/proc/$orphan/cmdline" 2>/dev/null
++    done
+     launch_shell
+ 
+     SWEEP_PID=""

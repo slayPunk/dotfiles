@@ -1,5 +1,5 @@
 diff --git a/official/src/assets/languages/en.json b/build/src/assets/languages/en.json
-index ada6d06..178195b 100644
+index ada6d06..7990fd5 100644
 --- a/official/src/assets/languages/en.json
 +++ b/build/src/assets/languages/en.json
 @@ -54,7 +54,9 @@
@@ -23,7 +23,40 @@ index ada6d06..178195b 100644
          },
          "style": {
            "title": "Style",
-@@ -2296,7 +2299,10 @@
+@@ -2281,6 +2284,32 @@
+     "hold_to_start": "Hold to get started"
+   },
+   "syspanel": {
++    "center": {
++      "title": "Control center",
++      "controls": "Controls",
++      "quick": "Quick settings",
++      "media": "Sound and display",
++      "energy": "Power profile",
++      "hardware": "Hardware",
++      "profile_low-power": "Eco",
++      "profile_quiet": "Quiet",
++      "profile_balanced": "Balanced",
++      "profile_balanced-performance": "Performance",
++      "profile_performance": "Turbo"
++    },
++    "quick": {
++      "nightlight": "Night light",
++      "caffeine": "Stay awake",
++      "game": "Game mode",
++      "wifi": "Wi-Fi",
++      "bluetooth": "Bluetooth",
++      "airplane": "Airplane",
++      "lock": "Lock",
++      "sleep": "Sleep",
++      "hibernate": "Hibernate",
++      "reboot": "Restart",
++      "poweroff": "Power off"
++    },
+     "user": {
+       "default_name": "User",
+       "default_os": "Linux",
+@@ -2296,7 +2325,10 @@
      "profiles": {
        "performance": "Performance",
        "balanced": "Balanced",
@@ -35,7 +68,7 @@ index ada6d06..178195b 100644
      },
      "battery": {
        "fully_charged": "Fully charged",
-@@ -2312,6 +2318,11 @@
+@@ -2312,6 +2344,11 @@
        "system_name": "System",
        "hibernate_error_title": "Hibernation unavailable",
        "hibernate_error_body": "Hibernation is unavailable on this system. Please check your swap configuration."
@@ -47,7 +80,7 @@ index ada6d06..178195b 100644
      }
    },
    "volumepopup": {
-@@ -3521,5 +3532,178 @@
+@@ -3521,5 +3558,178 @@
        "partFailed": "{file} failed to load: {error}",
        "programMissing": "{name} is not installed"
      }
@@ -229,7 +262,7 @@ index ada6d06..178195b 100644
 diff --git a/official/src/assets/languages/ru.json b/build/src/assets/languages/ru.json
 old mode 100755
 new mode 100644
-index cde1a88..d87a274
+index cde1a88..7907fa1
 --- a/official/src/assets/languages/ru.json
 +++ b/build/src/assets/languages/ru.json
 @@ -54,7 +54,9 @@
@@ -253,7 +286,40 @@ index cde1a88..d87a274
          },
          "style": {
            "title": "Стиль",
-@@ -2297,7 +2300,10 @@
+@@ -2282,6 +2285,32 @@
+     "hold_to_start": "Удерживайте, чтобы начать"
+   },
+   "syspanel": {
++    "center": {
++      "title": "Центр управления",
++      "controls": "Управление",
++      "quick": "Быстрые настройки",
++      "media": "Звук и экран",
++      "energy": "Режим питания",
++      "hardware": "Состояние системы",
++      "profile_low-power": "Эко",
++      "profile_quiet": "Тишина",
++      "profile_balanced": "Баланс",
++      "profile_balanced-performance": "Мощность",
++      "profile_performance": "Турбо"
++    },
++    "quick": {
++      "nightlight": "Ночной свет",
++      "caffeine": "Без сна",
++      "game": "Игровой режим",
++      "wifi": "Wi-Fi",
++      "bluetooth": "Bluetooth",
++      "airplane": "Авиарежим",
++      "lock": "Блокировка",
++      "sleep": "Сон",
++      "hibernate": "Гиберн.",
++      "reboot": "Перезапуск",
++      "poweroff": "Выключить"
++    },
+     "user": {
+       "default_name": "Пользователь",
+       "default_os": "Linux",
+@@ -2297,7 +2326,10 @@
      "profiles": {
        "performance": "Производительность",
        "balanced": "Баланс",
@@ -265,7 +331,7 @@ index cde1a88..d87a274
      },
      "battery": {
        "fully_charged": "Полностью заряжено",
-@@ -2313,6 +2319,11 @@
+@@ -2313,6 +2345,11 @@
        "system_name": "Система",
        "hibernate_error_title": "Гибернация недоступна",
        "hibernate_error_body": "Гибернация недоступна на этой системе. Проверьте настройки swap."
@@ -277,7 +343,7 @@ index cde1a88..d87a274
      }
    },
    "volumepopup": {
-@@ -3522,5 +3533,178 @@
+@@ -3522,5 +3559,178 @@
        "partFailed": "Не удалось загрузить {file}: {error}",
        "programMissing": "{name} не установлен"
      }
@@ -478,6 +544,47 @@ index 3ffc7e8..3c8999b 100644
      Main {}
      Bar {}
      Lock {}
+diff --git a/official/src/quickshell/WindowRegistry.js b/build/src/quickshell/WindowRegistry.js
+index 409a1b8..c91ef3a 100644
+--- a/official/src/quickshell/WindowRegistry.js
++++ b/build/src/quickshell/WindowRegistry.js
+@@ -114,17 +114,17 @@ var SURFACES = {
+         aliases: ["syspanel"],
+         host: "master",
+         comp: "syspanel/SystemPanel.qml",
+-        barRelative: false,
++        barRelative: true,
+         draggable: false,
+         preservePosition: false,
+         exclusiveGroup: "popover",
+-        w: 500,
+-        h: "fill",
++        w: 540,
++        h: 850,
+         pos: {
+-            "top": { anchor: "right" },
+-            "bottom": { anchor: "right" },
+-            "left": { anchor: "right" },
+-            "right": { anchor: "left" }
++            "top": { anchor: "top-right", mr: 12, mt: 52 },
++            "bottom": { anchor: "bottom-right", mr: 12, mb: 52 },
++            "left": { anchor: "right", mr: 12 },
++            "right": { anchor: "left", ml: 12 }
+         }
+     },
+     "hidden": {
+@@ -353,6 +353,11 @@ function getLayout(name, mx, my, mw, mh, userScale, barPosition) {
+     let p = t.pos[barPosition] || t.pos["top"];
+     let finalW = t.w === "fill" ? mw : s(t.w, scale);
+     let finalH = t.h === "fill" ? mh : s(t.h, scale);
++    // The control center is a compact scrollable popover, including on smaller screens.
++    if (t.id === "system") {
++        finalW = Math.min(finalW, Math.max(1, mw - s(24, scale)));
++        finalH = Math.min(finalH, Math.max(1, mh - s(68, scale)));
++    }
+ 
+     let rx = 0;
+     let ry = 0;
 diff --git a/official/src/quickshell/bar/BarModuleRegistry.qml b/build/src/quickshell/bar/BarModuleRegistry.qml
 index 6001fb5..1a0eed9 100644
 --- a/official/src/quickshell/bar/BarModuleRegistry.qml
@@ -519,6 +626,28 @@ index e847806..518fdfd 100644
                      else if (itemId.indexOf("p:") === 0) PluginManager.runMenuItem(itemId);
                  }
              }
+diff --git a/official/src/quickshell/bar/faces/vol/VolFace.qml b/build/src/quickshell/bar/faces/vol/VolFace.qml
+index 24b2b15..c4ef1a0 100644
+--- a/official/src/quickshell/bar/faces/vol/VolFace.qml
++++ b/build/src/quickshell/bar/faces/vol/VolFace.qml
+@@ -50,7 +50,7 @@ BarPillFaceBase {
+         resetInterval: 200
+         onStepped: delta => {
+             if (root.isPreview || !root.audioNode) return;
+-            let newVol = Math.max(0, Math.min(100, root.sysVolume + (delta * 5)));
++            let newVol = Math.max(0, Math.min(root.isInput ? 100 : 150, root.sysVolume + (delta * 5)));
+             Audio.setVolume(root.audioNode, newVol);
+         }
+     }
+@@ -187,7 +187,7 @@ BarPillFaceBase {
+             readonly property bool hovered: circleMouse.containsMouse
+             readonly property color ringColor: root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0
+ 
+-            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / 100)) : 0
++            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / (root.isInput ? 100 : 150))) : 0
+             Behavior on animValue { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
+ 
+             width: circleRow.implicitWidth
 diff --git a/official/src/quickshell/guide/GuidePopup.qml b/build/src/quickshell/guide/GuidePopup.qml
 index 9c1f895..7d10be2 100644
 --- a/official/src/quickshell/guide/GuidePopup.qml
@@ -1318,6 +1447,373 @@ index 0000000..0703e7d
 @@ -0,0 +1,2 @@
 +WindowsTab 1.0 WindowsTab.qml
 +WindowOption 1.0 WindowOption.qml
+diff --git a/build/src/quickshell/launcher/AppFolders.js b/build/src/quickshell/launcher/AppFolders.js
+new file mode 100644
+index 0000000..fcef899
+--- /dev/null
++++ b/build/src/quickshell/launcher/AppFolders.js
+@@ -0,0 +1,41 @@
++.pragma library
++
++// Freedesktop categories, in priority order (several apps advertise multiple categories).
++var groups = [
++    { id: "internet", ru: "Интернет", en: "Internet", icon: "󰖟", cats: ["Network", "WebBrowser", "Email", "InstantMessaging"] },
++    { id: "games", ru: "Игры", en: "Games", icon: "󰊖", cats: ["Game"] },
++    { id: "media", ru: "Медиа", en: "Media", icon: "󰎆", cats: ["AudioVideo", "Audio", "Video"] },
++    { id: "dev", ru: "Разработка", en: "Development", icon: "󰅨", cats: ["Development", "IDE"] },
++    { id: "office", ru: "Документы", en: "Office", icon: "󰈙", cats: ["Office"] },
++    { id: "graphics", ru: "Графика", en: "Graphics", icon: "󰏘", cats: ["Graphics"] },
++    { id: "system", ru: "Система", en: "System", icon: "󰒓", cats: ["Settings", "System", "Utility"] },
++    { id: "other", ru: "Прочее", en: "Other", icon: "󰀻", cats: [] }
++];
++var priority = ["games", "dev", "graphics", "media", "office", "internet", "system"];
++
++function classify(categories, kind) {
++    if (kind === "widget") return "system";
++    var cats = Array.from(categories || []);
++    for (var i = 0; i < priority.length; ++i) {
++        var g = groups.find(x => x.id === priority[i]);
++        if (g.cats.some(x => cats.includes(x))) return g.id;
++    }
++    return "other";
++}
++
++function title(id, lang) {
++    var g = groups.find(x => x.id === id);
++    return g ? (String(lang).toLowerCase().startsWith("ru") ? g.ru : g.en) : "";
++}
++
++function folders(apps, lang) {
++    var counts = {};
++    for (var i = 0; i < apps.length; ++i) {
++        var id = apps[i].folder || "other";
++        counts[id] = (counts[id] || 0) + 1;
++    }
++    return groups.filter(g => counts[g.id] > 0).map(g => ({
++        kind: "folder", payload: g.id, name: title(g.id, lang),
++        description: String(counts[g.id]), icon: "", fontIcon: g.icon, score: 0
++    }));
++}
+diff --git a/official/src/quickshell/launcher/Launcher.qml b/build/src/quickshell/launcher/Launcher.qml
+index e384926..2e4420b 100644
+--- a/official/src/quickshell/launcher/Launcher.qml
++++ b/build/src/quickshell/launcher/Launcher.qml
+@@ -12,6 +12,7 @@ import "../bar/faces/christmas"
+ import "../WindowRegistry.js" as WindowRegistry
+ import "."
+ import "./SearchProviders.js" as SearchProviders
++import "./AppFolders.js" as AppFolders
+ 
+ ShellOverlayWindow {
+     id: launcherWindow
+@@ -28,7 +29,7 @@ ShellOverlayWindow {
+     maxFocusRetries: 4
+ 
+     onOutsideClicked: closeLauncher()
+-    onEscapeDismissed: closeLauncher()
++    onEscapeDismissed: dismissFolderOrLauncher()
+ 
+     function closeLauncher() {
+         LauncherController.hide();
+@@ -52,6 +53,17 @@ ShellOverlayWindow {
+     property real introItems: 0.0
+     property int currentTabIndex: 0
+     property int selectedAppIndex: 0
++    property string activeFolder: ""
++    function dismissFolderOrLauncher() {
++        if (currentTabIndex === 0 && activeFolder !== "") {
++            activeFolder = "";
++            searchInput.clear();
++            executeFilter("");
++            grabInputFocus();
++        } else {
++            closeLauncher();
++        }
++    }
+     property int selectedEmojiIndex: 0
+ 
+     readonly property var builtinTabs: [
+@@ -99,6 +111,7 @@ ShellOverlayWindow {
+     }
+ 
+     onCurrentTabIndexChanged: {
++        activeFolder = "";
+         currentTabId = tabs[currentTabIndex].id;
+         if (tabSwitch.currentIndex !== currentTabIndex) {
+             tabSwitch.currentIndex = currentTabIndex;
+@@ -289,7 +302,7 @@ ShellOverlayWindow {
+     property int gridColumns: (rawLauncherSettings && rawLauncherSettings.gridColumns !== undefined && !isNaN(rawLauncherSettings.gridColumns) && rawLauncherSettings.gridColumns > 0) ? rawLauncherSettings.gridColumns : 5
+     property bool specialQuery: false
+     readonly property bool appGridActive: appLayout === "grid" && currentTabIndex === 0 && !specialQuery
+-    readonly property real appGridCellHeight: gridShowNames ? s(80) : s(60)
++    readonly property real appGridCellHeight: gridShowNames ? s(90) : s(66)
+ 
+     onSmartRankingChanged: {
+         if (launcherWindow.isVisible) {
+@@ -334,7 +347,7 @@ ShellOverlayWindow {
+     property real collapsedCenterHeight: s(110)
+ 
+     property real targetLauncherHeight: {
+-        let headerH = s(36) + s(28) + s(8) + s(28);
++        let headerH = s(46) + s(34) + s(10) + s(36) + s(36);
+         if (currentTabIndex === 2) {
+             let totalRows = Math.ceil(emojiTargetCount / 5);
+             if (totalRows <= 0) {
+@@ -496,6 +509,7 @@ ShellOverlayWindow {
+ 
+     function applyVisibleState() {
+         if (isVisible) {
++            activeFolder = "";
+             launcherWindow.applySavedTab();
+             tabSwitch.currentIndex = launcherWindow.currentTabIndex;
+             restartItemsIntro();
+@@ -649,6 +663,7 @@ ShellOverlayWindow {
+ 
+                 arr.push({
+                     kind: "app",
++                    folder: AppFolders.classify(e.categories, "app"),
+                     payload: e.id,
+                     name: e.name,
+                     nameLower: (e.name || "").toLowerCase(),
+@@ -674,6 +689,7 @@ ShellOverlayWindow {
+             }
+             arr.push({
+                 kind: "widget",
++                folder: "system",
+                 payload: w.id,
+                 name: w.name,
+                 nameLower: (w.name || "").toLowerCase(),
+@@ -1084,8 +1100,13 @@ ShellOverlayWindow {
+             ));
+         }
+ 
++        // Folders sit above the ranked app list. Ordinary searches omit folder entries.
++        if (q.length === 0 && activeFolder === "")
++            filtered = AppFolders.folders(allApps, I18n.currentLang);
++
+         for (let i = 0; i < allApps.length; i++) {
+             let app = allApps[i];
++            if (activeFolder !== "" && !specialQuery && app.folder !== activeFolder) continue;
+             let nameLower = app.nameLower || "";
+             let descLower = app.descLower || "";
+             let termsLower = app.searchTerms || "";
+@@ -1149,6 +1170,12 @@ ShellOverlayWindow {
+         if (!item || item.kind === "hint") return;
+ 
+         switch (item.kind) {
++        case "folder":
++            activeFolder = item.payload;
++            searchInput.clear();
++            executeFilter("");
++            grabInputFocus();
++            return;
+         case "file": {
+             let script = "p=\"$1\"\n"
+                 + "if [ -d \"$p\" ]; then\n"
+@@ -1432,11 +1459,56 @@ ShellOverlayWindow {
+                 id: contentContainer
+                 z: 2
+                 anchors.fill: parent
+-                anchors.margins: launcherWindow.s(14)
++                anchors.margins: launcherWindow.s(18)
+                 visible: width > 0 && height > 0
+                 clip: true
+ 
+-                readonly property bool isSearchAtBottom: launcherWindow.attachEdge === "bottom"
++                readonly property bool isSearchAtBottom: false
++                RowLayout {
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    height: launcherWindow.s(30)
++                    Rectangle {
++                        visible: launcherWindow.currentTabIndex === 0 && launcherWindow.activeFolder !== ""
++                        Layout.preferredWidth: launcherWindow.s(30)
++                        Layout.preferredHeight: launcherWindow.s(30)
++                        radius: ThemeBackend.borderRadius
++                        color: backMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0
++                        Text {
++                            anchors.centerIn: parent
++                            text: "󰁍"
++                            font.family: ThemeBackend.iconFont
++                            font.pixelSize: launcherWindow.s(15)
++                            color: ThemeBackend.text
++                        }
++                        MouseArea {
++                            id: backMouse
++                            anchors.fill: parent
++                            hoverEnabled: true
++                            cursorShape: Qt.PointingHandCursor
++                            onClicked: launcherWindow.dismissFolderOrLauncher()
++                        }
++                    }
++                    Text {
++                        Layout.fillWidth: true
++                        text: launcherWindow.activeFolder !== "" && launcherWindow.currentTabIndex === 0
++                            ? AppFolders.title(launcherWindow.activeFolder, I18n.currentLang)
++                            : launcherWindow.tabTitles[launcherWindow.currentTabIndex] || ""
++                        color: ThemeBackend.text
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: launcherWindow.s(19)
++                        font.weight: Font.DemiBold
++                        elide: Text.ElideRight
++                    }
++                    Text {
++                        text: launcherWindow.currentTabIndex === 2 ? emojiModel.count
++                            : launcherWindow.currentTabIndex === 0 && launcherWindow.activeFolder === "" && searchInput.text.trim() === ""
++                            ? launcherWindow.allApps.length : appModel.count
++                        color: ThemeBackend.subtext0
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: launcherWindow.s(12)
++                    }
++                }
+ 
+                 Input {
+                     id: searchInput
+@@ -1445,8 +1517,8 @@ ShellOverlayWindow {
+                     Keys.priority: Keys.BeforeItem
+                     anchors.left: parent.left
+                     anchors.right: parent.right
+-                    y: contentContainer.isSearchAtBottom ? Math.max(0, parent.height - height) : 0
+-                    height: launcherWindow.s(36)
++                    y: launcherWindow.s(36)
++                    height: launcherWindow.s(46)
+ 
+                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
+                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+@@ -1455,8 +1527,10 @@ ShellOverlayWindow {
+                     subTextColor: ThemeBackend.subtext0
+                     borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
+                     cornerRadius: ThemeBackend.borderRadius
+-                    fontPixelSize: launcherWindow.s(12)
+-                    charSpacing: 1
++                    fontPixelSize: launcherWindow.s(14)
++                    horizontalPadding: launcherWindow.s(12)
++                    leadingIcon: "󰍉"
++                    charSpacing: 0
+ 
+                     placeholderText: {
+                         let _lang = I18n.currentLang;
+@@ -1579,7 +1653,7 @@ ShellOverlayWindow {
+                         event.accepted = true;
+                     }
+                     Keys.onEscapePressed: function(event) {
+-                        closeLauncher();
++                        dismissFolderOrLauncher();
+                         event.accepted = true;
+                     }
+                 }
+@@ -1592,14 +1666,14 @@ ShellOverlayWindow {
+                     y: contentContainer.isSearchAtBottom
+                        ? (searchInput.y - height - launcherWindow.s(8))
+                        : (searchInput.y + searchInput.height + launcherWindow.s(8))
+-                    height: launcherWindow.s(28)
++                    height: launcherWindow.s(34)
+                     cornerRadius: ThemeBackend.borderRadius
+                     fontPixelSize: launcherWindow.s(11)
+                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
+                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+-                    accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
+-                    textColor: ThemeBackend.text
+-                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
++                    accentColor: Festive.decorations ? Festive.green : Qt.alpha(ThemeBackend.mauve, 0.20)
++                    textColor: ThemeBackend.subtext0
++                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.mauve
+                     options: launcherWindow.tabTitles
+                     currentIndex: launcherWindow.currentTabIndex
+                     onValueChanged: function(index, value) {
+@@ -2310,7 +2384,7 @@ ShellOverlayWindow {
+                                             anchors.fill: parent
+                                             anchors.margins: launcherWindow.s(3)
+ 
+-                                            scale: appGridMa.pressed ? 0.92 : (appGridDelegateRoot.isSelected ? 1.04 : (appGridMa.containsMouse ? 1.02 : 1.0))
++                                            scale: appGridMa.pressed ? 0.94 : 1.0
+                                             Behavior on scale {
+                                                 NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
+                                             }
+@@ -2319,8 +2393,11 @@ ShellOverlayWindow {
+                                                 anchors.fill: parent
+                                                 radius: ThemeBackend.borderRadius
+                                                 color: (appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? "transparent" : (appGridDelegateRoot.isSelected
+-                                                       ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+-                                                       : (appGridMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
++                                                       ? (Festive.decorations ? Festive.green : Qt.alpha(ThemeBackend.mauve, 0.17))
++                                                       : (appGridMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.50)
++                                                          : model.kind === "folder" ? Qt.alpha(ThemeBackend.surface0, 0.65) : "transparent"))
++                                                border.width: appGridDelegateRoot.isSelected && !appGridDelegateRoot.lensHandled ? 1 : 0
++                                                border.color: Qt.alpha(ThemeBackend.mauve, 0.65)
+ 
+                                                 Loader {
+                                                     id: appGridGlassLoader
+@@ -2350,9 +2427,18 @@ ShellOverlayWindow {
+                                                 anchors.horizontalCenter: parent.horizontalCenter
+                                                 anchors.verticalCenter: launcherWindow.gridShowNames ? undefined : parent.verticalCenter
+                                                 anchors.top: launcherWindow.gridShowNames ? parent.top : undefined
+-                                                anchors.topMargin: launcherWindow.s(8)
+-                                                width: launcherWindow.s(36)
+-                                                height: launcherWindow.s(36)
++                                                anchors.topMargin: launcherWindow.s(9)
++                                                width: launcherWindow.s(42)
++                                                height: launcherWindow.s(42)
++
++                                                Text {
++                                                    visible: model.kind === "folder"
++                                                    anchors.centerIn: parent
++                                                    text: "󰉋"
++                                                    font.family: ThemeBackend.iconFont
++                                                    font.pixelSize: launcherWindow.s(43)
++                                                    color: Qt.alpha(ThemeBackend.mauve, 0.30)
++                                                }
+ 
+                                                 Image {
+                                                     id: appGridIcon
+@@ -2383,29 +2469,41 @@ ShellOverlayWindow {
+                                                     text: (model.fontIcon && model.fontIcon !== "") ? model.fontIcon : "󰵆"
+                                                     font.family: ThemeBackend.iconFont
+                                                     font.pixelSize: launcherWindow.s(22)
+-                                                    color: appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
++                                                    color: model.kind === "folder" ? ThemeBackend.mauve : appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.text)) : ThemeBackend.subtext0
+                                                     horizontalAlignment: Text.AlignHCenter
+                                                     verticalAlignment: Text.AlignVCenter
+                                                 }
+                                             }
+ 
+                                             Text {
+-                                                visible: launcherWindow.gridShowNames
++                                                visible: model.kind === "folder"
++                                                anchors.right: parent.right
++                                                anchors.top: parent.top
++                                                anchors.margins: launcherWindow.s(6)
++                                                text: model.description
++                                                color: ThemeBackend.subtext0
++                                                font.family: ThemeBackend.fontFamily
++                                                font.pixelSize: launcherWindow.s(9)
++                                            }
++
++                                            Text {
++                                                visible: launcherWindow.gridShowNames || model.kind === "folder"
+                                                 anchors.left: parent.left
+                                                 anchors.right: parent.right
+                                                 anchors.bottom: parent.bottom
+                                                 anchors.leftMargin: launcherWindow.s(4)
+                                                 anchors.rightMargin: launcherWindow.s(4)
+-                                                anchors.bottomMargin: launcherWindow.s(6)
++                                                anchors.bottomMargin: launcherWindow.s(8)
+                                                 text: model.name
+                                                 textFormat: Text.PlainText
+                                                 font.family: ThemeBackend.fontFamily
+-                                                font.pixelSize: launcherWindow.s(10)
++                                                font.pixelSize: launcherWindow.s(11)
+                                                 font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
+-                                                color: appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
++                                                color: appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.text)) : ThemeBackend.text
+                                                 elide: Text.ElideRight
+                                                 horizontalAlignment: Text.AlignHCenter
+-                                                maximumLineCount: 1
++                                                maximumLineCount: 2
++                                                wrapMode: Text.Wrap
+ 
+                                                 Behavior on color {
+                                                     ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
 diff --git a/build/src/quickshell/overview/WorkspaceCard.qml b/build/src/quickshell/overview/WorkspaceCard.qml
 new file mode 100644
 index 0000000..589ca71
@@ -1840,6 +2336,41 @@ index 0000000..c92bfd7
 @@ -0,0 +1,2 @@
 +WorkspaceOverview 1.0 WorkspaceOverview.qml
 +WorkspaceCard 1.0 WorkspaceCard.qml
+diff --git a/official/src/quickshell/plugins/facades/MediaApi.qml b/build/src/quickshell/plugins/facades/MediaApi.qml
+index 32e051d..cd73c33 100644
+--- a/official/src/quickshell/plugins/facades/MediaApi.qml
++++ b/build/src/quickshell/plugins/facades/MediaApi.qml
+@@ -3,7 +3,7 @@ import Quickshell.Services.Mpris
+ import "../../"
+ 
+ QtObject {
+-    readonly property var players: Mpris.players ? Mpris.players.values : []
++    readonly property var players: MprisController.players
+     readonly property var active: MprisController.activePlayer
+     readonly property string title: MprisController.trackTitle
+     readonly property string artist: MprisController.trackArtist
+diff --git a/official/src/quickshell/polkit/Polkit.qml b/build/src/quickshell/polkit/Polkit.qml
+index 6ed061c..8b402e6 100644
+--- a/official/src/quickshell/polkit/Polkit.qml
++++ b/build/src/quickshell/polkit/Polkit.qml
+@@ -17,6 +17,7 @@ Scope {
+         opacity: 0.55
+         blockInput: true
+         namespace: "serpantinum-polkit-dim"
++        onClicked: PolkitService.cancel()
+     }
+ 
+     ShellOverlayWindow {
+@@ -30,7 +31,9 @@ Scope {
+         overlayOpen: PolkitService.isActive
+         visible: PolkitService.isActive
+         exclusiveKeyboardFocus: true
++        dismissOnOutsideClick: true
+         focusTarget: passwordInput
++        onOutsideClicked: PolkitService.cancel()
+         onEscapeDismissed: PolkitService.cancel()
+         onOverlayOpenChanged: {
+             if (overlayOpen) {
 diff --git a/official/src/quickshell/qmldir b/build/src/quickshell/qmldir
 index 088eb59..e5d3c1a 100644
 --- a/official/src/quickshell/qmldir
@@ -1850,6 +2381,28 @@ index 088eb59..e5d3c1a 100644
  singleton ShellRouter 1.0 singletons/widgetcontrols/ShellRouter.qml
 +
 +WorkspaceOverview 1.0 overview/WorkspaceOverview.qml
+diff --git a/official/src/quickshell/reusables/display/NotificationBox.qml b/build/src/quickshell/reusables/display/NotificationBox.qml
+index ab54f13..e334e00 100644
+--- a/official/src/quickshell/reusables/display/NotificationBox.qml
++++ b/build/src/quickshell/reusables/display/NotificationBox.qml
+@@ -189,7 +189,7 @@ Item {
+ 
+             ClickButton {
+                 id: clearBtn
+-                Layout.preferredWidth: root.s(80)
++                Layout.preferredWidth: root.rootContext ? Math.max(root.s(80), implicitWidth) : root.s(80)
+                 Layout.preferredHeight: root.s(32)
+                 horizontalPadding: root.s(10)
+                 cornerRadius: root.s(10)
+@@ -209,7 +209,7 @@ Item {
+ 
+             ClickButton {
+                 id: dndBtn
+-                Layout.preferredWidth: root.s(86)
++                Layout.preferredWidth: root.rootContext ? Math.max(root.s(86), implicitWidth) : root.s(86)
+                 Layout.preferredHeight: root.s(32)
+                 horizontalPadding: root.s(10)
+                 cornerRadius: root.s(10)
 diff --git a/official/src/quickshell/reusables/inputs/Switch.qml b/build/src/quickshell/reusables/inputs/Switch.qml
 index 2edf494..454b61e 100644
 --- a/official/src/quickshell/reusables/inputs/Switch.qml
@@ -1888,11 +2441,265 @@ index 2edf494..454b61e 100644
                          onClicked: {
                              if (!root.enabled) return;
                              if (root.currentIndex !== optionItem.index) {
+diff --git a/official/src/quickshell/reusables/media/Visualizer.qml b/build/src/quickshell/reusables/media/Visualizer.qml
+index 1240a7b..0b74a17 100644
+--- a/official/src/quickshell/reusables/media/Visualizer.qml
++++ b/build/src/quickshell/reusables/media/Visualizer.qml
+@@ -43,8 +43,9 @@ Item {
+         let srcLen = Spectrum.barCount;
+         let half = (n - 1) / 2;
+         let ring = root.continuous && root.ringRadius > 0;
+-        let map = new Array(n);
+-        for (let i = 0; i < n; i++) {
++        // A continuous ring mirrors about n/2, not (n-1)/2 like a straight spectrum.
++        let map = new Array(root.mirrored && !ring ? Math.ceil(n / 2) : n);
++        for (let i = 0; i < map.length; i++) {
+             let norm = ring ? Math.abs(i - n / 2) / (n / 2) : (root.mirrored ? (half > 0 ? Math.abs(i - half) / half : 0) : i / (n - 1));
+             let pos = Math.pow(norm, root.curve) * (srcLen - 1);
+             let idx0 = Math.floor(pos);
+@@ -78,7 +79,7 @@ Item {
+ 
+     function mapLevelsInto(source, out) {
+         let map = root.sourceMap;
+-        let n = map.length;
++        let n = root.levelCount;
+         if (!source || source.length === 0) {
+             for (let i = 0; i < n; i++) out[i] = 0.0;
+             return out;
+@@ -87,7 +88,7 @@ Item {
+         let threshold = root.threshold;
+         let gamma = root.gamma;
+         let invRange = threshold < 1.0 ? (1.0 / (1.0 - threshold)) : 1.0;
+-        for (let i = 0; i < n; i++) {
++        for (let i = 0; i < map.length; i++) {
+             let m = map[i];
+             let v0 = source[m.idx0] || 0.0;
+             let v1 = source[m.idx1] || 0.0;
+@@ -96,6 +97,7 @@ Item {
+             let val = raw < threshold ? 0.0 : Math.pow((raw - threshold) * invRange, gamma);
+             out[i] = val <= 0.0 ? 0.0 : (val >= 1.0 ? 1.0 : val);
+         }
++        for (let i = map.length; i < n; i++) out[i] = out[n - 1 - i];
+         return out;
+     }
+ 
+diff --git a/official/src/quickshell/singletons/audio/Audio.qml b/build/src/quickshell/singletons/audio/Audio.qml
+index f23b4a4..a04142e 100644
+--- a/official/src/quickshell/singletons/audio/Audio.qml
++++ b/build/src/quickshell/singletons/audio/Audio.qml
+@@ -57,10 +57,12 @@ Singleton {
+         return false;
+     }
+ 
++    readonly property var equalizerSink: root.pipewireNodes().find(n => !n.isStream && n.isSink && n.name === "serpantinum_sink") ?? null
++
+     readonly property var outputs: {
+         let arr = [];
+         for (const n of root.pipewireNodes()) {
+-            if (!n.isStream && n.isSink && n.audio) arr.push(n);
++            if (!n.isStream && n.isSink && n.audio && n !== root.equalizerSink) arr.push(n);
+         }
+         return AudioCache.updateOutputs(arr);
+     }
+@@ -160,15 +162,28 @@ Singleton {
+     }
+ 
+     function setDefaultOutput(node) {
+-        if (node) Pipewire.preferredDefaultAudioSink = node;
++        if (node && node !== root.equalizerSink) Pipewire.preferredDefaultAudioSink = node;
++    }
++
++    // Route explicit microphone controls through the clean-source mute bridge.
++    function ramMic(action, value) {
++        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/ram-audio-mic", action, value]);
+     }
+ 
+     function setDefaultInput(node) {
+-        if (node) Pipewire.preferredDefaultAudioSource = node;
++        if (node && node.name === "ram_mic_clean") {
++            root.ramMic("mode", "clean");
++        } else if (node && node.name === "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
++                   && root.defaultSource && root.defaultSource.name === "ram_mic_clean") {
++            root.ramMic("mode", "raw");
++        } else if (node) Pipewire.preferredDefaultAudioSource = node;
+     }
+ 
+     function toggleMute(node) {
+-        if (node && node.audio) node.audio.muted = !node.audio.muted;
++        if (!node || !node.audio) return;
++        if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name) {
++            root.ramMic("mute", "toggle");
++        } else node.audio.muted = !node.audio.muted;
+     }
+ 
+     function setVolume(node, pct) {
+@@ -178,7 +193,11 @@ Singleton {
+     function _applyVolumeAndUnmute(node, percent) {
+         if (!node || !node.audio) return;
+         let pct = Math.max(0, Math.min(150, Math.round(Number(percent) || 0)));
+-        if (pct > 0 && node.audio.muted) node.audio.muted = false;
++        if (pct > 0 && node.audio.muted) {
++            if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name)
++                root.ramMic("mute", "off");
++            else node.audio.muted = false;
++        }
+         root.setVolume(node, pct);
+     }
+ 
+diff --git a/official/src/quickshell/singletons/audio/Lyrics.qml b/build/src/quickshell/singletons/audio/Lyrics.qml
+index e6009b1..524da6d 100644
+--- a/official/src/quickshell/singletons/audio/Lyrics.qml
++++ b/build/src/quickshell/singletons/audio/Lyrics.qml
+@@ -286,22 +286,27 @@ Item {
+ 
+     Timer {
+         id: positionTimer
++        property int fineTicks: 0
+         interval: 100
+         repeat: true
+         running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
+         onRunningChanged: {
++            positionTimer.fineTicks = 0;
+             if (running) positionTimer.interval = 25;
+         }
+         onTriggered: {
+             if (root.player) {
+-                if (typeof root.player.positionChanged === "function") {
+-                    root.player.positionChanged();
+-                }
+                 root.applyPosition(root.player.position);
+             } else {
+                 root.applyPosition(MprisController.livePosition);
+             }
+-            positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
++            let nextInterval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
++            // Only lyrics need 25 ms ticks. Flush on both cadence changes to avoid a gap in seek bars.
++            if (positionTimer.interval === 100 || nextInterval === 100 || ++positionTimer.fineTicks >= 4) {
++                positionTimer.fineTicks = 0;
++                if (root.player && typeof root.player.positionChanged === "function") root.player.positionChanged();
++            }
++            positionTimer.interval = nextInterval;
+         }
+     }
+ 
+diff --git a/official/src/quickshell/singletons/audio/MprisController.qml b/build/src/quickshell/singletons/audio/MprisController.qml
+index be75cdf..763c844 100644
+--- a/official/src/quickshell/singletons/audio/MprisController.qml
++++ b/build/src/quickshell/singletons/audio/MprisController.qml
+@@ -10,8 +10,12 @@ Singleton {
+ 
+     function isIgnoredPlayer(p) {
+         if (!p) return true;
+-        let bus = p.dbusName || "";
+-        return bus === "org.mpris.MediaPlayer2.playerctld" || bus.startsWith("org.mpris.MediaPlayer2.playerctld.");
++        const bus = String(p.dbusName || "").trim().toLowerCase();
++        const identity = String(p.identity || "").trim().toLowerCase();
++        const entry = String(p.desktopEntry || "").trim().toLowerCase();
++        return !(identity === "spotify" ||
++            ["spotify", "spotify.desktop", "com.spotify.client", "com.spotify.client.desktop"].includes(entry) ||
++            bus === "org.mpris.mediaplayer2.spotify" || bus.startsWith("org.mpris.mediaplayer2.spotify."));
+     }
+ 
+     readonly property var _playerWatch: {
+diff --git a/official/src/quickshell/singletons/system/Compositor.qml b/build/src/quickshell/singletons/system/Compositor.qml
+index d405acd..80bb0d3 100644
+--- a/official/src/quickshell/singletons/system/Compositor.qml
++++ b/build/src/quickshell/singletons/system/Compositor.qml
+@@ -1,6 +1,7 @@
+ pragma Singleton
+ import QtQuick
+ import Quickshell
++import Quickshell.Io
+ import Quickshell.Wayland
+ import Quickshell.Hyprland
+ import "../../"
+@@ -18,6 +19,28 @@ Item {
+         return "unknown";
+     }
+ 
++    readonly property bool lowLoadAvailable: name === "hyprland" && lowLoadFlag.path !== ""
++    readonly property bool lowLoadActive: lowLoadFlag.enabled
++
++    FileView {
++        id: lowLoadFlag
++        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || ""
++        readonly property string signature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
++        property bool enabled: false
++        path: runtime && signature ? runtime + "/hypr/" + signature + "/low-load" : ""
++        watchChanges: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: enabled = text().trim() === "on"
++        onLoadFailed: enabled = false
++    }
++
++    function toggleLowLoad() {
++        if (root.lowLoadAvailable) {
++            Quickshell.execDetached(["hyprctl", "eval", "require('serpantinum/low-load')(true)"]);
++        }
++    }
++
+     readonly property int interactiveKeyboardFocus: name === "mango" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+     readonly property bool requiresBottomExclusionLayer: name === "mango"
+     readonly property bool supportsPerMonitorWorkspaceNumbering: name === "hyprland"
+diff --git a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
+index afc03a9..fede842 100644
+--- a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
++++ b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
+@@ -116,8 +116,18 @@ QtObject {
+         return "";
+     }
+ 
+-    function open(id, arg, screen) {
++    function _surface(id) {
+         let surface = Registry.getSurface(id);
++        if (surface && surface.id === "volume") {
++            let hub = PluginManager.contextFor("punk.audio-hub");
++            if (hub && hub.main && hub.permissions.has("exec"))
++                return Registry.getSurface("p:punk.audio-hub/audio") || surface;
++        }
++        return surface;
++    }
++
++    function open(id, arg, screen) {
++        let surface = _surface(id);
+         if (!surface) return;
+ 
+         let effectiveArg = _effectiveArg(id, surface.id, arg);
+@@ -162,7 +172,7 @@ QtObject {
+             closeAll();
+             return;
+         }
+-        let surface = Registry.getSurface(id);
++        let surface = _surface(id);
+         if (!surface) return;
+         if (surface.id === "guide") settingsWindowOpen = false;
+         if (surface.host === "standalone") {
+@@ -175,7 +185,7 @@ QtObject {
+     }
+ 
+     function toggle(id, arg, screen) {
+-        let surface = Registry.getSurface(id);
++        let surface = _surface(id);
+         if (!surface) return;
+ 
+         let effectiveArg = _effectiveArg(id, surface.id, arg);
 diff --git a/official/src/quickshell/syspanel/SystemPanel.qml b/build/src/quickshell/syspanel/SystemPanel.qml
-index 12f08ce..bf4123f 100644
+index 12f08ce..c2ac40a 100644
 --- a/official/src/quickshell/syspanel/SystemPanel.qml
 +++ b/build/src/quickshell/syspanel/SystemPanel.qml
-@@ -58,6 +58,76 @@ HostedPanel {
+@@ -24,8 +24,8 @@ HostedPanel {
+     readonly property real boxRadius: Math.min(ThemeBackend.borderRadius, root.s(20))
+     readonly property real cardRadius: Math.min(ThemeBackend.borderRadius, root.s(14))
+ 
+-    readonly property color briColor: Qt.lighter(ThemeBackend.mauve, 1.1)
+-    readonly property color volColor: Qt.lighter(ThemeBackend.sapphire, 1.5)
++    readonly property color briColor: ThemeBackend.peach
++    readonly property color volColor: sysVolume > 100 ? ThemeBackend.red : ThemeBackend.mauve
+     readonly property color profileColor: Qt.lighter(ThemeBackend.blue, 1.55)
+     readonly property int batCapacity: SysData.batteryCapacity
+     readonly property bool isCharging: SysData.isCharging
+@@ -58,6 +58,98 @@ HostedPanel {
          }
      }
  
@@ -1913,6 +2720,28 @@ index 12f08ce..bf4123f 100644
 +    readonly property int hardwareProfileIndex: {
 +        const current = hardwareProfile || (powerProfile === "power-saver" ? "low-power" : powerProfile);
 +        return availableProfiles.findIndex(profile => profile.value === current);
++    }
++
++    property int selectedSection: 0
++    readonly property int notificationGroups: NotificationManager.groupedHistory ? NotificationManager.groupedHistory.count : 0
++    onSelectedSectionChanged: NotificationManager.sysPanelOpen = visible && selectedSection === 1
++
++    function selectPowerProfile(index) {
++        const profile = root.availableProfiles[index];
++        if (!profile || profileSetter.running || index === hardwareProfileIndex) return;
++        if (!root.hardwareProfileChoices.length) {
++            if (profile.value === "low-power") PowerProfiles.profile = PowerProfile.PowerSaver;
++            else if (profile.value === "performance") PowerProfiles.profile = PowerProfile.Performance;
++            else PowerProfiles.profile = PowerProfile.Balanced;
++            return;
++        }
++        profileSetter.command = ["python3", Caching.serpantinumDir + "/scripts/power-profile.py", "--set", profile.value];
++        profileSetter.running = true;
++    }
++
++    function activate(arg) {
++        if (arg === "notifications") selectedSection = 1;
++        else selectedSection = 0;
 +    }
 +
 +    function refreshHardwareProfile() {
@@ -1969,75 +2798,739 @@ index 12f08ce..bf4123f 100644
      readonly property real sysVolume: Audio.sinkVolumePercent
      readonly property bool sysMuted: Audio.sinkMuted
      readonly property real sysBrightness: Brightness.value
-@@ -137,6 +207,7 @@ HostedPanel {
+@@ -135,8 +227,9 @@ HostedPanel {
+     }
+ 
      onVisibleChanged: {
-         NotificationManager.sysPanelOpen = visible;
+-        NotificationManager.sysPanelOpen = visible;
++        NotificationManager.sysPanelOpen = visible && selectedSection === 1;
          if (visible) {
 +            refreshHardwareProfile();
              root.scheduleFocus();
              resetAndPlayIntro();
  
-@@ -167,6 +238,7 @@ HostedPanel {
+@@ -167,9 +260,10 @@ HostedPanel {
      }
  
      Component.onCompleted: {
 +        refreshHardwareProfile();
          hibernateCheck.running = true;
          if (visible) {
-             NotificationManager.sysPanelOpen = true;
-@@ -556,9 +628,25 @@ HostedPanel {
+-            NotificationManager.sysPanelOpen = true;
++            NotificationManager.sysPanelOpen = selectedSection === 1;
+             resetAndPlayIntro();
+             root.scheduleFocus();
+             if (!Brightness.isBacklight) {
+@@ -249,81 +343,7 @@ HostedPanel {
+         }
+     }
+ 
+-    component BatteryContent : Item {
+-        id: bRoot
+-        property color contentTextColor: ThemeBackend.text
+-        property color iconColor: root.batColorFlat
+-        property bool glass: false
+-        property bool festive: false
+-        property color festiveHalo: "transparent"
+ 
+-        RowLayout {
+-            anchors.fill: parent
+-            anchors.leftMargin: root.s(20)
+-            anchors.rightMargin: root.s(20)
+-            spacing: root.s(16)
+-
+-            Text {
+-                font.family: ThemeBackend.iconFont
+-                font.pixelSize: root.s(32)
+-                color: bRoot.iconColor
+-                style: bRoot.festive ? Text.Outline : Text.Normal
+-                styleColor: bRoot.festiveHalo
+-                text: SysData.batteryIcon
+-                Behavior on color {
+-                    enabled: root.visible
+-                    ColorAnimation { duration: 400 }
+-                }
+-                Layout.alignment: Qt.AlignVCenter
+-            }
+-
+-            ColumnLayout {
+-                spacing: root.s(2)
+-                Layout.fillWidth: true
+-                Layout.alignment: Qt.AlignVCenter
+-
+-                Text {
+-                    font.family: ThemeBackend.fontFamily
+-                    font.weight: Font.Black
+-                    font.pixelSize: root.s(20)
+-                    color: bRoot.contentTextColor
+-                    style: bRoot.festive ? Text.Outline : Text.Normal
+-                    styleColor: bRoot.festiveHalo
+-                    text: Math.round(root.animCapacity) + "%"
+-                    Behavior on color {
+-                        enabled: root.visible
+-                        ColorAnimation { duration: 400 }
+-                    }
+-                }
+-
+-                Text {
+-                    property string timeString: {
+-                        if (root.batStatus === "Fully Charged") return I18n.t("syspanel.battery.fully_charged");
+-                        if (root.batStatus === "Charging") {
+-                            if (root.batHours === 0 && root.batMins === 0) return I18n.t("syspanel.battery.charging");
+-                            return I18n.t("syspanel.battery.charging_time", { hours: root.batHours, mins: root.batMins });
+-                        }
+-                        if (root.batHours === 0 && root.batMins === 0) return I18n.t("syspanel.battery.discharging");
+-                        return I18n.t("syspanel.battery.left_time", { hours: root.batHours, mins: root.batMins });
+-                    }
+-
+-                    font.family: ThemeBackend.fontFamily
+-                    font.weight: Font.Bold
+-                    font.pixelSize: root.s(10)
+-                    color: bRoot.festive ? Qt.alpha(bRoot.contentTextColor, 0.9) : (bRoot.glass ? Qt.alpha(bRoot.contentTextColor, 0.75) : (bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? ThemeBackend.green : ThemeBackend.subtext0)))
+-                    style: bRoot.festive ? Text.Outline : Text.Normal
+-                    styleColor: bRoot.festiveHalo
+-                    text: timeString
+-                    Behavior on color {
+-                        enabled: root.visible
+-                        ColorAnimation { duration: 250 }
+-                    }
+-                }
+-            }
+-
+-            Item { Layout.fillWidth: true }
+-        }
+-    }
+ 
+     Rectangle {
+         id: sidebarPanel
+@@ -332,10 +352,10 @@ HostedPanel {
+         anchors.fill: parent
+         color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+         radius: Math.min(ThemeBackend.borderRadius, root.s(28))
+-        topLeftRadius: root.isLeftAnchored ? 0 : radius
+-        bottomLeftRadius: root.isLeftAnchored ? 0 : radius
+-        topRightRadius: root.isLeftAnchored ? radius : 0
+-        bottomRightRadius: root.isLeftAnchored ? radius : 0
++        topLeftRadius: radius
++        bottomLeftRadius: radius
++        topRightRadius: radius
++        bottomRightRadius: radius
+         clip: true
+         opacity: root.introContent
+ 
+@@ -375,14 +395,14 @@ HostedPanel {
+ 
+             ColumnLayout {
+                 anchors.fill: parent
+-                anchors.margins: root.s(8)
+-                spacing: root.s(5)
++                anchors.margins: root.s(10)
++                spacing: root.s(8)
+ 
+                 Rectangle {
+                     id: userBox
+                     Layout.fillWidth: true
+-                    Layout.preferredHeight: root.s(54)
+-                    Layout.maximumHeight: root.s(54)
++                    Layout.preferredHeight: root.s(58)
++                    Layout.maximumHeight: root.s(58)
+                     radius: root.boxRadius
+                     color: userGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+                     opacity: root.introTop
+@@ -454,17 +474,17 @@ HostedPanel {
+ 
+                             Text {
+                                 Layout.fillWidth: true
+-                                text: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("syspanel.user.default_name")
++                                text: I18n.t("syspanel.center.title", "Control center")
+                                 font.family: ThemeBackend.fontFamily
+                                 font.weight: Font.Black
+-                                font.pixelSize: root.s(15)
++                                font.pixelSize: root.s(18)
+                                 color: ThemeBackend.text
+                                 elide: Text.ElideRight
+                             }
+ 
+                             Text {
+                                 Layout.fillWidth: true
+-                                text: SystemInfo.osName !== "" ? SystemInfo.osName : I18n.t("syspanel.user.default_os")
++                                text: (SystemInfo.username || I18n.t("syspanel.user.default_name")) + " · " + (SystemInfo.osName || I18n.t("syspanel.user.default_os"))
+                                 font.family: ThemeBackend.fontFamily
+                                 font.weight: Font.Medium
+                                 font.pixelSize: root.s(10)
+@@ -556,72 +576,346 @@ HostedPanel {
                      }
                  }
  
 -                SystemPanelSliders {
 -                    id: slidersBox
 -                    panel: root
-+                Flickable {
-+                    id: slidersView
+-                }
+-
+-                SystemPanelQuickActions {
+-                    id: quickActionsBox
+-                    panel: root
++                RowLayout {
 +                    Layout.fillWidth: true
-+                    Layout.preferredHeight: contentHeight
-+                    Layout.maximumHeight: contentHeight
-+                    contentHeight: slidersBox.implicitHeight
-+                    clip: contentHeight > height + 1
-+                    interactive: clip
-+                    boundsBehavior: Flickable.StopAtBounds
-+                    ScrollBar.vertical: StyledScrollBar {
-+                        rootObj: root
-+                        visible: slidersView.clip
-+                    }
-+
-+                    SystemPanelSliders {
-+                        id: slidersBox
-+                        width: slidersView.width
-+                        panel: root
++                    spacing: root.s(6)
++                    Repeater {
++                        model: [I18n.t("syspanel.center.controls", "Controls"), I18n.t("syspanel.notifications.title") + (root.notificationGroups ? " · " + root.notificationGroups : "")]
++                        ClickButton {
++                            required property int index
++                            required property string modelData
++                            Layout.fillWidth: true
++                            Layout.preferredWidth: 1
++                            Layout.preferredHeight: root.s(40)
++                            horizontalPadding: root.s(10)
++                            cornerRadius: root.s(10)
++                            buttonText: modelData
++                            buttonIcon: index === 0 ? "󰒓" : "󰂚"
++                            textFontSize: root.s(13)
++                            accentColor: root.selectedSection === index ? ThemeBackend.mauve : ThemeBackend.surface0
++                            textColor: root.selectedSection === index ? ThemeBackend.crust : ThemeBackend.text
++                            onClicked: root.selectedSection = index
++                        }
 +                    }
                  }
+-
+                 Flickable {
+-                    id: sectionsView
++                    id: controlScroll
++                    visible: root.selectedSection === 0
+                     Layout.fillWidth: true
+-                    Layout.preferredHeight: Math.min(contentHeight, sidebarPanel.height * 0.4)
+-                    visible: PluginManager.additionsFor("system.section").length > 0
+-                    contentHeight: sectionsColumn.height
+-                    clip: contentHeight > height + 1
++                    Layout.fillHeight: true
++                    Layout.minimumHeight: root.s(100)
++                    contentWidth: width
++                    contentHeight: controlColumn.implicitHeight
++                    clip: true
+                     boundsBehavior: Flickable.StopAtBounds
+-                    opacity: root.introQuickActions
+-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introQuickActions) }
+-                    ScrollBar.vertical: StyledScrollBar {
+-                        rootObj: root
+-                        visible: sectionsView.clip
+-                    }
++                    ScrollBar.vertical: StyledScrollBar { rootObj: root; visible: controlScroll.contentHeight > controlScroll.height }
++                    ColumnLayout {
++                        id: controlColumn
++                        width: controlScroll.width - (controlScroll.contentHeight > controlScroll.height ? root.s(6) : 0)
++                        spacing: root.s(10)
++                        Text {
++                            Layout.fillWidth: true
++                            text: I18n.t("syspanel.center.quick", "Quick settings")
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(12)
++                            font.weight: Font.DemiBold
++                        }
++                        SystemPanelQuickActions {
++                            id: quickActionsBox
++                            panel: root
++                        }
  
-                 SystemPanelQuickActions {
-@@ -566,6 +654,14 @@ HostedPanel {
+-                    Column {
+-                        id: sectionsColumn
+-                        width: parent.width
+-                        spacing: root.s(5)
++                        Text {
++                            Layout.fillWidth: true
++                            text: I18n.t("syspanel.center.media", "Sound and display")
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(12)
++                            font.weight: Font.DemiBold
++                        }
++                        Flickable {
++                            id: slidersView
++                            Layout.fillWidth: true
++                            Layout.preferredHeight: contentHeight
++                            Layout.maximumHeight: contentHeight
++                            contentHeight: slidersBox.implicitHeight
++                            clip: contentHeight > height + 1
++                            interactive: clip
++                            boundsBehavior: Flickable.StopAtBounds
++                            ScrollBar.vertical: StyledScrollBar {
++                                rootObj: root
++                                visible: slidersView.clip
++                            }
+ 
+-                        Repeater {
+-                            model: PluginManager.additionsFor("system.section")
++                            SystemPanelSliders {
++                                id: slidersBox
++                                width: slidersView.width
++                                panel: root
++                            }
++                        }
+ 
+-                            Rectangle {
+-                                id: sectionBox
+-                                required property var modelData
++                        Rectangle {
++                            id: energyCard
++                            Layout.fillWidth: true
++                            Layout.preferredHeight: energyContent.implicitHeight + root.s(24)
++                            radius: root.boxRadius
++                            color: energyGlass.active ? "transparent" : ThemeBackend.faded(ThemeBackend.surface0)
++                            GlassFill {
++                                id: energyGlass
++                                anchors.fill: parent
++                                radius: parent.radius
++                                tintColor: ThemeBackend.surface0
++                                tintAmount: 0.3
++                            }
++                            ColumnLayout {
++                                id: energyContent
++                                anchors.fill: parent
++                                anchors.margins: root.s(12)
++                                spacing: root.s(10)
++                                RowLayout {
++                                    Layout.fillWidth: true
++                                    Text {
++                                        Layout.fillWidth: true
++                                        text: I18n.t("syspanel.center.energy", "Power profile")
++                                        color: ThemeBackend.text
++                                        font.family: ThemeBackend.fontFamily
++                                        font.pixelSize: root.s(15)
++                                        font.bold: true
++                                    }
++                                    Text {
++                                        text: root.hardwareProfileIndex >= 0 ? root.availableProfiles[root.hardwareProfileIndex].label : "—"
++                                        font.family: ThemeBackend.fontFamily
++                                        font.pixelSize: root.s(12)
++                                        color: ThemeBackend.mauve
++                                        font.bold: true
++                                    }
++                                }
++                                RowLayout {
++                                    Layout.fillWidth: true
++                                    spacing: root.s(5)
++                                    Repeater {
++                                        model: root.availableProfiles
++                                        delegate: Rectangle {
++                                            id: profileTile
++                                            required property int index
++                                            required property var modelData
++                                            readonly property bool chosen: root.hardwareProfileIndex === index
++                                            readonly property color ink: chosen ? ThemeBackend.mauve : ThemeBackend.text
++                                            Layout.fillWidth: true
++                                            Layout.preferredWidth: 1
++                                            Layout.preferredHeight: root.s(67)
++                                            radius: root.s(10)
++                                            color: chosen ? ThemeBackend.surface2 : ThemeBackend.surface1
++                                            border.width: chosen || activeFocus ? root.s(1.5) : 0
++                                            border.color: ink
++                                            enabled: !profileSetter.running
++                                            activeFocusOnTab: enabled
++                                            Accessible.role: Accessible.RadioButton
++                                            Accessible.name: modelData.label
++                                            Accessible.checked: chosen
++                                            Accessible.onPressAction: root.selectPowerProfile(index)
++                                            Keys.onPressed: event => {
++                                                if (event.key === Qt.Key_Return || event.key === Qt.Key_Space) {
++                                                    root.selectPowerProfile(index)
++                                                    event.accepted = true
++                                                }
++                                            }
++                                            Column {
++                                                anchors.centerIn: parent
++                                                width: parent.width - root.s(6)
++                                                spacing: root.s(5)
++                                                Canvas {
++                                                    id: profileGlyph
++                                                    width: root.s(26)
++                                                    height: width
++                                                    anchors.horizontalCenter: parent.horizontalCenter
++                                                    property string mode: profileTile.modelData.value
++                                                    property color ink: profileTile.ink
++                                                    onInkChanged: requestPaint()
++                                                    onModeChanged: requestPaint()
++                                                    onPaint: {
++                                                        const c = getContext("2d")
++                                                        c.reset()
++                                                        c.clearRect(0,0,width,height)
++                                                        c.scale(width/24,height/24)
++                                                        c.strokeStyle = ink
++                                                        c.fillStyle = ink
++                                                        c.lineWidth = 1.8
++                                                        c.lineCap = "round"
++                                                        c.lineJoin = "round"
++                                                        function stroke(points) {
++                                                            c.beginPath()
++                                                            c.moveTo(points[0][0],points[0][1])
++                                                            for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1])
++                                                            c.stroke()
++                                                        }
++                                                        if(mode==="low-power"){
++                                                            c.strokeRect(3,6,16,12)
++                                                            c.fillRect(20,10,2,4)
++                                                            c.fillRect(6,9,3,6)
++                                                        } else if(mode==="quiet"){
++                                                            c.beginPath();c.arc(12,12,8,Math.PI*.2,Math.PI*1.6);c.stroke()
++                                                            c.beginPath();c.arc(15,9,8,Math.PI*.72,Math.PI*1.15);c.stroke()
++                                                            stroke([[17,4],[20,4]]);stroke([[18.5,2.5],[18.5,5.5]])
++                                                        } else if(mode==="balanced"){
++                                                            for(let i=0;i<3;i++){let x=5+i*7,y=[8,15,11][i];stroke([[x,3],[x,21]]);c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill()}
++                                                        } else if(mode==="balanced-performance"){
++                                                            stroke([[3,17],[9,11],[13,15],[21,5]])
++                                                            stroke([[15,5],[21,5],[21,11]])
++                                                        } else {
++                                                            stroke([[13,2],[5,13],[11,13],[9,22],[20,9],[13,9],[13,2]])
++                                                        }
++                                                    }
++                                                }
++                                                Text {
++                                                    width: parent.width
++                                                    horizontalAlignment: Text.AlignHCenter
++                                                    text: I18n.t("syspanel.center.profile_" + profileTile.modelData.value, profileTile.modelData.label)
++                                                    font.family: ThemeBackend.fontFamily
++                                                    font.pixelSize: root.s(10)
++                                                    font.weight: profileTile.chosen ? Font.Bold : Font.Medium
++                                                    color: profileTile.ink
++                                                    elide: Text.ElideRight
++                                                }
++                                            }
++                                            MouseArea {
++                                                anchors.fill: parent
++                                                hoverEnabled: true
++                                                cursorShape: Qt.PointingHandCursor
++                                                onClicked: root.selectPowerProfile(profileTile.index)
++                                            }
++                                            ToolTip.visible: profileTile.activeFocus
++                                            ToolTip.text: profileTile.modelData.label
++                                        }
++                                    }
++                                }
++                                RowLayout {
++                                    visible: !root.isDesktop
++                                    Layout.fillWidth: true
++                                    spacing: root.s(8)
++                                    Text {
++                                        text: SysData.batteryIcon
++                                        font.family: ThemeBackend.iconFont
++                                        font.pixelSize: root.s(18)
++                                        color: root.batColorFlat
++                                    }
++                                    Text {
++                                        text: root.batCapacity + "%"
++                                        color: ThemeBackend.text
++                                        font.family: ThemeBackend.fontFamily
++                                        font.weight: Font.Bold
++                                        font.pixelSize: root.s(14)
++                                    }
++                                    Rectangle {
++                                        Layout.fillWidth: true
++                                        Layout.preferredHeight: root.s(5)
++                                        radius: height/2
++                                        color: ThemeBackend.surface2
++                                        Rectangle {
++                                            width: parent.width * Math.max(0,Math.min(1,root.animCapacity/100))
++                                            height: parent.height
++                                            radius: height/2
++                                            color: root.batColorFlat
++                                        }
++                                    }
++                                    Text {
++                                        text: root.batStatus === "Fully Charged" ? I18n.t("syspanel.battery.fully_charged") :
++                                              root.isCharging ? I18n.t("syspanel.battery.charging") :
++                                              I18n.t("syspanel.battery.discharging")
++                                        color: ThemeBackend.subtext0
++                                        font.family: ThemeBackend.fontFamily
++                                        font.pixelSize: root.s(10)
++                                        elide: Text.ElideRight
++                                        Layout.maximumWidth: root.s(150)
++                                    }
++                                }
++                                Text {
++                                    visible: !root.isDesktop && root.batTimeLabel !== ""
++                                    Layout.fillWidth: true
++                                    color: ThemeBackend.subtext0
++                                    font.family: ThemeBackend.fontFamily
++                                    font.pixelSize: root.s(11)
++                                    text: root.batHours + "h " + root.batMins + "m · " + root.batTimeLabel
++                                }
++                            }
++                        }
++                        Text {
++                            Layout.fillWidth: true
++                            text: I18n.t("syspanel.center.hardware", "Hardware")
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: root.s(12)
++                            font.weight: Font.DemiBold
++                        }
++                        SystemPanelSensors {
++                            panel: root
++                            Layout.fillWidth: true
++                            Layout.preferredHeight: root.s(92)
++                            opacity: root.introCore
++                            transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
++                        }
+ 
++                        Flickable {
++                            id: sectionsView
++                            Layout.fillWidth: true
++                            Layout.preferredHeight: Math.min(contentHeight, sidebarPanel.height * 0.4)
++                            visible: PluginManager.additionsFor("system.section").length > 0
++                            contentHeight: sectionsColumn.height
++                            clip: contentHeight > height + 1
++                            boundsBehavior: Flickable.StopAtBounds
++                            opacity: root.introQuickActions
++                            transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introQuickActions) }
++                            ScrollBar.vertical: StyledScrollBar {
++                                rootObj: root
++                                visible: sectionsView.clip
++                            }
++
++                            Column {
++                                id: sectionsColumn
+                                 width: parent.width
+-                                height: section.implicitHeight > 0 ? section.implicitHeight + root.s(24) : 0
+-                                radius: root.boxRadius
+-                                color: sectionGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+-
+-                                GlassFill {
+-                                    id: sectionGlass
+-                                    anchors.fill: parent
+-                                    radius: parent.radius
+-                                    tintColor: ThemeBackend.surface0
+-                                    tintAmount: 0.3
+-                                }
++                                spacing: root.s(5)
++
++                                Repeater {
++                                    model: PluginManager.additionsFor("system.section")
++
++                                    Rectangle {
++                                        id: sectionBox
++                                        required property var modelData
++
++                                        width: parent.width
++                                        height: section.implicitHeight > 0 ? section.implicitHeight + root.s(24) : 0
++                                        radius: root.boxRadius
++                                        color: sectionGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
++
++                                        GlassFill {
++                                            id: sectionGlass
++                                            anchors.fill: parent
++                                            radius: parent.radius
++                                            tintColor: ThemeBackend.surface0
++                                            tintAmount: 0.3
++                                        }
+ 
+-                                PluginPart {
+-                                    id: section
+-                                    anchors.left: parent.left
+-                                    anchors.right: parent.right
+-                                    anchors.top: parent.top
+-                                    anchors.margins: root.s(12)
+-                                    entry: sectionBox.modelData
+-                                    shown: root.visible
++                                        PluginPart {
++                                            id: section
++                                            anchors.left: parent.left
++                                            anchors.right: parent.right
++                                            anchors.top: parent.top
++                                            anchors.margins: root.s(12)
++                                            entry: sectionBox.modelData
++                                            shown: root.visible
++                                        }
++                                    }
+                                 }
+                             }
+                         }
++
+                     }
+                 }
+ 
+                 NotificationBox {
+                     id: notifsBox
++                    visible: root.selectedSection === 1
+                     Layout.fillWidth: true
+                     Layout.topMargin: sectionsView.visible && sectionsView.contentHeight === 0 ? -root.s(5) : 0
+                     Layout.fillHeight: true
+@@ -629,6 +923,7 @@ HostedPanel {
+                     cornerRadius: root.boxRadius
+                     cardRadius: root.cardRadius
+                     baseColor: ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
++                    emptyGraphicSize: root.s(112)
+                     rootContext: root
+                     opacity: root.introNotifs
+                     transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs) }
+@@ -638,223 +933,7 @@ HostedPanel {
                      panel: root
                  }
  
-+                SystemPanelSensors {
-+                    panel: root
-+                    Layout.fillWidth: true
-+                    Layout.preferredHeight: root.s(92)
-+                    opacity: root.introCore
-+                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
-+                }
-+
-                 Flickable {
-                     id: sectionsView
-                     Layout.fillWidth: true
-@@ -800,45 +896,32 @@ HostedPanel {
-                         Switch {
-                             id: profileSwitch
-                             anchors.fill: parent
+-                Rectangle {
+-                    id: batteryBox
+-                    Layout.fillWidth: true
+-                    Layout.preferredHeight: root.isDesktop ? root.s(52) : root.s(72)
+-                    Layout.maximumHeight: Layout.preferredHeight
+-                    radius: root.isDesktop ? root.s(15) : root.boxRadius
+-                    color: (root.isDesktop || batteryGlass.active) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+-                    clip: true
+-                    opacity: root.introCore
+-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
+-
+-                    property real fillLevel: root.animCapacity / 100
+-                    property real maxWaveAmp: root.isCharging ? root.s(10) : root.s(6.5)
+-                    property real waveAmp: (fillLevel < 0.99 && fillLevel > 0.01) ? maxWaveAmp * Math.sin(fillLevel * Math.PI) : 0
+-                    readonly property real clampedWaveAmp: (fillLevel < 0.99 && waveAmp > 0) ? Math.min(waveAmp, Math.min(width * fillLevel, width * (1.0 - fillLevel))) : 0
+-                    property real wavePhase: 0.0
+-                    NumberAnimation on wavePhase {
+-                        running: root.visible && !root.isDesktop && batteryBox.fillLevel > 0.0 && batteryBox.fillLevel < 1.0 && (!Festive.decorations || batteryGlass.active)
+-                        loops: Animation.Infinite
+-                        from: 0; to: Math.PI * 2; duration: root.isCharging ? 1200 : 2200
+-                    }
+-
+-                    readonly property bool festiveBatLow: !root.isDesktop && !root.isCharging && root.batCapacity <= 20
+-                    readonly property color festiveCandyA: festiveBatLow ? Festive.red : (root.isCharging ? Festive.green : Festive.red)
+-                    readonly property color festiveCandyB: festiveBatLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
+-                    readonly property color festiveInk: festiveBatLow ? Festive.cream : Qt.darker(festiveCandyA, 3.2)
+-                    readonly property color festiveHalo: festiveBatLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
+-
+-                    GlassFill {
+-                        id: batteryGlass
+-                        anchors.fill: parent
+-                        allowed: !root.isDesktop
+-                        radius: parent.radius
+-                        tintColor: ThemeBackend.surface0
+-                        tintAmount: 0.3
+-                    }
+-
+-                    Loader {
+-                        anchors.fill: parent
+-                        active: !Festive.decorations && !batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
+-                        sourceComponent: Component {
+-                            FluidWave {
+-                                anchors.fill: parent
+-                                radius: batteryBox.radius
+-                                fillLevel: batteryBox.fillLevel
+-                                waveAmp: batteryBox.clampedWaveAmp
+-                                phase: batteryBox.wavePhase
+-                                vertical: 0.0
+-                                color1: root.batColorFlat
+-                                color2: root.batColorFlat
+-                            }
+-                        }
+-                    }
+-
+-                    Loader {
+-                        anchors.fill: parent
+-                        active: batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
+-                        sourceComponent: Component {
+-                            LiquidFill {
+-                                anchors.fill: parent
+-                                radius: batteryBox.radius
+-                                fillLevel: batteryBox.fillLevel
+-                                waveAmp: batteryBox.clampedWaveAmp
+-                                phase: batteryBox.wavePhase
+-                                color1: Qt.alpha(Qt.lighter(root.batColorFlat, 1.1), 0.6)
+-                                color2: Qt.alpha(root.batColorFlat, 0.6)
+-                                bodyAlpha: 0.18
+-                            }
+-                        }
+-                    }
+-
+-                    Loader {
+-                        anchors.fill: parent
+-                        active: Festive.decorations && !root.isDesktop && root.visible
+-                        sourceComponent: Component {
+-                            FestivePillCandy {
+-                                visible: root.visible && batteryBox.fillLevel > 0.001
+-                                radius: batteryBox.radius
+-                                u: root.s(2.2)
+-                                fillRatio: batteryBox.fillLevel
+-                                marching: root.isCharging && root.visible && batteryBox.fillLevel < 0.995
+-                                colorA: batteryBox.festiveCandyA
+-                                colorB: batteryBox.festiveCandyB
+-                                opacity: batteryGlass.active ? 0.28 : 1.0
+-                            }
+-                        }
+-                    }
+-
+-                    Loader {
+-                        anchors.fill: parent
+-                        active: !root.isDesktop
+-                        sourceComponent: Component {
+-                            BatteryContent {
+-                                anchors.fill: parent
+-                                contentTextColor: ThemeBackend.text
+-                                iconColor: root.batColorFlat
+-                                glass: batteryGlass.active
+-                            }
+-                        }
+-                    }
+-
+-                    Loader {
+-                        anchors.fill: parent
+-                        active: !root.isDesktop
+-                        sourceComponent: Component {
+-                            WaveClip {
+-                                anchors.fill: parent
+-                                radius: batteryBox.radius
+-                                fillLevel: batteryBox.fillLevel
+-                                waveAmp: (!Festive.decorations || batteryGlass.active) ? batteryBox.clampedWaveAmp : 0
+-                                phase: batteryBox.wavePhase
+-
+-                                BatteryContent {
+-                                    width: batteryBox.width
+-                                    height: batteryBox.height
+-                                    festive: Festive.decorations && !batteryGlass.active
+-                                    festiveHalo: batteryBox.festiveHalo
+-                                    contentTextColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+-                                    iconColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+-                                    glass: batteryGlass.active
+-                                }
+-                            }
+-                        }
+-                    }
+-
+-                    Item {
+-                        id: profileSwitchWrapper
+-                        anchors.fill: root.isDesktop ? parent : undefined
+-                        anchors.right: root.isDesktop ? undefined : parent.right
+-                        anchors.verticalCenter: root.isDesktop ? undefined : parent.verticalCenter
+-                        anchors.rightMargin: root.isDesktop ? 0 : root.s(12)
+-                        implicitWidth: root.isDesktop ? parent.width : profileSwitch.implicitWidth
+-                        implicitHeight: profileSwitch.implicitHeight
+ 
+-                        Rectangle {
+-                            id: profileSwitchShadow
+-                            visible: !root.isDesktop && !profileSwitch.glassActive
+-                            anchors.fill: parent
+-                            anchors.topMargin: root.s(1.5)
+-                            anchors.bottomMargin: -root.s(1.5)
+-                            radius: profileSwitch.cornerRadius
+-                            color: Qt.rgba(0, 0, 0, 0.25)
+-                        }
+-
+-                        Loader {
+-                            anchors.fill: parent
+-                            active: Festive.decorations && root.visible && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+-                            sourceComponent: Component {
+-                                SystemPanelControlGlow {
+-                                    panel: root
+-                                    tint: root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)
+-                                    active: true
+-                                    u: profileSwitch.height > 0 ? profileSwitch.height / 48 : 1
+-                                    spreadX: 34
+-                                    spreadY: 22
+-                                }
+-                            }
+-                        }
+-
+-                        Switch {
+-                            id: profileSwitch
+-                            anchors.fill: parent
 -                            implicitWidth: root.isDesktop ? parent.width : (PowerProfiles.hasPerformanceProfile ? root.s(240) : root.s(162))
-+                            implicitWidth: root.isDesktop ? parent.width : (root.availableProfiles.length > 2 ? root.s(240) : root.s(162))
-                             implicitHeight: root.isDesktop ? root.s(48) : root.s(52)
-                             cornerRadius: root.s(15)
-                             fontPixelSize: root.isDesktop ? root.s(14) : root.s(22)
+-                            implicitHeight: root.isDesktop ? root.s(48) : root.s(52)
+-                            cornerRadius: root.s(15)
+-                            fontPixelSize: root.isDesktop ? root.s(14) : root.s(22)
 -                            options: {
 -                                if (root.isDesktop) {
 -                                    return PowerProfiles.hasPerformanceProfile
@@ -2049,13 +3542,10 @@ index 12f08ce..bf4123f 100644
 -                                        : ["󰌪", "󰗑"];
 -                                }
 -                            }
-+                            options: root.availableProfiles.map(profile => root.isDesktop ? profile.icon + " " + profile.label : profile.icon)
-+                            optionTooltips: root.availableProfiles.map(profile => profile.label)
-+                            enabled: !profileSetter.running
-                             accentColor: Festive.decorations ? (root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)) : root.profileColor
-                             baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
-                             textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
-                             activeTextColor: Festive.decorations ? (root.powerProfile === "balanced" ? Qt.darker(Festive.gold, 3.2) : Festive.cream) : ThemeBackend.crust
+-                            accentColor: Festive.decorations ? (root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)) : root.profileColor
+-                            baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+-                            textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+-                            activeTextColor: Festive.decorations ? (root.powerProfile === "balanced" ? Qt.darker(Festive.gold, 3.2) : Festive.cream) : ThemeBackend.crust
 -                            currentIndex: {
 -                                if (PowerProfiles.hasPerformanceProfile) {
 -                                    if (root.powerProfile === "power-saver") return 0;
@@ -2066,30 +3556,86 @@ index 12f08ce..bf4123f 100644
 -                                    return 1;
 -                                }
 -                            }
-+                            currentIndex: root.hardwareProfileIndex
- 
-                             onValueChanged: (idx, val) => {
+-
+-                            onValueChanged: (idx, val) => {
 -                                if (PowerProfiles.hasPerformanceProfile) {
 -                                    if (idx === 0) PowerProfiles.profile = PowerProfile.PowerSaver;
 -                                    else if (idx === 1) PowerProfiles.profile = PowerProfile.Balanced;
 -                                    else PowerProfiles.profile = PowerProfile.Performance;
 -                                } else {
 -                                    if (idx === 0) PowerProfiles.profile = PowerProfile.PowerSaver;
-+                                // Switch writes its own index on click. Follow confirmed state even on failure.
-+                                profileSwitch.currentIndex = Qt.binding(() => root.hardwareProfileIndex);
-+                                const profile = root.availableProfiles[idx];
-+                                if (!profile) return;
-+                                if (!root.hardwareProfileChoices.length) {
-+                                    if (profile.value === "low-power") PowerProfiles.profile = PowerProfile.PowerSaver;
-+                                    else if (profile.value === "performance") PowerProfiles.profile = PowerProfile.Performance;
-                                     else PowerProfiles.profile = PowerProfile.Balanced;
-+                                    return;
-                                 }
-+                                profileSetter.command = ["python3", Caching.serpantinumDir + "/scripts/power-profile.py", "--set", profile.value];
-+                                profileSetter.running = true;
-                             }
-                         }
+-                                    else PowerProfiles.profile = PowerProfile.Balanced;
+-                                }
+-                            }
+-                        }
+-
+-                        Loader {
+-                            z: 10
+-                            anchors.fill: parent
+-                            active: Festive.decorations && root.visible && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+-                            sourceComponent: Component {
+-                                SystemPanelSwitchChristmasDecor {
+-                                    panel: root
+-                                    cornerRadius: profileSwitch.cornerRadius
+-                                }
+-                            }
+-                        }
+-                    }
+-                }
+             }
+         }
  
+diff --git a/official/src/quickshell/syspanel/SystemPanelPowerActions.qml b/build/src/quickshell/syspanel/SystemPanelPowerActions.qml
+index 5ac7a1c..60856fb 100644
+--- a/official/src/quickshell/syspanel/SystemPanelPowerActions.qml
++++ b/build/src/quickshell/syspanel/SystemPanelPowerActions.qml
+@@ -9,8 +9,8 @@ RowLayout {
+     required property var panel
+ 
+     Layout.fillWidth: true
+-    Layout.preferredHeight: panel.s(73)
+-    Layout.maximumHeight: panel.s(73)
++    Layout.preferredHeight: panel.s(62)
++    Layout.maximumHeight: panel.s(62)
+     spacing: panel.s(6)
+ 
+     Repeater {
+@@ -193,6 +193,7 @@ RowLayout {
+ 
+             Text {
+                 anchors.centerIn: parent
++                anchors.verticalCenterOffset: -panel.s(9)
+                 font.family: ThemeBackend.iconFont
+                 font.pixelSize: panel.s(19)
+                 color: isDisabled ? ThemeBackend.surface2 : (actionMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0)
+@@ -203,6 +204,19 @@ RowLayout {
+                 }
+             }
+ 
++            Text {
++                anchors.horizontalCenter: parent.horizontalCenter
++                anchors.bottom: parent.bottom
++                anchors.bottomMargin: panel.s(8)
++                width: parent.width - panel.s(8)
++                horizontalAlignment: Text.AlignHCenter
++                text: I18n.t("syspanel.quick." + cmd, cmd)
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: panel.s(10)
++                color: isDisabled ? ThemeBackend.overlay0 : ThemeBackend.subtext0
++                elide: Text.ElideRight
++            }
++
+             Loader {
+                 anchors.fill: parent
+                 active: panel.visible && actionCapsule.fillLevel > 0.001
+@@ -217,6 +231,7 @@ RowLayout {
+ 
+                         Text {
+                             anchors.centerIn: parent
++                            anchors.verticalCenterOffset: -panel.s(9)
+                             font.family: ThemeBackend.iconFont
+                             font.pixelSize: panel.s(19)
+                             color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
 diff --git a/build/src/quickshell/syspanel/SystemPanelPresentation.qml b/build/src/quickshell/syspanel/SystemPanelPresentation.qml
 new file mode 100644
 index 0000000..ba64119
@@ -2285,6 +3831,202 @@ index 0000000..ba64119
 +        }
 +    }
 +}
+diff --git a/official/src/quickshell/syspanel/SystemPanelQuickActionButton.qml b/build/src/quickshell/syspanel/SystemPanelQuickActionButton.qml
+index 85bcaa6..23eae8d 100644
+--- a/official/src/quickshell/syspanel/SystemPanelQuickActionButton.qml
++++ b/build/src/quickshell/syspanel/SystemPanelQuickActionButton.qml
+@@ -13,9 +13,20 @@ Rectangle {
+     property bool isActive: false
+     property string iconText: ""
+     property string label: ""
++    property bool tileMode: false
++    activeFocusOnTab: tileMode && enabled
++    Keys.onPressed: event => {
++        if (tileMode && (event.key === Qt.Key_Return || event.key === Qt.Key_Space)) {
++            leftClicked()
++            event.accepted = true
++        }
++    }
++    Accessible.role: tileMode ? Accessible.CheckBox : Accessible.Button
++    Accessible.name: label
++    Accessible.checked: isActive
+     property color activeColor: ThemeBackend.blue
+     readonly property bool isHovered: qaMa.containsMouse
+-    property color contentColor: (isActive && !qaGlass.active) ? ThemeBackend.crust : ((isActive || isHovered) ? ThemeBackend.text : ThemeBackend.subtext0)
++    property color contentColor: tileMode ? ThemeBackend.text : ((isActive && !qaGlass.active) ? ThemeBackend.crust : ((isActive || isHovered) ? ThemeBackend.text : ThemeBackend.subtext0))
+     property real customFontSize: 0
+     property string customFontFamily: ""
+     property string actionId: ""
+@@ -39,7 +50,7 @@ Rectangle {
+     signal leftClicked()
+     signal rightClicked()
+ 
+-    color: qaGlass.active ? "transparent" : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
++    color: qaGlass.active ? "transparent" : (tileMode && isActive ? Qt.tint(ThemeBackend.surface1, Qt.alpha(activeColor, 0.23)) : isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
+ 
+     GlassFill {
+         id: qaGlass
+@@ -119,7 +130,49 @@ Rectangle {
+         }
+     }
+ 
++    Rectangle {
++        visible: qaBtn.tileMode && qaBtn.isActive
++        width: qaBtn.panel.s(7)
++        height: width
++        radius: width/2
++        anchors.right: parent.right
++        anchors.top: parent.top
++        anchors.margins: qaBtn.panel.s(9)
++        color: qaBtn.activeColor
++    }
++    Column {
++        visible: qaBtn.tileMode
++        anchors.centerIn: parent
++        width: parent.width - qaBtn.panel.s(16)
++        spacing: qaBtn.panel.s(4)
++        Text {
++            anchors.horizontalCenter: parent.horizontalCenter
++            text: qaBtn.iconText
++            font.family: qaBtn.customFontFamily !== "" ? qaBtn.customFontFamily : ThemeBackend.iconFont
++            font.pixelSize: qaBtn.customFontSize > 0 ? qaBtn.customFontSize : qaBtn.panel.s(20)
++            color: qaBtn.tileMode && qaBtn.isActive ? qaBtn.activeColor : qaBtn.contentColor
++        }
++        Text {
++            width: parent.width
++            horizontalAlignment: Text.AlignHCenter
++            text: qaBtn.label
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: qaBtn.panel.s(11)
++            font.weight: Font.DemiBold
++            color: qaBtn.contentColor
++            elide: Text.ElideRight
++        }
++    }
++    Rectangle {
++        anchors.fill: parent
++        radius: qaBtn.radius
++        visible: qaBtn.activeFocus
++        color: "transparent"
++        border.width: qaBtn.panel.s(2)
++        border.color: qaBtn.contentColor
++    }
+     Row {
++        visible: !qaBtn.tileMode
+         anchors.centerIn: parent
+         layoutDirection: I18n.layoutDirection
+         spacing: qaBtn.panel.s(8)
+diff --git a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
+index 262d957..a982708 100644
+--- a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml
++++ b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
+@@ -1,4 +1,5 @@
+ import QtQuick
++import QtQuick.Controls as Controls
+ import QtQuick.Layouts
+ import "../"
+ 
+@@ -29,15 +30,21 @@ Item {
+         anchors.right: parent.right
+         spacing: view.panel.s(6)
+ 
+-        RowLayout {
++        GridLayout {
+             Layout.fillWidth: true
+-            Layout.preferredHeight: view.panel.s(73)
+-            spacing: view.panel.s(6)
++            columns: 3
++            rowSpacing: view.panel.s(6)
++            columnSpacing: view.panel.s(6)
+ 
+             SystemPanelQuickActionButton {
+                 id: nightLightBtn
+                 panel: view.panel
+                 actionId: "nightlight"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.nightlight", "Night light")
+                 festiveBulbColor: Festive.gold
+                 festiveSeed: 3
+                 festiveShowHat: true
+@@ -59,6 +66,11 @@ Item {
+                 id: coffeeBtn
+                 panel: view.panel
+                 actionId: "caffeine"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.caffeine", "Stay awake")
+                 festiveBulbColor: Festive.green
+                 festiveSeed: 7
+                 activeColor: Qt.tint(ThemeBackend.peach, "#5c3016")
+@@ -94,9 +106,39 @@ Item {
+                 }
+             }
+ 
++            SystemPanelQuickActionButton {
++                panel: view.panel
++                actionId: "low-load"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.game", "Game mode")
++                visible: Compositor.lowLoadAvailable
++                activeColor: ThemeBackend.green
++                isActive: Compositor.lowLoadActive
++                iconText: "󰊴"
++                Accessible.role: Accessible.CheckBox
++                Accessible.name: I18n.t("syspanel.low_load", "Low load") + " (Super+G)"
++                Accessible.checked: isActive
++                Accessible.onPressAction: leftClicked()
++                Controls.ToolTip.visible: isHovered && view.panel.visible
++                Controls.ToolTip.delay: 450
++                Controls.ToolTip.text: Accessible.name
++                onLeftClicked: {
++                    Sounds.playSfx("system/quick_click.wav");
++                    Compositor.toggleLowLoad();
++                }
++            }
++
+             SystemPanelQuickActionButton {
+                 panel: view.panel
+                 actionId: "wifi"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.wifi", "Wi-Fi")
+                 festiveBulbColor: Festive.blue
+                 festiveSeed: 11
+                 iconText: isActive ? "󰤨" : "󰤮"
+@@ -114,6 +156,11 @@ Item {
+             SystemPanelQuickActionButton {
+                 panel: view.panel
+                 actionId: "bluetooth"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.bluetooth", "Bluetooth")
+                 festiveBulbColor: Festive.gold
+                 festiveSeed: 23
+                 iconText: isActive ? "󰂯" : "󰂲"
+@@ -131,6 +178,11 @@ Item {
+             SystemPanelQuickActionButton {
+                 panel: view.panel
+                 actionId: "airplane"
++                tileMode: true
++                Layout.preferredWidth: 1
++                Layout.preferredHeight: view.panel.s(62)
++                Layout.fillHeight: false
++                label: I18n.t("syspanel.quick.airplane", "Airplane")
+                 festiveBulbColor: Festive.red
+                 festiveSeed: 31
+                 festiveShowHolly: true
 diff --git a/build/src/quickshell/syspanel/SystemPanelSensors.qml b/build/src/quickshell/syspanel/SystemPanelSensors.qml
 new file mode 100644
 index 0000000..cc326e4
@@ -2409,7 +4151,7 @@ index 0000000..cc326e4
 +    }
 +}
 diff --git a/official/src/quickshell/syspanel/SystemPanelSliders.qml b/build/src/quickshell/syspanel/SystemPanelSliders.qml
-index 8d40aa0..ca69eef 100644
+index 8d40aa0..f50ff56 100644
 --- a/official/src/quickshell/syspanel/SystemPanelSliders.qml
 +++ b/build/src/quickshell/syspanel/SystemPanelSliders.qml
 @@ -1,6 +1,7 @@
@@ -2469,7 +4211,79 @@ index 8d40aa0..ca69eef 100644
      radius: panel.boxRadius
      color: slidersGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
      opacity: panel.introSliders
-@@ -251,6 +281,56 @@ Rectangle {
+@@ -91,10 +121,10 @@ Rectangle {
+                     anchors.fill: parent
+                     implicitHeight: panel.s(18)
+                     from: 0.0
+-                    to: 100.0
++                    to: 150.0
+                     stepSize: 1.0
+                     showValueBubble: true
+-                    valueFormatter: function(v) { return Math.round(v) }
++                    valueFormatter: function(v) { return Math.round(v) + "%" }
+                     value: panel.sysVolume
+                     backgroundColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                     accentColor: Festive.decorations ? (panel.sysMuted ? Qt.darker(Festive.red, 1.45) : Festive.green) : (panel.sysMuted ? ThemeBackend.surface2 : panel.volColor)
+@@ -118,7 +148,7 @@ Rectangle {
+                         volSyncDelay.restart();
+                     }
+                     onMoved: (val) => {
+-                        let pct = Math.max(0, Math.min(100, Math.round(val)));
++                        let pct = Math.max(0, Math.min(150, Math.round(val)));
+                         volSlider.value = pct;
+                         if (Audio.effectiveSink) {
+                             Audio.setVolumeAndUnmute(Audio.effectiveSink, pct, true);
+@@ -126,6 +156,17 @@ Rectangle {
+                     }
+                 }
+ 
++                Rectangle {
++                    anchors.verticalCenter: volSlider.verticalCenter
++                    x: volSlider.x + volSlider.width * (100 / 150) - width / 2
++                    width: Math.max(1,panel.s(2))
++                    height: panel.s(12)
++                    radius: width/2
++                    color: volSlider.value >= 100 ? ThemeBackend.crust : ThemeBackend.subtext0
++                    opacity: 0.9
++                    z: 2
++                }
++
+                 Loader {
+                     anchors.fill: parent
+                     active: Festive.decorations && slidersBox.panel.visible
+@@ -142,6 +183,15 @@ Rectangle {
+                     }
+                 }
+             }
++            Text {
++                Layout.preferredWidth: panel.s(42)
++                horizontalAlignment: Text.AlignRight
++                text: panel.sysMuted ? "—" : Math.round(volSlider.value) + "%"
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: panel.s(12)
++                font.weight: Font.DemiBold
++                color: ThemeBackend.text
++            }
+         }
+ 
+         RowLayout {
+@@ -236,6 +286,15 @@ Rectangle {
+                     }
+                 }
+             }
++            Text {
++                Layout.preferredWidth: panel.s(42)
++                horizontalAlignment: Text.AlignRight
++                text: Math.round(briSlider.value) + "%"
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: panel.s(12)
++                font.weight: Font.DemiBold
++                color: ThemeBackend.text
++            }
+         }
+ 
+         Repeater {
+@@ -251,6 +310,56 @@ Rectangle {
                  seed: index
              }
          }
@@ -3529,6 +5343,19 @@ index 0000000..c305ab0
 +        detail = getattr(exc, 'stderr', None) or str(exc)
 +        print(json.dumps({'error': detail.strip()}))
 +        sys.exit(1)
+diff --git a/official/src/scripts/volume.sh b/build/src/scripts/volume.sh
+index 8b7e7da..bfdc3c0 100755
+--- a/official/src/scripts/volume.sh
++++ b/build/src/scripts/volume.sh
+@@ -4,7 +4,7 @@ ACTION=$1
+ 
+ case $ACTION in
+     raise)
+-        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
++        wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+         ;;
+     lower)
+         wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 diff --git a/build/src/scripts/window-settings.py b/build/src/scripts/window-settings.py
 new file mode 100644
 index 0000000..6b87481
@@ -3767,321 +5594,3 @@ index 0000000..6b87481
 +    except Exception as error:
 +        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
 +        sys.exit(1)
-diff --git a/official/src/quickshell/reusables/media/Visualizer.qml b/build/src/quickshell/reusables/media/Visualizer.qml
-index 1240a7b..0b74a17 100644
---- a/official/src/quickshell/reusables/media/Visualizer.qml
-+++ b/build/src/quickshell/reusables/media/Visualizer.qml
-@@ -43,8 +43,9 @@ Item {
-         let srcLen = Spectrum.barCount;
-         let half = (n - 1) / 2;
-         let ring = root.continuous && root.ringRadius > 0;
--        let map = new Array(n);
--        for (let i = 0; i < n; i++) {
-+        // A continuous ring mirrors about n/2, not (n-1)/2 like a straight spectrum.
-+        let map = new Array(root.mirrored && !ring ? Math.ceil(n / 2) : n);
-+        for (let i = 0; i < map.length; i++) {
-             let norm = ring ? Math.abs(i - n / 2) / (n / 2) : (root.mirrored ? (half > 0 ? Math.abs(i - half) / half : 0) : i / (n - 1));
-             let pos = Math.pow(norm, root.curve) * (srcLen - 1);
-             let idx0 = Math.floor(pos);
-@@ -78,7 +79,7 @@ Item {
- 
-     function mapLevelsInto(source, out) {
-         let map = root.sourceMap;
--        let n = map.length;
-+        let n = root.levelCount;
-         if (!source || source.length === 0) {
-             for (let i = 0; i < n; i++) out[i] = 0.0;
-             return out;
-@@ -87,7 +88,7 @@ Item {
-         let threshold = root.threshold;
-         let gamma = root.gamma;
-         let invRange = threshold < 1.0 ? (1.0 / (1.0 - threshold)) : 1.0;
--        for (let i = 0; i < n; i++) {
-+        for (let i = 0; i < map.length; i++) {
-             let m = map[i];
-             let v0 = source[m.idx0] || 0.0;
-             let v1 = source[m.idx1] || 0.0;
-@@ -96,6 +97,7 @@ Item {
-             let val = raw < threshold ? 0.0 : Math.pow((raw - threshold) * invRange, gamma);
-             out[i] = val <= 0.0 ? 0.0 : (val >= 1.0 ? 1.0 : val);
-         }
-+        for (let i = map.length; i < n; i++) out[i] = out[n - 1 - i];
-         return out;
-     }
- 
-diff --git a/official/src/quickshell/singletons/audio/Lyrics.qml b/build/src/quickshell/singletons/audio/Lyrics.qml
-index e6009b1..524da6d 100644
---- a/official/src/quickshell/singletons/audio/Lyrics.qml
-+++ b/build/src/quickshell/singletons/audio/Lyrics.qml
-@@ -286,22 +286,27 @@ Item {
- 
-     Timer {
-         id: positionTimer
-+        property int fineTicks: 0
-         interval: 100
-         repeat: true
-         running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
-         onRunningChanged: {
-+            positionTimer.fineTicks = 0;
-             if (running) positionTimer.interval = 25;
-         }
-         onTriggered: {
-             if (root.player) {
--                if (typeof root.player.positionChanged === "function") {
--                    root.player.positionChanged();
--                }
-                 root.applyPosition(root.player.position);
-             } else {
-                 root.applyPosition(MprisController.livePosition);
-             }
--            positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
-+            let nextInterval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
-+            // Only lyrics need 25 ms ticks. Flush on both cadence changes to avoid a gap in seek bars.
-+            if (positionTimer.interval === 100 || nextInterval === 100 || ++positionTimer.fineTicks >= 4) {
-+                positionTimer.fineTicks = 0;
-+                if (root.player && typeof root.player.positionChanged === "function") root.player.positionChanged();
-+            }
-+            positionTimer.interval = nextInterval;
-         }
-     }
- 
-diff --git a/official/src/quickshell/polkit/Polkit.qml b/build/src/quickshell/polkit/Polkit.qml
-index 6ed061c..8b402e6 100644
---- a/official/src/quickshell/polkit/Polkit.qml
-+++ b/build/src/quickshell/polkit/Polkit.qml
-@@ -17,6 +17,7 @@ Scope {
-         opacity: 0.55
-         blockInput: true
-         namespace: "serpantinum-polkit-dim"
-+        onClicked: PolkitService.cancel()
-     }
- 
-     ShellOverlayWindow {
-@@ -30,7 +31,9 @@ Scope {
-         overlayOpen: PolkitService.isActive
-         visible: PolkitService.isActive
-         exclusiveKeyboardFocus: true
-+        dismissOnOutsideClick: true
-         focusTarget: passwordInput
-+        onOutsideClicked: PolkitService.cancel()
-         onEscapeDismissed: PolkitService.cancel()
-         onOverlayOpenChanged: {
-             if (overlayOpen) {
-diff --git a/official/src/quickshell/singletons/system/Compositor.qml b/build/src/quickshell/singletons/system/Compositor.qml
-index d405acd..80bb0d3 100644
---- a/official/src/quickshell/singletons/system/Compositor.qml
-+++ b/build/src/quickshell/singletons/system/Compositor.qml
-@@ -1,6 +1,7 @@
- pragma Singleton
- import QtQuick
- import Quickshell
-+import Quickshell.Io
- import Quickshell.Wayland
- import Quickshell.Hyprland
- import "../../"
-@@ -18,6 +19,28 @@ Item {
-         return "unknown";
-     }
- 
-+    readonly property bool lowLoadAvailable: name === "hyprland" && lowLoadFlag.path !== ""
-+    readonly property bool lowLoadActive: lowLoadFlag.enabled
-+
-+    FileView {
-+        id: lowLoadFlag
-+        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || ""
-+        readonly property string signature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
-+        property bool enabled: false
-+        path: runtime && signature ? runtime + "/hypr/" + signature + "/low-load" : ""
-+        watchChanges: true
-+        printErrors: false
-+        onFileChanged: reload()
-+        onLoaded: enabled = text().trim() === "on"
-+        onLoadFailed: enabled = false
-+    }
-+
-+    function toggleLowLoad() {
-+        if (root.lowLoadAvailable) {
-+            Quickshell.execDetached(["hyprctl", "eval", "require('serpantinum/low-load')(true)"]);
-+        }
-+    }
-+
-     readonly property int interactiveKeyboardFocus: name === "mango" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-     readonly property bool requiresBottomExclusionLayer: name === "mango"
-     readonly property bool supportsPerMonitorWorkspaceNumbering: name === "hyprland"
-diff --git a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
-index 262d957..9edf1de 100644
---- a/official/src/quickshell/syspanel/SystemPanelQuickActions.qml
-+++ b/build/src/quickshell/syspanel/SystemPanelQuickActions.qml
-@@ -1,4 +1,5 @@
- import QtQuick
-+import QtQuick.Controls as Controls
- import QtQuick.Layouts
- import "../"
- 
-@@ -94,6 +95,26 @@ Item {
-                 }
-             }
- 
-+            SystemPanelQuickActionButton {
-+                panel: view.panel
-+                actionId: "low-load"
-+                visible: Compositor.lowLoadAvailable
-+                activeColor: ThemeBackend.green
-+                isActive: Compositor.lowLoadActive
-+                iconText: "󰊴"
-+                Accessible.role: Accessible.CheckBox
-+                Accessible.name: I18n.t("syspanel.low_load", "Low load") + " (Super+G)"
-+                Accessible.checked: isActive
-+                Accessible.onPressAction: leftClicked()
-+                Controls.ToolTip.visible: isHovered && view.panel.visible
-+                Controls.ToolTip.delay: 450
-+                Controls.ToolTip.text: Accessible.name
-+                onLeftClicked: {
-+                    Sounds.playSfx("system/quick_click.wav");
-+                    Compositor.toggleLowLoad();
-+                }
-+            }
-+
-             SystemPanelQuickActionButton {
-                 panel: view.panel
-                 actionId: "wifi"
-diff --git a/official/src/quickshell/singletons/audio/Audio.qml b/build/src/quickshell/singletons/audio/Audio.qml
-index f23b4a4..a04142e 100644
---- a/official/src/quickshell/singletons/audio/Audio.qml
-+++ b/build/src/quickshell/singletons/audio/Audio.qml
-@@ -57,10 +57,12 @@ Singleton {
-         return false;
-     }
- 
-+    readonly property var equalizerSink: root.pipewireNodes().find(n => !n.isStream && n.isSink && n.name === "serpantinum_sink") ?? null
-+
-     readonly property var outputs: {
-         let arr = [];
-         for (const n of root.pipewireNodes()) {
--            if (!n.isStream && n.isSink && n.audio) arr.push(n);
-+            if (!n.isStream && n.isSink && n.audio && n !== root.equalizerSink) arr.push(n);
-         }
-         return AudioCache.updateOutputs(arr);
-     }
-@@ -160,15 +162,28 @@ Singleton {
-     }
- 
-     function setDefaultOutput(node) {
--        if (node) Pipewire.preferredDefaultAudioSink = node;
-+        if (node && node !== root.equalizerSink) Pipewire.preferredDefaultAudioSink = node;
-+    }
-+
-+    // Route explicit microphone controls through the clean-source mute bridge.
-+    function ramMic(action, value) {
-+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/ram-audio-mic", action, value]);
-     }
- 
-     function setDefaultInput(node) {
--        if (node) Pipewire.preferredDefaultAudioSource = node;
-+        if (node && node.name === "ram_mic_clean") {
-+            root.ramMic("mode", "clean");
-+        } else if (node && node.name === "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
-+                   && root.defaultSource && root.defaultSource.name === "ram_mic_clean") {
-+            root.ramMic("mode", "raw");
-+        } else if (node) Pipewire.preferredDefaultAudioSource = node;
-     }
- 
-     function toggleMute(node) {
--        if (node && node.audio) node.audio.muted = !node.audio.muted;
-+        if (!node || !node.audio) return;
-+        if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name) {
-+            root.ramMic("mute", "toggle");
-+        } else node.audio.muted = !node.audio.muted;
-     }
- 
-     function setVolume(node, pct) {
-@@ -178,7 +193,11 @@ Singleton {
-     function _applyVolumeAndUnmute(node, percent) {
-         if (!node || !node.audio) return;
-         let pct = Math.max(0, Math.min(150, Math.round(Number(percent) || 0)));
--        if (pct > 0 && node.audio.muted) node.audio.muted = false;
-+        if (pct > 0 && node.audio.muted) {
-+            if (node.name === "ram_mic_clean" && root.defaultSource && root.defaultSource.name === node.name)
-+                root.ramMic("mute", "off");
-+            else node.audio.muted = false;
-+        }
-         root.setVolume(node, pct);
-     }
- 
-diff --git a/official/src/quickshell/bar/faces/vol/VolFace.qml b/build/src/quickshell/bar/faces/vol/VolFace.qml
-index 24b2b15..c4ef1a0 100644
---- a/official/src/quickshell/bar/faces/vol/VolFace.qml
-+++ b/build/src/quickshell/bar/faces/vol/VolFace.qml
-@@ -50,7 +50,7 @@ BarPillFaceBase {
-         resetInterval: 200
-         onStepped: delta => {
-             if (root.isPreview || !root.audioNode) return;
--            let newVol = Math.max(0, Math.min(100, root.sysVolume + (delta * 5)));
-+            let newVol = Math.max(0, Math.min(root.isInput ? 100 : 150, root.sysVolume + (delta * 5)));
-             Audio.setVolume(root.audioNode, newVol);
-         }
-     }
-@@ -187,7 +187,7 @@ BarPillFaceBase {
-             readonly property bool hovered: circleMouse.containsMouse
-             readonly property color ringColor: root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0
- 
--            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / 100)) : 0
-+            property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / (root.isInput ? 100 : 150))) : 0
-             Behavior on animValue { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
- 
-             width: circleRow.implicitWidth
-diff --git a/official/src/scripts/volume.sh b/build/src/scripts/volume.sh
-index 8b7e7da..bfdc3c0 100755
---- a/official/src/scripts/volume.sh
-+++ b/build/src/scripts/volume.sh
-@@ -4,7 +4,7 @@ ACTION=$1
- 
- case $ACTION in
-     raise)
--        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
-+        wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
-         ;;
-     lower)
-         wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
-diff --git a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
-index afc03a9..fede842 100644
---- a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
-+++ b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
-@@ -116,8 +116,18 @@ QtObject {
-         return "";
-     }
- 
--    function open(id, arg, screen) {
-+    function _surface(id) {
-         let surface = Registry.getSurface(id);
-+        if (surface && surface.id === "volume") {
-+            let hub = PluginManager.contextFor("punk.audio-hub");
-+            if (hub && hub.main && hub.permissions.has("exec"))
-+                return Registry.getSurface("p:punk.audio-hub/audio") || surface;
-+        }
-+        return surface;
-+    }
-+
-+    function open(id, arg, screen) {
-+        let surface = _surface(id);
-         if (!surface) return;
- 
-         let effectiveArg = _effectiveArg(id, surface.id, arg);
-@@ -162,7 +172,7 @@ QtObject {
-             closeAll();
-             return;
-         }
--        let surface = Registry.getSurface(id);
-+        let surface = _surface(id);
-         if (!surface) return;
-         if (surface.id === "guide") settingsWindowOpen = false;
-         if (surface.host === "standalone") {
-@@ -175,7 +185,7 @@ QtObject {
-     }
- 
-     function toggle(id, arg, screen) {
--        let surface = Registry.getSurface(id);
-+        let surface = _surface(id);
-         if (!surface) return;
- 
-         let effectiveArg = _effectiveArg(id, surface.id, arg);
