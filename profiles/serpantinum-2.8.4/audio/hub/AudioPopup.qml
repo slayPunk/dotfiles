@@ -453,7 +453,7 @@ Popup {
                                     ColumnLayout {
                                         spacing: plugin.s(2)
                                         Label {
-                                            text: (masterSlider.isDragging ? Math.round(masterSlider.value) : (snap.volume ?? "—")) + "%"
+                                            text: (masterSlider.isDragging ? Math.round(masterSlider.value) : (root.main && root.main.masterIntent ? root.main.masterIntent.amount : (snap.volume ?? "—"))) + "%"
                                             font.pixelSize: plugin.s(34)
                                             font.bold: true
                                             color: masterSlider.value > 100 ? root.warningText : root.accentText
@@ -472,25 +472,25 @@ Popup {
                                     Action {
                                         text: "−"
                                         Accessible.name: plugin.t("volumeDown", "Decrease volume")
-                                        enabled: !!snap.default && !root.busy
-                                        onClicked: root.action(["master", snap.default, Math.max(0, snap.volume - 5)])
+                                        enabled: !!snap.default && (!root.busy || !!(root.main && root.main.masterIntent))
+                                        onClicked: root.main.requestMaster(snap.default, -5, true)
                                     }
                                     VolumeControl {
                                         id: masterSlider
                                         Layout.fillWidth: true
-                                        liveValue: snap.volume || 0
+                                        liveValue: root.main && root.main.masterIntent ? root.main.masterIntent.amount : (snap.volume || 0)
                                         enabled: !!snap.default && !root.busy
                                         accentColor: value > 100 ? plugin.theme.red : plugin.theme.mauve
                                         Accessible.name: plugin.t("volumeLabel", "Volume")
                                         onCommitVolume: function (amount) {
-                                            root.action(["master", snap.default, amount]);
+                                            root.main.requestMaster(snap.default, amount, false);
                                         }
                                     }
                                     Action {
                                         text: "+"
                                         Accessible.name: plugin.t("volumeUp", "Increase volume")
-                                        enabled: !!snap.default && !root.busy
-                                        onClicked: root.action(["master", snap.default, Math.min(150, snap.volume + 5)])
+                                        enabled: !!snap.default && (!root.busy || !!(root.main && root.main.masterIntent))
+                                        onClicked: root.main.requestMaster(snap.default, 5, true)
                                     }
                                 }
                                 RowLayout {
@@ -817,7 +817,7 @@ Popup {
                         Caption {
                             Layout.fillWidth: true
                             visible: mic.available === false
-                            text: mic.error || plugin.t("missingMic", "Microphone backend is unavailable")
+                            text: mic.error || plugin.t("missingMic", "Microphone backend is unavailable") + ((mic.missing || []).length ? "\n" + plugin.t("missingDependencies", "Missing dependencies:") + "\n" + mic.missing.join("\n") : "")
                             wrapMode: Text.Wrap
                         }
                     }
@@ -1327,6 +1327,7 @@ Popup {
                                 anchors.fill: parent
                                 anchors.margins: plugin.s(8)
                                 spacing: plugin.s(5)
+                                uniformCellSizes: true
                                 Repeater {
                                     model: peq.bands || []
                                     delegate: ColumnLayout {
@@ -1337,7 +1338,8 @@ Popup {
                                         Layout.preferredWidth: 1
                                         spacing: plugin.s(4)
                                         Label {
-                                            Layout.alignment: Qt.AlignHCenter
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
                                             text: root.gainLabel((root.eqBands[fader.index] || fader.modelData).gain)
                                             font.bold: true
                                             color: root.bandIndex === fader.index ? root.accentText : plugin.theme.text
@@ -1364,7 +1366,8 @@ Popup {
                                             Accessible.name: root.freqLabel(fader.modelData.freq) + " Hz"
                                         }
                                         Caption {
-                                            Layout.alignment: Qt.AlignHCenter
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
                                             text: root.freqLabel(fader.modelData.freq) + " Hz"
                                         }
                                     }

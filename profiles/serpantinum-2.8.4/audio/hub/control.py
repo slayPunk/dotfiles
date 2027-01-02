@@ -247,6 +247,8 @@ def run(argv):
     elif action=="master" and len(args)==2:
         vol=int(args[1])
         if not 0<=vol<=150: raise ValueError("Громкость вне диапазона")
+        if args[0] != call("pactl","get-default-sink"):
+            raise ValueError("Default output changed")
         call("pactl","set-sink-volume",validated_sink(args[0]),f"{vol}%")
     elif action=="volume" and len(args)==3:
         vol=int(args[2])
@@ -257,10 +259,26 @@ def run(argv):
     else:
         raise ValueError("Недопустимая команда")
     return snapshot()
+def error_message(exc):
+    # Helpers print JSON on stdout on a nonzero exit; expose the human message.
+    for candidate in (getattr(exc, "output", None), getattr(exc, "stderr", None)):
+        if not candidate:
+            continue
+        if isinstance(candidate, bytes):
+            candidate = candidate.decode(errors="replace")
+        try:
+            result = json.loads(candidate)
+            if isinstance(result, dict) and isinstance(result.get("error"), str) and result["error"]:
+                return result["error"].strip()[:250]
+        except (ValueError, TypeError):
+            pass
+    raw = getattr(exc,"stderr",None) or getattr(exc,"output",None) or str(exc)
+    if isinstance(raw,bytes):
+        raw=raw.decode(errors="replace")
+    return str(raw).strip()[:250]
+
 if __name__=="__main__":
     try:
         print(json.dumps(run(sys.argv[1:]), ensure_ascii=False))
     except (OSError, ValueError, subprocess.SubprocessError) as e:
-        msg = getattr(e,"stderr",None) or getattr(e,"output",None) or str(e)
-        if isinstance(msg,bytes): msg=msg.decode(errors="replace")
-        print(json.dumps({"error":str(msg).strip()[:250]},ensure_ascii=False)); sys.exit(1)
+        print(json.dumps({"error":error_message(e)},ensure_ascii=False)); sys.exit(1)

@@ -14,6 +14,21 @@ PluginMain {
     property bool busy: false
     property bool refreshing: false
     property var pendingAction: null
+    property var masterIntent: null
+    function requestMaster(target, value, relative) {
+        if (!target || target !== snapshotData.default || (busy && !masterIntent)) return
+        const base = masterIntent && masterIntent.target === target ? masterIntent.amount : Number(snapshotData.volume || 0)
+        masterIntent = {target:target, amount:Math.max(0, Math.min(150, Math.round(relative ? base + value : value)))}
+        flushMaster()
+    }
+    function flushMaster() {
+        if (!masterIntent || busy || refreshing) return
+        if (!plugin || !plugin.permissions.has("exec") || masterIntent.target !== snapshotData.default) {
+            masterIntent = null
+            return
+        }
+        request(["master", masterIntent.target, String(masterIntent.amount)])
+    }
     property string error: ""
     property bool popupShown: false
     property string selectedPage: "playback"
@@ -47,13 +62,16 @@ PluginMain {
             } catch (e) {
                 error = plugin.t("noResponse", "No response from the audio system");
             } finally {
+                if (masterIntent && (error || masterIntent.target !== snapshotData.default ||
+                    (args[0] === "master" && masterIntent.target === args[1] && masterIntent.amount === Number(args[2]))))
+                    masterIntent = null
                 refreshing = false;
                 busy = false;
                 if (pendingAction) {
                     const next = pendingAction;
                     pendingAction = null;
                     request(next);
-                }
+                } else flushMaster();
             }
         }, {
             timeout: 22000
@@ -61,6 +79,7 @@ PluginMain {
         if (!ok) {
             busy = false;
             refreshing = false;
+            masterIntent = null;
             error = plugin.t("permission", "Allow command execution in plugin settings");
         }
     }

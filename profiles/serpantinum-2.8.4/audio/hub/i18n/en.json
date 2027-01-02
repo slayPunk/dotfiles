@@ -138,5 +138,6 @@
   "peqOutput": "Audio Hub · parametric EQ",
   "steamInterface": "Steam interface",
   "playbackStream": "Playback",
-  "systemEvent": "System event"
+  "systemEvent": "System event",
+  "missingDependencies": "Missing dependencies:"
 }

@@ -138,5 +138,6 @@
   "peqOutput": "Audio Hub · параметрический EQ",
   "steamInterface": "Интерфейс Steam",
   "playbackStream": "Воспроизведение",
-  "systemEvent": "Системное событие"
+  "systemEvent": "Системное событие",
+  "missingDependencies": "Не хватает компонентов:"
 }
