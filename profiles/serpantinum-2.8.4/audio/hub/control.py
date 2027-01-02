@@ -20,6 +20,9 @@ def volume(item):
         return min(150, max(0, round(next(iter(item["volume"].values()))["value"] / 655.36)))
     except (KeyError, TypeError, StopIteration):
         return 0
+def label(value):
+    return str(value).replace("<","‹").replace(">","›").replace("&","＆").replace("\n"," ")[:96]
+
 def devices(nodes, kind):
     result = []
     for node in nodes:
@@ -59,6 +62,70 @@ def select_device(kind, name, serial):
                 return
     call("pactl", "set-default-" + kind, name)
 
+def visible_mixer_stream(item):
+    p = item.get("properties", {})
+    # The shell's own sounds already have a persistent volume/mute control.
+    # Do not hide unrelated applications, including Serpantinum plugins.
+    return (p.get("application.id") not in {"serpantinum-sfx", "serpantinum-audio-test"}
+            and p.get("application.name") != "serpantinum-sfx"
+            and p.get("node.group") != "serpantinum-audio"
+            and p.get("node.link-group") not in {"ram_audio_peq", "serpantinum_audio_hub_peq"}
+            and p.get("node.name") not in {"ram_audio_peq_out", "serpantinum_audio_hub_peq_out"})
+
+def stream_metadata(item):
+    p = item.get("properties", {})
+    name = str(p.get("application.name") or p.get("application.process.binary") or "Application")
+    binary = str(p.get("application.process.binary") or "")
+    app_id = str(p.get("application.id") or "")
+    serial = str(p.get("object.serial", ""))
+    # Chromium inside Steam is the web helper, not the user's browser.
+    if binary.lower() == "steamwebhelper":
+        app = "Steam"
+        group = "steam:webhelper"
+    else:
+        app = re.sub(r"\.exe$", "", name, flags=re.I)
+        group = ("app:" + app_id if app_id else "binary:" + binary.lower() + ":" + name.lower()) if (app_id or binary or name != "Application") else "stream:" + str(item["index"])
+    role = str(p.get("media.role") or "").lower()
+    event = role in {"event", "notification", "system"}
+    if event:
+        group = "event:" + group
+    detail = str(p.get("media.name") or "")
+    if detail.lower() == name.lower():
+        detail = ""
+    return {"id": item["index"], "serial": serial, "app": label(app),
+            "group": group, "detail": label(detail), "binary": label(binary), "event": event,
+            "sink": item.get("sink"), "volume": volume(item), "muted": item.get("mute", False)}
+
+def apply_group(op, encoded, amount):
+    members = json.loads(encoded)
+    if not isinstance(members, list) or not 1 <= len(members) <= 64:
+        raise ValueError("Invalid stream group")
+    pairs = []
+    for member in members:
+        if not isinstance(member, list) or len(member) != 2 or not str(member[0]).isdigit() or not isinstance(member[1], str) or not member[1]:
+            raise ValueError("Invalid stream identity")
+        pairs.append((int(member[0]), member[1]))
+    if len(set(pairs)) != len(pairs) or len({i for i, _ in pairs}) != len(pairs):
+        raise ValueError("Duplicate stream identity")
+    current = {(i["index"], str(i.get("properties", {}).get("object.serial", ""))): i for i in lists("sink-inputs") if visible_mixer_stream(i)}
+    if not all(pair in current for pair in pairs):
+        raise ValueError("Audio streams changed. Refresh and retry.")
+    if len({stream_metadata(current[pair])["group"] for pair in pairs}) != 1:
+        raise ValueError("Streams do not belong to one application")
+    if op == "volume":
+        v = int(amount)
+        if not 0 <= v <= 150:
+            raise ValueError("Volume out of range")
+        cmd, arg = "set-sink-input-volume", f"{v}%"
+    elif op == "mute" and amount in {"0", "1"}:
+        cmd, arg = "set-sink-input-mute", amount
+    elif op == "route":
+        cmd, arg = "move-sink-input", validated_sink(amount)
+    else:
+        raise ValueError("Invalid group operation")
+    for index, serial in pairs:
+        call("pactl", cmd, validated_stream(index, serial), arg)
+
 def snapshot():
     sinks = lists("sinks")
     inputs = lists("sink-inputs")
@@ -74,11 +141,9 @@ def snapshot():
     outputs = [sink_item(s) for s in sinks]
     streams = []
     for i in inputs:
-        p = i.get("properties", {})
-        app = p.get("application.name") or p.get("application.process.binary") or "Приложение"
-        if str(app).lower().startswith("serpantinum") or p.get("node.group") == "serpantinum-audio":
+        if not visible_mixer_stream(i):
             continue
-        streams.append({"id":i["index"],"serial":str(p.get("object.serial","")),"app":app,"sink":i.get("sink"),"volume":volume(i),"muted":i.get("mute",False)})
+        streams.append(stream_metadata(i))
     raw = call("pw-metadata", "-n", "settings", "0")
     vals = dict(re.findall(r"key:'(clock\.[^']+)' value:'([^']+)'",raw))
     rate, quantum = int(vals.get("clock.rate","48000")), int(vals.get("clock.quantum","1024"))
@@ -175,6 +240,8 @@ def run(argv):
         if name != call("pactl", "get-default-source"):
             raise ValueError("Устройство больше не доступно")
         call("pactl", "set-source-volume", name, f"{vol}%")
+    elif action=="group" and len(args)==3:
+        apply_group(*args)
     elif action=="route" and len(args)==3:
         call("pactl","move-sink-input",validated_stream(args[0],args[1]),validated_sink(args[2]))
     elif action=="master" and len(args)==2:

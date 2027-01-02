@@ -32,3 +32,11 @@ hl.window_rule({
   match = { class = "^steam_app_default$", title = "^S[.]T[.]A[.]L[.]K[.]E[.]R[.]: Anomaly$" },
   fullscreen = true,
 })
+
+-- Read-only shortcut reference is an independent floating dialog.
+hl.window_rule({
+  name = "hotkey-reference",
+  match = { class = "^hyprland-hotkeys$" },
+  float = true,
+  center = true,
+})

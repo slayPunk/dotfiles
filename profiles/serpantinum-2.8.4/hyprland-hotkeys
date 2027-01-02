@@ -1,44 +1,218 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python3
+"""Read-only, searchable hotkey reference for the local Hyprland profile."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
 
-while IFS='|' read -r keys action; do
-    printf '<b>%-25s</b>  %s\n' "$keys" "$action"
-done <<'HOTKEYS' | rofi -dmenu -i -no-custom -no-show-icons -markup-rows -p 'Хоткеи' \
-    -mesg 'Esc — закрыть' \
-    -theme-str 'window { location: center; anchor: center; y-offset: 0px; width: 760px; } inputbar { children: [ prompt, entry ]; spacing: 10px; } prompt { padding: 10px 0; } entry { placeholder: "Поиск по клавишам и действиям"; } listview { lines: 12; scrollbar: true; } element { children: [ element-text ]; } element selected normal { background-color: @color1; text-color: @color0; }' >/dev/null
-Super + `|Шпаргалка по хоткеям
-Super + Enter / T|Терминал Kitty
-Super + E|Файловый менеджер Ski
-Super + Space / D|Поиск и запуск приложений
-Super + C / V|История буфера обмена
-Super + B|Системная панель
-Super + H|Настройки Serpantinum
-Super + W|Выбор обоев
-Super + S|Календарь
-Super + N|Сеть
-Super + M|Музыка
-Super + A|Автоскрытие верхней панели
-Super + R|Перезагрузить оболочку Serpantinum
-Super + L / Esc|Заблокировать экран
-Super + G|Включить или выключить режим низкой нагрузки
-Super + F7|Включить или выключить тачпад
-Super + Q|Закрыть активное окно
-Super + F|Полноэкранный режим
-Super + Alt + F|Развернуть или восстановить окно
-Super + Shift + F|Переключить плавающее окно
-Super + стрелки|Перевести фокус на соседнее окно
-Super + Ctrl + стрелки|Переместить окно
-Super + Shift + стрелки|Изменить размер окна
-Super + ЛКМ / ПКМ|Перетащить окно / изменить размер
-Super + J|Сменить направление разделения
-Super + 1–9 / 0|Перейти на рабочий стол 1–10
-Super + Shift + 1–9 / 0|Перенести окно на рабочий стол 1–10
-Super + Tab|Нажать — назад, удерживать — обзор
-Super + колесо мыши|Переключать рабочие столы
-Super + Alt + S|Показать или скрыть специальный стол
-Super + Alt + Shift + S|Перенести окно на специальный стол
-Print|Выбрать область для снимка
-Shift + Print|Снимок области с редактированием
-Super + Print|Снимок всего экрана
-Super + Shift + Print|Снимок всего экрана с редактированием
-Alt + Shift|Сменить раскладку EN / RU
-HOTKEYS
+from PySide6.QtCore import Qt, QLockFile, QStandardPaths
+from PySide6.QtGui import QColor, QFont, QShortcut, QKeySequence
+from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout,
+    QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSizePolicy,
+    QVBoxLayout, QWidget)
+
+# Each displayed alternative must actually be registered. Multiple keys with one
+# label (arrows, digits) are verified together rather than inferred.
+SUPER, SHIFT, CTRL, ALT = 64, 1, 4, 8
+def bind(mask, *keys):
+    return [(mask, key.upper()) for key in keys]
+
+GROUPS = {
+    "Основное": [
+        ("Шпаргалка", "Super + `", bind(SUPER, "#49")),
+        ("Терминал Kitty", "Super + T", bind(SUPER, "T")),
+        ("Буфер обмена", "Super + V", bind(SUPER, "V")),
+        ("Файловый менеджер Ski", "Super + E", bind(SUPER, "E")),
+        ("Поиск приложений", "Super + Space / D", bind(SUPER, "SPACE", "D")),
+        ("Закрыть окно", "Super + Q", bind(SUPER, "Q")),
+        ("Заблокировать экран", "Super + L / Esc", bind(SUPER, "L", "ESCAPE")),
+        ("Сменить раскладку EN / RU", "Alt + Shift", []),
+    ],
+    "Рабочие столы": [
+        ("Обзор столов / предыдущий стол", "Super + Tab", bind(SUPER, "TAB")),
+        ("Перейти на стол (1–10)", "Super + 1…0", bind(SUPER, *"1234567890")),
+        ("Перенести окно на стол", "Super + Shift + 1…0", bind(SUPER|SHIFT, *"1234567890")),
+        ("Переключать столы", "Super + колесо", bind(SUPER, "MOUSE_UP", "MOUSE_DOWN")),
+        ("Специальный стол", "Super + Alt + S", bind(SUPER|ALT, "S")),
+        ("Окно на специальный стол", "Super + Alt + Shift + S", bind(SUPER|ALT|SHIFT, "S")),
+    ],
+    "Окна": [
+        ("Полноэкранный режим", "Super + F", bind(SUPER, "F")),
+        ("Развернуть / восстановить", "Super + Alt + F", bind(SUPER|ALT, "F")),
+        ("Плавающее окно", "Super + Shift + F", bind(SUPER|SHIFT, "F")),
+        ("Фокус соседнего окна", "Super + ↑ ↓ ← →", bind(SUPER, "UP", "DOWN", "LEFT", "RIGHT")),
+        ("Переместить окно", "Super + Ctrl + ↑ ↓ ← →", bind(SUPER|CTRL, "UP", "DOWN", "LEFT", "RIGHT")),
+        ("Изменить размер окна", "Super + Shift + ↑ ↓ ← →", bind(SUPER|SHIFT, "UP", "DOWN", "LEFT", "RIGHT")),
+        ("Перетащить окно", "Super + ЛКМ", bind(SUPER, "MOUSE:272")),
+        ("Изменить размер мышью", "Super + ПКМ", bind(SUPER, "MOUSE:273")),
+        ("Направление разделения", "Super + J", bind(SUPER, "J")),
+    ],
+    "Панели и система": [
+        ("Центр управления", "Super + B", bind(SUPER, "B")),
+        ("Audio Hub — звук и EQ", "Super + U", bind(SUPER, "U")),
+        ("Настройки Serpantinum", "Super + H", bind(SUPER, "H")),
+        ("Обои", "Super + W", bind(SUPER, "W")),
+        ("Календарь", "Super + S", bind(SUPER, "S")),
+        ("Подключения", "Super + N", bind(SUPER, "N")),
+        ("Музыка", "Super + M", bind(SUPER, "M")),
+        ("Автоскрытие панели", "Super + A", bind(SUPER, "A")),
+        ("Перезагрузить оболочку", "Super + R", bind(SUPER, "R")),
+        ("Режим низкой нагрузки", "Super + G", bind(SUPER, "G")),
+        ("Тачпад вкл. / выкл.", "Super + F7", bind(SUPER, "F7")),
+    ],
+    "Снимки экрана": [
+        ("Выбрать область", "Print", bind(0, "PRINT")),
+        ("Область с редактированием", "Shift + Print", bind(SHIFT, "PRINT")),
+        ("Весь экран", "Super + Print", bind(SUPER, "PRINT")),
+        ("Весь экран с редактированием", "Super + Shift + Print", bind(SUPER|SHIFT, "PRINT")),
+    ],
+    "Медиа и яркость": [
+        ("Spotify: воспроизведение / пауза", "Play / Pause", bind(0,"XF86AudioPlay","XF86AudioPause")),
+        ("Spotify: предыдущий трек", "Previous", bind(0,"XF86AudioPrev")),
+        ("Spotify: следующий трек", "Next", bind(0,"XF86AudioNext")),
+        ("Громкость ±", "Volume + / −", bind(0,"XF86AudioRaiseVolume","XF86AudioLowerVolume")),
+        ("Выключить или включить звук", "Mute", bind(0,"XF86AudioMute")),
+        ("Микрофон вкл. / выкл.", "Mic Mute", bind(0,"XF86AudioMicMute")),
+        ("Яркость экрана ±", "Brightness + / −", bind(0,"XF86MonBrightnessUp","XF86MonBrightnessDown")),
+        ("Подсветка клавиатуры ±", "Keyboard light + / −", bind(0,"XF86KbdBrightnessUp","XF86KbdBrightnessDown")),
+        ("Кнопка питания: блокировка", "Power", bind(0,"XF86PowerOff")),
+    ],
+}
+
+def query_json(*args):
+    try:
+        return json.loads(subprocess.check_output(["hyprctl", *args, "-j"], timeout=2))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+def verified_groups():
+    data = query_json("binds")
+    keys = None if data is None else {(b["modmask"], (b["key"] or "#"+str(b["keycode"])).upper()) for b in data if not b.get("release")}
+    layout = query_json("getoption", "input:kb_options")
+    groups = {}
+    for group, rows in GROUPS.items():
+        groups[group] = [(name, combo) for name, combo, required in rows
+            if (keys is None or all(k in keys for k in required)) and
+            (required or layout is None or "grp:alt_shift_toggle" in layout.get("str",""))]
+    return groups, keys is not None
+
+def palette():
+    path = Path.home()/".config/rofi/colors-matugen.rasi"
+    try:
+        data = dict(re.findall(r"^\s*(\w+)\s*:\s*(#[0-9a-fA-F]{6})\s*;",path.read_text(),re.M))
+    except OSError:
+        data = {}
+    bg, text, accent = (QColor(data.get(k,v)) for k,v in
+        [("background","#1d1011"),("foreground","#f7dcde"),("color1","#ffb2ba")])
+    def blend(a,b,t):
+        return QColor.fromRgbF(a.redF()*(1-t)+b.redF()*t,a.greenF()*(1-t)+b.greenF()*t,a.blueF()*(1-t)+b.blueF()*t).name()
+    return dict(bg=bg.name(), text=text.name(), accent=accent.name(), surface=blend(bg,text,.065),
+                line=blend(bg,text,.15), muted=blend(bg,text,.69), selected=blend(bg,accent,.19), chip=blend(bg,text,.11))
+
+def matches(name, combo, query):
+    norm=lambda s: s.casefold().replace("+"," ").replace("ё","е")
+    return all(word in norm(name+" "+combo) for word in norm(query).split())
+
+class Reference(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Горячие клавиши")
+        self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
+        self.groups, verified = verified_groups()
+        self.category = "Все"
+        self.total = sum(map(len,self.groups.values()))
+        self.colors = p = palette()
+        size = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(1080,size.width()-40),min(760,size.height()-50))
+        self.setStyleSheet(f"""
+            QDialog {{ background:{p['bg']}; border:1px solid {p['line']}; border-radius:20px; }}
+            QWidget {{ color:{p['text']}; font-family:'JetBrains Mono'; font-size:12px; }}
+            QLabel#title {{font-size:24px;font-weight:700;}}
+            QLabel#eyebrow {{font-size:11px;font-weight:700;color:{p['accent']};}}
+            QLabel#muted {{color:{p['muted']};font-size:11px;}}
+            QLabel#section {{font-size:15px;font-weight:700;color:{p['accent']};}}
+            QLineEdit {{background:{p['surface']};border:1px solid {p['line']};border-radius:11px;padding:12px 14px;font-size:13px;}}
+            QLineEdit:focus {{border:1px solid {p['accent']};}}
+            QPushButton {{background:transparent;text-align:left;border:1px solid transparent;border-radius:10px;padding:12px 10px;}}
+            QPushButton:hover {{background:{p['surface']};}}
+            QPushButton:checked {{background:{p['selected']};color:{p['accent']};border:1px solid {p['line']};font-weight:600;}}
+            QPushButton#close {{background:{p['surface']};padding:8px 13px;text-align:center;}}
+            QFrame#card {{background:{p['surface']};border:1px solid {p['line']};border-radius:12px;}}
+            QLabel#key {{background:{p['chip']};border:1px solid {p['line']};border-radius:6px;padding:4px 8px;color:{p['accent']};font-weight:600;font-size:11px;}}
+            QScrollArea {{border:0;background:transparent;}} QScrollArea QWidget {{background:transparent;}}
+            QScrollBar:vertical {{background:transparent;width:5px;margin:2px;}}
+            QScrollBar::handle:vertical {{background:{p['line']};border-radius:2px;min-height:25px;}}
+            QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {{height:0;}}
+            QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical {{background:transparent;}}
+        """)
+        root=QVBoxLayout(self);root.setContentsMargins(23,20,23,17);root.setSpacing(14)
+        top=QHBoxLayout();title=QVBoxLayout();title.setSpacing(3)
+        title.addWidget(self.label("HYPRLAND  /  SERPANTINUM","eyebrow"))
+        title.addWidget(self.label("Горячие клавиши","title"))
+        title.addWidget(self.label("Актуальные сочетания рабочего стола","muted"))
+        top.addLayout(title);top.addStretch()
+        top.addWidget(self.label(f"{self.total} сочетаний" if verified else "Сохранённый профиль","muted"))
+        close=QPushButton("Esc   ×");close.setObjectName("close");close.clicked.connect(self.close);top.addWidget(close)
+        root.addLayout(top)
+        self.search=QLineEdit();self.search.setPlaceholderText("Поиск по действию или клавишам…");self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self.render);root.addWidget(self.search)
+        content=QHBoxLayout();content.setSpacing(20);root.addLayout(content,1)
+        sidebar=QVBoxLayout();sidebar.setSpacing(5);self.buttons={}
+        for group, count in [("Все",self.total)]+[(k,len(v)) for k,v in self.groups.items()]:
+            button=QPushButton(f"{group}  ·  {count}");button.setCheckable(True);button.setFixedWidth(204)
+            button.clicked.connect(lambda _,g=group:self.choose(g));sidebar.addWidget(button);self.buttons[group]=button
+        sidebar.addStretch()
+        sidebar.addWidget(self.label("Super = клавиша Meta","muted"))
+        content.addLayout(sidebar)
+        self.scroll=QScrollArea();self.scroll.setWidgetResizable(True);content.addWidget(self.scroll,1)
+        self.results=self.label("","muted");root.addWidget(self.results)
+        QShortcut(QKeySequence("Ctrl+F"),self,activated=self.search.setFocus)
+        QShortcut(QKeySequence("Escape"),self,activated=self.close)
+        self.choose("Все");self.search.setFocus()
+
+    def label(self,text,style=""):
+        label=QLabel(text);label.setObjectName(style);return label
+
+    def choose(self,group):
+        self.category=group
+        for g,b in self.buttons.items():b.setChecked(g==group)
+        self.render()
+
+    def render(self,*_):
+        panel=QWidget();layout=QVBoxLayout(panel);layout.setContentsMargins(0,0,9,0);layout.setSpacing(10)
+        query=self.search.text().strip()
+        n=0
+        for group,rows in self.groups.items():
+            if self.category!="Все" and group!=self.category:continue
+            show=[(name,combo) for name,combo in rows if matches(name,combo,query)]
+            if not show:continue
+            layout.addWidget(self.label(group,"section"))
+            grid=QGridLayout();grid.setSpacing(8);grid.setColumnStretch(0,1);grid.setColumnStretch(1,1)
+            for i,(name,combo) in enumerate(show):
+                card=QFrame();card.setObjectName("card")
+                box=QVBoxLayout(card);box.setContentsMargins(12,10,12,10);box.setSpacing(7)
+                name_label=self.label(name);name_label.setWordWrap(True);box.addWidget(name_label)
+                badge=self.label(combo,"key");box.addWidget(badge,alignment=Qt.AlignmentFlag.AlignLeft)
+                grid.addWidget(card,i//2,i%2)
+                n+=1
+            layout.addLayout(grid)
+        if not n:
+            empty=self.label("Ничего не найдено","muted");empty.setAlignment(Qt.AlignmentFlag.AlignCenter);layout.addWidget(empty,1)
+        layout.addStretch();self.scroll.setWidget(panel)
+        self.results.setText(f"Показано {n} из {self.total}   ·   Ctrl+F — поиск   ·   Esc — закрыть")
+
+if __name__=="__main__":
+    if "--check" in sys.argv:
+        groups, verified=verified_groups()
+        assert verified
+        all_rows=[row for rows in groups.values() for row in rows]
+        assert ("Терминал Kitty","Super + T") in all_rows and ("Буфер обмена","Super + V") in all_rows
+        assert matches("Буфер обмена","Super + V","super v")
+        assert not matches("Буфер обмена","Super + V","super c")
+        print(json.dumps({"count":len(all_rows),"groups":{k:len(v) for k,v in groups.items()}},ensure_ascii=False))
+        sys.exit(0)
+    app=QApplication(sys.argv);app.setApplicationName("hyprland-hotkeys");app.setDesktopFileName("hyprland-hotkeys")
+    lock=QLockFile(str(Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.RuntimeLocation))/"hyprland-hotkeys.lock"))
+    if not lock.tryLock(0):sys.exit(0)
+    app.setFont(QFont("JetBrains Mono",11));window=Reference();window.show();sys.exit(app.exec())

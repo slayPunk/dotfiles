@@ -1,5 +1,5 @@
 diff --git a/official/src/assets/languages/en.json b/build/src/assets/languages/en.json
-index ada6d06..7990fd5 100644
+index ada6d06..243d596 100644
 --- a/official/src/assets/languages/en.json
 +++ b/build/src/assets/languages/en.json
 @@ -54,7 +54,9 @@
@@ -23,7 +23,23 @@ index ada6d06..7990fd5 100644
          },
          "style": {
            "title": "Style",
-@@ -2281,6 +2284,32 @@
+@@ -1912,7 +1915,14 @@
+     "clear": "Clear",
+     "empty": "Nothing found",
+     "recent": "Recent",
+-    "pinned": "Pinned"
++    "pinned": "Pinned",
++    "confirm_clear": "Confirm clear",
++    "hints": "↑↓ Navigate   ·   ↵ Copy   ·   Tab Preview   ·   Del Remove",
++    "pin": "Pin",
++    "unpin": "Unpin",
++    "text_type": "Text",
++    "image_type": "Image",
++    "image_hint": "Click to copy · Tab to preview"
+   },
+   "lock": {
+     "status": {
+@@ -2281,6 +2291,32 @@
      "hold_to_start": "Hold to get started"
    },
    "syspanel": {
@@ -56,7 +72,7 @@ index ada6d06..7990fd5 100644
      "user": {
        "default_name": "User",
        "default_os": "Linux",
-@@ -2296,7 +2325,10 @@
+@@ -2296,7 +2332,10 @@
      "profiles": {
        "performance": "Performance",
        "balanced": "Balanced",
@@ -68,7 +84,7 @@ index ada6d06..7990fd5 100644
      },
      "battery": {
        "fully_charged": "Fully charged",
-@@ -2312,6 +2344,11 @@
+@@ -2312,6 +2351,11 @@
        "system_name": "System",
        "hibernate_error_title": "Hibernation unavailable",
        "hibernate_error_body": "Hibernation is unavailable on this system. Please check your swap configuration."
@@ -80,12 +96,14 @@ index ada6d06..7990fd5 100644
      }
    },
    "volumepopup": {
-@@ -3521,5 +3558,178 @@
+@@ -3521,5 +3565,180 @@
        "partFailed": "{file} failed to load: {error}",
        "programMissing": "{name} is not installed"
      }
 +  },
 +  "v5_mouse": {
++    "metric_battery": "Battery",
++    "metric_dpi": "Active DPI",
 +    "receiver": "2.4 GHz USB receiver",
 +    "reading": "Reading mouse settings…",
 +    "saving": "Writing and verifying settings…",
@@ -262,7 +280,7 @@ index ada6d06..7990fd5 100644
 diff --git a/official/src/assets/languages/ru.json b/build/src/assets/languages/ru.json
 old mode 100755
 new mode 100644
-index cde1a88..7907fa1
+index cde1a88..d348e54
 --- a/official/src/assets/languages/ru.json
 +++ b/build/src/assets/languages/ru.json
 @@ -54,7 +54,9 @@
@@ -286,7 +304,23 @@ index cde1a88..7907fa1
          },
          "style": {
            "title": "Стиль",
-@@ -2282,6 +2285,32 @@
+@@ -1913,7 +1916,14 @@
+     "clear": "Очистить",
+     "empty": "Ничего не найдено",
+     "recent": "Недавние",
+-    "pinned": "Закрепленные"
++    "pinned": "Закрепленные",
++    "confirm_clear": "Подтвердить",
++    "hints": "↑↓ Выбор   ·   ↵ Копировать   ·   Tab Просмотр   ·   Del Удалить",
++    "pin": "Закрепить",
++    "unpin": "Открепить",
++    "text_type": "Текст",
++    "image_type": "Изображение",
++    "image_hint": "Нажатие — копировать · Tab — просмотр"
+   },
+   "lock": {
+     "status": {
+@@ -2282,6 +2292,32 @@
      "hold_to_start": "Удерживайте, чтобы начать"
    },
    "syspanel": {
@@ -319,7 +353,7 @@ index cde1a88..7907fa1
      "user": {
        "default_name": "Пользователь",
        "default_os": "Linux",
-@@ -2297,7 +2326,10 @@
+@@ -2297,7 +2333,10 @@
      "profiles": {
        "performance": "Производительность",
        "balanced": "Баланс",
@@ -331,7 +365,7 @@ index cde1a88..7907fa1
      },
      "battery": {
        "fully_charged": "Полностью заряжено",
-@@ -2313,6 +2345,11 @@
+@@ -2313,6 +2352,11 @@
        "system_name": "Система",
        "hibernate_error_title": "Гибернация недоступна",
        "hibernate_error_body": "Гибернация недоступна на этой системе. Проверьте настройки swap."
@@ -343,12 +377,14 @@ index cde1a88..7907fa1
      }
    },
    "volumepopup": {
-@@ -3522,5 +3559,178 @@
+@@ -3522,5 +3566,180 @@
        "partFailed": "Не удалось загрузить {file}: {error}",
        "programMissing": "{name} не установлен"
      }
 +  },
 +  "v5_mouse": {
++    "metric_battery": "Заряд",
++    "metric_dpi": "Активный DPI",
 +    "receiver": "USB-приёмник 2,4 ГГц",
 +    "reading": "Читаю настройки мыши…",
 +    "saving": "Записываю и проверяю настройки…",
@@ -1065,6 +1101,465 @@ index 1781110..efdc40a 100644
      property real layoutSpacing: widget ? widget.s(widget.isCompact ? 5 : 6) : 6
      readonly property real pitch: pillSize + layoutSpacing
  
+diff --git a/official/src/quickshell/clipboard/Clipboard.qml b/build/src/quickshell/clipboard/Clipboard.qml
+index cc403c0..6f0d1de 100644
+--- a/official/src/quickshell/clipboard/Clipboard.qml
++++ b/build/src/quickshell/clipboard/Clipboard.qml
+@@ -73,13 +73,16 @@ ShellOverlayWindow {
+     property real cornerRadius: ThemeBackend.borderRadius <= 16 ? ThemeBackend.borderRadius * 2 : Math.min(32, 32 - 16 * Math.exp(-(ThemeBackend.borderRadius - 16) / 12))
+     property real outerCornerRadius: cornerRadius
+ 
+-    property real baseLauncherWidth: isSideAttached ? Math.round(s(460) / 1.1) : Math.round(s(680) / 1.15)
++    property real baseLauncherWidth: Math.min(width, s(isSideAttached ? 440 : 600))
++    readonly property real rowHeight: s(72)
++    readonly property real rowGap: s(6)
++    property bool confirmClear: false
+     property int maxVisibleClips: isSideAttached ? 7 : 6
+ 
+     property real targetLauncherHeight: {
+         let count = Math.min(clipBoxModel.count, maxVisibleClips);
+         if (count <= 0) {
+-            return s(64);
++            return s(224);
+         }
+         let hasPinned = false;
+         let hasUnpinned = false;
+@@ -92,7 +95,7 @@ ShellOverlayWindow {
+         }
+         let sectionCount = (hasPinned ? 1 : 0) + (hasUnpinned ? 1 : 0);
+         let sectionH = sectionCount === 2 ? s(48) : (sectionCount === 1 ? s(22) : 0);
+-        return s(70) + sectionH + (count * s(56));
++        return Math.min(height - s(56), s(144) + sectionH + count * (rowHeight + rowGap));
+     }
+ 
+     property real animatedLauncherHeight: targetLauncherHeight
+@@ -481,6 +484,7 @@ ShellOverlayWindow {
+ 
+     function applyVisibleState() {
+         if (isVisible) {
++            confirmClear = false;
+             searchInput.clear();
+             filterDebounceTimer.stop();
+             if (clipboardWindow.isDirty || clipboardWindow.allFetchedClips.length === 0) {
+@@ -646,14 +650,65 @@ ShellOverlayWindow {
+                 width: clipboardWindow.baseLauncherWidth - (clipboardWindow.s(14) * 2)
+                 height: Math.max(0, parent.height - (clipboardWindow.s(14) * 2))
+ 
+-                readonly property bool isSearchAtBottom: clipboardWindow.attachEdge === "bottom"
++                readonly property bool isSearchAtBottom: false
++
++                RowLayout {
++                    id: clipboardHeader
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    height: clipboardWindow.s(34)
++                    spacing: clipboardWindow.s(9)
++                    layoutDirection: I18n.layoutDirection
++                    Rectangle {
++                        Layout.preferredWidth: clipboardWindow.s(32)
++                        Layout.preferredHeight: clipboardWindow.s(32)
++                        radius: clipboardWindow.s(10)
++                        color: Qt.alpha(ThemeBackend.mauve, 0.15)
++                        Text {
++                            anchors.centerIn: parent
++                            text: "󰅍"
++                            font.family: ThemeBackend.iconFont
++                            font.pixelSize: clipboardWindow.s(16)
++                            color: ThemeBackend.mauve
++                        }
++                    }
++                    Text {
++                        Layout.fillWidth: true
++                        text: I18n.t("clipboard.title", "Clipboard")
++                        font.family: ThemeBackend.fontFamily
++                        font.weight: Font.DemiBold
++                        font.pixelSize: clipboardWindow.s(17)
++                        color: ThemeBackend.text
++                        elide: Text.ElideRight
++                    }
++                    Rectangle {
++                        Layout.preferredWidth: totalLabel.implicitWidth + clipboardWindow.s(18)
++                        Layout.preferredHeight: clipboardWindow.s(24)
++                        radius: height / 2
++                        color: ThemeBackend.surface1
++                        Text {
++                            id: totalLabel
++                            anchors.centerIn: parent
++                            text: clipBoxModel.count + (clipboardWindow.hasMoreClips && !searchInput.text.trim() ? "+" : "")
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: clipboardWindow.s(11)
++                            color: ThemeBackend.subtext0
++                        }
++                    }
++                }
++
++                Timer {
++                    id: clearConfirmationTimer
++                    interval: 4000
++                    onTriggered: clipboardWindow.confirmClear = false
++                }
+ 
+                 RowLayout {
+                     id: searchRow
+                     z: 10
+                     anchors.left: parent.left
+                     anchors.right: parent.right
+-                    y: contentContainer.isSearchAtBottom ? (parent.height - height) : 0
++                    y: clipboardHeader.height + clipboardWindow.s(9)
+                     height: clipboardWindow.s(36)
+                     spacing: clipboardWindow.s(8)
+ 
+@@ -672,8 +727,9 @@ ShellOverlayWindow {
+                         subTextColor: ThemeBackend.subtext0
+                         borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
+                         cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+-                        fontPixelSize: clipboardWindow.s(12)
+-                        charSpacing: 1
++                        fontPixelSize: clipboardWindow.s(13)
++                        charSpacing: 0
++                        leadingIcon: "󰍉"
+ 
+                         placeholderText: I18n.t("clipboard.search", "Search clipboard")
+                         showClearButton: true
+@@ -735,32 +791,52 @@ ShellOverlayWindow {
+                     ClickButton {
+                         id: clearBtn
+                         enabled: !clipboardWindow.isClearingClips && clipBoxModel.count > 0
+-                        Layout.preferredWidth: clipboardWindow.s(80)
++                        Layout.preferredWidth: clipboardWindow.s(clipboardWindow.confirmClear ? 146 : 116)
+                         Layout.preferredHeight: clipboardWindow.s(36)
+                         horizontalPadding: clipboardWindow.s(10)
+                         cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+-                        buttonText: (I18n.t("clipboard.clear") || "Clear")
++                        buttonText: clipboardWindow.confirmClear ? I18n.t("clipboard.confirm_clear", "Confirm clear") : I18n.t("clipboard.clear", "Clear")
+                         textFontSize: clipboardWindow.s(11)
+                         buttonIcon: "󰆴"
+                         iconFontSize: clipboardWindow.s(14)
+                         accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, clearBtn.enabled ? 0.22 : 0.08)) : ThemeBackend.surface0
+                         bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+-                        textColor: ThemeBackend.text
++                        textColor: clipboardWindow.confirmClear ? ThemeBackend.red : ThemeBackend.text
+                         visible: true
+ 
+                         onTriggered: {
+-                            clipboardWindow.animateClear();
++                            if (!clipboardWindow.confirmClear) {
++                                clipboardWindow.confirmClear = true;
++                                clearConfirmationTimer.restart();
++                            } else {
++                                clipboardWindow.confirmClear = false;
++                                clearConfirmationTimer.stop();
++                                clipboardWindow.animateClear();
++                            }
+                         }
+                     }
+                 }
+ 
++                Text {
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    anchors.bottom: parent.bottom
++                    height: clipboardWindow.s(20)
++                    text: I18n.t("clipboard.hints", "↑↓ Navigate   ·   ↵ Copy   ·   Tab Preview   ·   Del Remove")
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: clipboardWindow.s(10)
++                    color: ThemeBackend.subtext0
++                    elide: Text.ElideRight
++                    verticalAlignment: Text.AlignVCenter
++                }
++
+                 Item {
+                     id: listContainer
+                     z: 1
+                     anchors.left: parent.left
+                     anchors.right: parent.right
+-                    y: contentContainer.isSearchAtBottom ? 0 : (searchRow.height + clipboardWindow.s(10))
+-                    height: Math.max(0, parent.height - searchRow.height - clipboardWindow.s(10))
++                    y: searchRow.y + searchRow.height + clipboardWindow.s(10)
++                    height: Math.max(0, parent.height - y - clipboardWindow.s(28))
+                     clip: true
+ 
+                     NumberAnimation {
+@@ -818,53 +894,22 @@ ShellOverlayWindow {
+ 
+                     Component {
+                         id: imageCardComp
+-                        Item {
++                        Rectangle {
+                             id: imgHost
+-                            anchors.fill: parent
++                            radius: clipboardWindow.s(8)
++                            color: ThemeBackend.surface0
++                            clip: true
+                             readonly property var hostLoader: parent
+-
+                             Image {
+-                                id: clipCardImgSource
+-                                anchors.centerIn: parent
+-                                width: 1
+-                                height: 1
+-                                opacity: 0.001
++                                anchors.fill: parent
++                                anchors.margins: clipboardWindow.s(3)
+                                 source: (imgHost.hostLoader && imgHost.hostLoader.imgContent && (imgHost.hostLoader.imgContent.startsWith("file://") || imgHost.hostLoader.imgContent.startsWith("/"))) ? (imgHost.hostLoader.imgContent.startsWith("file://") ? imgHost.hostLoader.imgContent : "file://" + imgHost.hostLoader.imgContent) : ""
+                                 asynchronous: true
++                                fillMode: Image.PreserveAspectFit
+                                 smooth: true
+                                 cache: false
+                                 sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
+                             }
+-
+-                            ShaderEffect {
+-                                anchors.fill: parent
+-                                visible: clipCardImgSource.status === Image.Ready && clipCardImgSource.implicitWidth > 0 && clipCardImgSource.implicitHeight > 0
+-                                property variant src: clipCardImgSource
+-                                property vector2d itemSize: Qt.vector2d(width, height)
+-                                property vector2d texSize: Qt.vector2d(clipCardImgSource.implicitWidth, clipCardImgSource.implicitHeight)
+-                                property real radius: imgHost.hostLoader ? imgHost.hostLoader.cardRadius : 0
+-                                property real expandProgress: imgHost.hostLoader ? imgHost.hostLoader.expandProgress : 0
+-                                property real fitMargin: clipboardWindow.s(6) * expandProgress
+-                                property real dpr: Screen.devicePixelRatio || 1
+-                                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_image.frag.qsb"
+-                            }
+-
+-                            Rectangle {
+-                                anchors.fill: parent
+-                                radius: imgHost.hostLoader ? imgHost.hostLoader.cardRadius : 0
+-                                color: Qt.rgba(0, 0, 0, (imgHost.hostLoader && imgHost.hostLoader.hovered) ? 0.15 : 0.0)
+-                                Behavior on color { enabled: clipboardWindow.visible; ColorAnimation { duration: 150 } }
+-                            }
+-                        }
+-                    }
+-
+-                    Component {
+-                        id: imageSelectBorderComp
+-                        Rectangle {
+-                            anchors.fill: parent
+-                            radius: parent ? parent.cardRadius : 0
+-                            color: (parent && parent.selected) ? Qt.alpha(Qt.tint(Festive.decorations ? Festive.green : ThemeBackend.mauve, Qt.alpha(ThemeBackend.text, 0.22)), 0.10) : "transparent"
+-                            Behavior on color { enabled: clipboardWindow.visible; ColorAnimation { duration: 150 } }
+                         }
+                     }
+ 
+@@ -966,12 +1011,31 @@ ShellOverlayWindow {
+                         }
+                     }
+ 
++                    Column {
++                        anchors.centerIn: parent
++                        spacing: clipboardWindow.s(8)
++                        visible: clipBoxModel.count === 0 && !clipFetcherProc.running
++                        Text {
++                            anchors.horizontalCenter: parent.horizontalCenter
++                            text: "󰅍"
++                            font.family: ThemeBackend.iconFont
++                            font.pixelSize: clipboardWindow.s(26)
++                            color: ThemeBackend.subtext0
++                        }
++                        Text {
++                            text: I18n.t("clipboard.empty", "Nothing found")
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: clipboardWindow.s(13)
++                            color: ThemeBackend.subtext0
++                        }
++                    }
++
+                     ListView {
+                         id: clipList
+                         anchors.fill: parent
+                         clip: true
+                         model: (clipboardWindow.visible || clipboardWindow.isVisible) ? clipBoxModel : null
+-                        spacing: clipboardWindow.s(4)
++                        spacing: clipboardWindow.rowGap
+                         currentIndex: 0
+                         boundsBehavior: Flickable.StopAtBounds
+                         cacheBuffer: clipboardWindow.s(260)
+@@ -1006,7 +1070,7 @@ ShellOverlayWindow {
+                         function getItemBounds(idx) {
+                             if (idx < 0 || idx >= clipBoxModel.count) return null;
+                             let secH = clipboardWindow.s(22);
+-                            let defaultH = clipboardWindow.s(52);
++                            let defaultH = clipboardWindow.rowHeight;
+                             let itemObj = itemAtIndex(idx);
+                             let isFirstInSection = false;
+                             let curItem = clipBoxModel.get(idx);
+@@ -1294,22 +1358,24 @@ ShellOverlayWindow {
+                                     let c = (model && model.content) ? model.content : "";
+                                     return listContainer.textNeedsExpand(c);
+                                 }
+-                                readonly property real baseH: clipboardWindow.s(52)
+-                                readonly property real expandedH: isImage ? clipboardWindow.s(250) : clipboardWindow.s(172)
++                                readonly property real baseH: clipboardWindow.rowHeight
++                                readonly property real expandedH: isImage ? clipboardWindow.s(285) : clipboardWindow.s(172)
+                                 height: baseH + (expandedH - baseH) * clipDelegateWrapper.itemExpandProgress
+ 
+                                 transform: Translate { x: clipDelegateWrapper.dragX }
+                                 opacity: Math.max(0.0, 1.0 - (Math.abs(clipDelegateWrapper.dragX) / (clipDelegateCard.width * 0.75)))
+ 
+                                 radius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
+-                                readonly property bool glassRow: !isImage && ThemeBackend.liquidGlass
++                                readonly property bool glassRow: ThemeBackend.liquidGlass
++                                border.width: clipDelegateWrapper.isSelected ? 1 : 0
++                                border.color: Qt.alpha(ThemeBackend.mauve, 0.64)
+                                 color: {
+                                     if (glassRow) return "transparent";
+                                     if (clipDelegateWrapper.isSelected) {
+                                         let accent = Festive.decorations ? Festive.green : ThemeBackend.mauve;
+-                                        return isImage ? ThemeBackend.surface0 : Qt.tint(ThemeBackend.surface1, Qt.alpha(Qt.tint(accent, Qt.alpha(ThemeBackend.text, 0.22)), 0.15));
++                                        return Qt.tint(ThemeBackend.surface1, Qt.alpha(accent, 0.13));
+                                     }
+-                                    return isImage ? ThemeBackend.surface0 : (clipCardMa.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1);
++                                    return clipCardMa.containsMouse ? ThemeBackend.surface2 : ThemeBackend.surface1;
+                                 }
+                                 clip: true
+ 
+@@ -1329,7 +1395,10 @@ ShellOverlayWindow {
+ 
+                                 Loader {
+                                     id: imageCardLoader
+-                                    anchors.fill: parent
++                                    x: I18n.rtl ? parent.width - width - clipboardWindow.s(8) : clipboardWindow.s(8)
++                                    y: clipboardWindow.s(7) + clipDelegateWrapper.itemExpandProgress * (clipDelegateCard.baseH - clipboardWindow.s(7))
++                                    width: clipboardWindow.s(108) + clipDelegateWrapper.itemExpandProgress * (parent.width - clipboardWindow.s(124))
++                                    height: clipboardWindow.s(58) + clipDelegateWrapper.itemExpandProgress * (clipDelegateCard.expandedH - clipDelegateCard.baseH - clipboardWindow.s(66))
+                                     active: clipDelegateCard.isImage
+                                     readonly property string imgContent: (clipDelegateCard.isImage && model && model.content) ? model.content : ""
+                                     readonly property real cardRadius: clipDelegateCard.radius
+@@ -1338,16 +1407,6 @@ ShellOverlayWindow {
+                                     sourceComponent: imageCardComp
+                                 }
+ 
+-                                Loader {
+-                                    id: imageSelectBorderLoader
+-                                    anchors.fill: parent
+-                                    z: 10
+-                                    active: clipDelegateCard.isImage
+-                                    readonly property real cardRadius: clipDelegateCard.radius
+-                                    readonly property bool selected: clipDelegateWrapper.isSelected
+-                                    sourceComponent: imageSelectBorderComp
+-                                }
+-
+                                 MouseArea {
+                                     id: clipCardMa
+                                     anchors.fill: parent
+@@ -1465,14 +1524,14 @@ ShellOverlayWindow {
+                                 Rectangle {
+                                     id: clipTypeIcon
+                                     x: I18n.rtl ? (parent.width - width - clipboardWindow.s(8)) : clipboardWindow.s(8)
+-                                    y: clipboardWindow.s(11)
+-                                    width: clipboardWindow.s(30)
+-                                    height: clipboardWindow.s(30)
++                                    y: clipboardWindow.s(15)
++                                    width: clipboardWindow.s(40)
++                                    height: clipboardWindow.s(40)
+                                     radius: clipboardWindow.s(8)
+                                     color: clipDelegateCard.glassRow ? "transparent" : ThemeBackend.surface2
+                                     clip: true
+                                     z: 3
+-                                    visible: (clipDelegateCard.isImage || clipDelegateWrapper.itemExpandProgress < 0.99) && opacity > 0.001
++                                    visible: !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress < 0.99 && opacity > 0.001
+                                     opacity: clipDelegateCard.isImage ? 1.0 : Math.max(0.0, 1.0 - clipDelegateWrapper.itemExpandProgress * 2.0)
+ 
+                                     Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+@@ -1513,7 +1572,7 @@ ShellOverlayWindow {
+                                     active: clipDelegateCard.canExpand
+                                     readonly property int iconSize: clipboardWindow.s(26.4)
+                                     x: I18n.rtl ? clipboardWindow.s(8) : (parent.width - iconSize - clipboardWindow.s(8))
+-                                    y: clipboardWindow.s(12.8)
++                                    y: clipboardWindow.s(20)
+                                     readonly property bool allowGlass: clipDelegateWrapper.inViewport && (!clipDelegateCard.glassRow || rowGlassLoader.item !== null)
+                                     readonly property bool isFlipped: clipDelegateWrapper.itemExpandProgress > 0.5
+                                     function triggerExpand() {
+@@ -1523,13 +1582,72 @@ ShellOverlayWindow {
+                                     sourceComponent: clipExpandIconComp
+                                 }
+ 
++                                ClickButton {
++                                    id: pinButton
++                                    z: 5
++                                    width: clipboardWindow.s(29)
++                                    height: width
++                                    x: I18n.rtl ? clipboardWindow.s(42) : parent.width - width - clipboardWindow.s(42)
++                                    y: clipboardWindow.s(20)
++                                    horizontalPadding: 0
++                                    cornerRadius: clipboardWindow.s(7)
++                                    buttonIcon: model.pinned ? "󰐃" : "󰐄"
++                                    iconFontSize: clipboardWindow.s(15)
++                                    textColor: model.pinned ? ThemeBackend.mauve : ThemeBackend.subtext0
++                                    accentColor: ThemeBackend.surface2
++                                    bgOpacity: isHoveredOrHighlighted || model.pinned ? 0.85 : 0
++                                    Accessible.name: model.pinned ? I18n.t("clipboard.unpin", "Unpin") : I18n.t("clipboard.pin", "Pin")
++                                    onTriggered: clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index)
++                                }
++
++                                Text {
++                                    z: 2
++                                    x: I18n.rtl ? clipboardWindow.s(78) : clipboardWindow.s(54)
++                                    width: parent.width - clipboardWindow.s(136)
++                                    y: clipboardWindow.s(10)
++                                    visible: !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress < 0.2
++                                    text: I18n.t("clipboard.text_type", "Text")
++                                    font.family: ThemeBackend.fontFamily
++                                    font.pixelSize: clipboardWindow.s(10)
++                                    color: ThemeBackend.subtext0
++                                    horizontalAlignment: I18n.textAlignment
++                                }
++
++                                Column {
++                                    z: 2
++                                    x: I18n.rtl ? clipboardWindow.s(80) : (clipDelegateWrapper.itemExpandProgress > 0.5 ? clipboardWindow.s(12) : clipboardWindow.s(128))
++                                    width: Math.max(0, parent.width - clipboardWindow.s(212) + clipboardWindow.s(100) * clipDelegateWrapper.itemExpandProgress)
++                                    y: clipboardWindow.s(17)
++                                    spacing: clipboardWindow.s(5)
++                                    visible: clipDelegateCard.isImage
++                                    Text {
++                                        width: parent.width
++                                        text: I18n.t("clipboard.image_type", "Image")
++                                        font.family: ThemeBackend.fontFamily
++                                        font.weight: Font.DemiBold
++                                        font.pixelSize: clipboardWindow.s(13)
++                                        color: ThemeBackend.text
++                                        horizontalAlignment: I18n.textAlignment
++                                        elide: Text.ElideRight
++                                    }
++                                    Text {
++                                        width: parent.width
++                                        text: I18n.t("clipboard.image_hint", "Click to copy · Tab to preview")
++                                        font.family: ThemeBackend.fontFamily
++                                        font.pixelSize: clipboardWindow.s(10)
++                                        color: ThemeBackend.subtext0
++                                        horizontalAlignment: I18n.textAlignment
++                                        elide: Text.ElideRight
++                                    }
++                                }
++
+                                 Loader {
+                                     id: clipSummaryLoader
+                                     z: 2
+-                                    x: !I18n.rtl ? (clipTypeIcon.x + clipTypeIcon.width + clipboardWindow.s(8)) : (clipDelegateCard.canExpand ? clipboardWindow.s(38) : clipboardWindow.s(12))
+-                                    width: Math.max(0, parent.width - x - (!I18n.rtl ? (clipDelegateCard.canExpand ? clipboardWindow.s(38) : clipboardWindow.s(12)) : (clipTypeIcon.width + clipboardWindow.s(16))))
+-                                    y: clipboardWindow.s(10)
+-                                    height: clipboardWindow.s(32)
++                                    x: !I18n.rtl ? clipboardWindow.s(54) : clipboardWindow.s(78)
++                                    width: Math.max(0, parent.width - clipboardWindow.s(136))
++                                    y: clipboardWindow.s(26)
++                                    height: clipboardWindow.s(37)
+                                     active: !clipDelegateCard.isImage
+                                     visible: active && clipDelegateWrapper.itemExpandProgress < 0.99 && opacity > 0.001
+                                     opacity: Math.max(0.0, 1.0 - clipDelegateWrapper.itemExpandProgress * 2.0)
+@@ -1548,10 +1666,10 @@ ShellOverlayWindow {
+                                     anchors.right: parent.right
+                                     anchors.top: parent.top
+                                     anchors.bottom: parent.bottom
+-                                    anchors.leftMargin: I18n.rtl ? (clipDelegateCard.canExpand ? clipboardWindow.s(42) : clipboardWindow.s(10)) : clipboardWindow.s(10)
++                                    anchors.leftMargin: I18n.rtl ? clipboardWindow.s(78) : clipboardWindow.s(10)
+                                     anchors.topMargin: clipboardWindow.s(10)
+                                     anchors.bottomMargin: clipboardWindow.s(10)
+-                                    anchors.rightMargin: I18n.rtl ? clipboardWindow.s(10) : (clipDelegateCard.canExpand ? clipboardWindow.s(42) : clipboardWindow.s(10))
++                                    anchors.rightMargin: I18n.rtl ? clipboardWindow.s(10) : clipboardWindow.s(78)
+                                     clip: true
+                                     opacity: Math.max(0.0, (clipDelegateWrapper.itemExpandProgress - 0.15) / 0.85)
+                                     readonly property int delegateIndex: index
 diff --git a/official/src/quickshell/guide/GuidePopup.qml b/build/src/quickshell/guide/GuidePopup.qml
 index 9c1f895..7d10be2 100644
 --- a/official/src/quickshell/guide/GuidePopup.qml
@@ -1117,10 +1612,10 @@ index 90cb303..9be260b 100644
          }
 diff --git a/build/src/quickshell/guide/mouse/MouseTab.qml b/build/src/quickshell/guide/mouse/MouseTab.qml
 new file mode 100644
-index 0000000..77e0ce6
+index 0000000..dc315ff
 --- /dev/null
 +++ b/build/src/quickshell/guide/mouse/MouseTab.qml
-@@ -0,0 +1,448 @@
+@@ -0,0 +1,567 @@
 +import QtQuick
 +import QtQuick.Layouts
 +import QtQuick.Dialogs as Dialogs
@@ -1279,6 +1774,9 @@ index 0000000..77e0ce6
 +        readonly property bool available: currentValue !== undefined
 +        rootObj: page.rootObj
 +        searchTab: "mouse"
++        stackBelowWidth: 380
++        verticalPadding: row.s(9)
++        wrapText: true
 +        description: available ? "" : page.tr("unsupported")
 +
 +        Loader {
@@ -1314,7 +1812,7 @@ index 0000000..77e0ce6
 +            id: choiceEditor
 +            Dropdown {
 +                id: choiceControl
-+                implicitWidth: row.s(page.rootObj.compact ? 126 : 174)
++                implicitWidth: row.s(page.rootObj.compact ? 126 : 150)
 +                implicitHeight: row.s(34)
 +                options: row.options.map(value => row.formatOption(value))
 +                enabled: page.ready
@@ -1322,6 +1820,50 @@ index 0000000..77e0ce6
 +                Accessible.name: row.title
 +                onValueChanged: (index, value) => { if (index >= 0) page.edit({ [row.field]: row.options[index] }); }
 +                Binding { target: choiceControl; property: "currentIndex"; value: row.options.indexOf(row.currentValue) }
++            }
++        }
++    }
++
++    component MetricCard: Rectangle {
++        required property string label
++        required property string metric
++        property string glyph: ""
++        Layout.fillWidth: true
++        Layout.preferredHeight: rootObj.s(70)
++        radius: rootObj.s(12)
++        color: ThemeBackend.surface0
++        border.width: 1
++        border.color: Qt.alpha(ThemeBackend.text, 0.09)
++        ColumnLayout {
++            anchors.fill: parent
++            anchors.margins: rootObj.s(12)
++            spacing: rootObj.s(4)
++            RowLayout {
++                Layout.fillWidth: true
++                spacing: rootObj.s(6)
++                Text {
++                    text: glyph
++                    color: ThemeBackend.mauve
++                    font.family: ThemeBackend.iconFont
++                    font.pixelSize: rootObj.s(13)
++                }
++                Text {
++                    Layout.fillWidth: true
++                    text: label
++                    color: ThemeBackend.subtext0
++                    font.family: ThemeBackend.fontFamily
++                    font.pixelSize: rootObj.s(11)
++                    elide: Text.ElideRight
++                }
++            }
++            Text {
++                Layout.fillWidth: true
++                text: metric
++                color: ThemeBackend.text
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: rootObj.s(20)
++                font.weight: Font.DemiBold
++                elide: Text.ElideRight
 +            }
 +        }
 +    }
@@ -1365,13 +1907,26 @@ index 0000000..77e0ce6
 +        RowLayout {
 +            Layout.fillWidth: true
 +            spacing: rootObj.s(12)
++            Rectangle {
++                Layout.preferredWidth: rootObj.s(50)
++                Layout.preferredHeight: rootObj.s(50)
++                radius: rootObj.s(14)
++                color: Qt.alpha(ThemeBackend.mauve, 0.15)
++                Text {
++                    anchors.centerIn: parent
++                    text: "󰍽"
++                    font.family: ThemeBackend.iconFont
++                    font.pixelSize: rootObj.s(27)
++                    color: ThemeBackend.mauve
++                }
++            }
 +            ColumnLayout {
 +                Layout.fillWidth: true
 +                spacing: rootObj.s(4)
 +                Text {
 +                    text: "ATTACK SHARK V5"
 +                    font.family: ThemeBackend.fontFamily
-+                    font.pixelSize: rootObj.s(20)
++                    font.pixelSize: rootObj.s(23)
 +                    font.bold: true
 +                    color: ThemeBackend.text
 +                }
@@ -1384,9 +1939,7 @@ index 0000000..77e0ce6
 +                    text: bridge.running ? page.tr(page.action === "apply" || page.action === "switch" ? "saving" : "reading")
 +                        : page.errorKey ? page.tr(page.errorKey)
 +                        : page.messageKey ? page.tr(page.messageKey)
-+                        : page.hardware && page.hardware.battery !== undefined
-+                          ? page.tr("battery", { level: page.hardware.battery }) + (page.hardware.charging ? " · " + page.tr("charging") : "")
-+                          : page.tr("receiver")
++                        : page.tr("receiver") + (page.hardware && page.hardware.charging ? " · " + page.tr("charging") : "")
 +                }
 +            }
 +            ClickButton {
@@ -1398,10 +1951,38 @@ index 0000000..77e0ce6
 +            }
 +        }
 +
++        GridLayout {
++            Layout.fillWidth: true
++            visible: page.hardware !== null
++            columns: width >= rootObj.s(640) ? 4 : 2
++            columnSpacing: rootObj.s(8)
++            rowSpacing: rootObj.s(8)
++            MetricCard {
++                label: page.tr("metric_battery")
++                glyph: "󰁹"
++                metric: page.hardware && page.hardware.battery !== undefined ? page.hardware.battery + "%" : "—"
++            }
++            MetricCard {
++                label: page.tr("metric_dpi")
++                glyph: "󰍽"
++                metric: page.hardware ? String(page.values["dpi_" + page.values.stage + "_x"] || "—") + " DPI" : "—"
++            }
++            MetricCard {
++                label: page.tr("rate")
++                glyph: "󰓅"
++                metric: page.hardware && page.values.rate !== undefined ? page.values.rate + " " + page.tr("hz") : "—"
++            }
++            MetricCard {
++                label: page.tr("profile")
++                glyph: "󰀄"
++                metric: page.hardware ? "#" + page.hardware.profile : "—"
++            }
++        }
++
 +        RowLayout {
 +            Layout.fillWidth: true
 +            visible: page.hardware !== null
-+            spacing: rootObj.s(5)
++            spacing: rootObj.s(6)
 +            Repeater {
 +                model: ["sensor", "buttons", "lighting", "profiles"]
 +                delegate: ClickButton {
@@ -1409,9 +1990,10 @@ index 0000000..77e0ce6
 +                    required property string modelData
 +                    Layout.fillWidth: true
 +                    buttonText: page.tr(modelData)
++                    buttonIcon: ["󰍽", "󰌌", "󰌶", "󰀄"][index]
 +                    accentColor: index === page.section ? ThemeBackend.mauve : ThemeBackend.surface1
 +                    textColor: index === page.section ? ThemeBackend.crust : ThemeBackend.text
-+                    implicitHeight: rootObj.s(32)
++                    implicitHeight: rootObj.s(40)
 +                    onClicked: page.section = index
 +                }
 +            }
@@ -1425,50 +2007,82 @@ index 0000000..77e0ce6
 +                visible: page.hardware !== null
 +                spacing: rootObj.s(8)
 +
-+                SectionLabel { visible: page.section === 0; text: page.tr("dpi_stages") }
-+                SettingsBlob {
++                GridLayout {
++                    Layout.fillWidth: true
 +                    visible: page.section === 0
-+                    EditRow { field: "rate"; title: page.tr("rate"); options: page.hardware ? page.hardware.rates : []; formatOption: value => value + " " + page.tr("hz") }
-+                    EditRow { field: "count"; title: page.tr("stage_count"); options: page.range(1,6) }
-+                    EditRow { field: "stage"; title: page.tr("active_stage"); options: page.range(1,page.stageCount) }
-+                    SettingsRow {
-+                        rootObj: page.rootObj
-+                        title: page.tr("edit_stage")
-+                        Dropdown {
-+                            id: stagePicker
-+                            options: page.range(1,page.stageCount).map(value => String(value))
-+                            enabled: page.ready
-+                            onValueChanged: (index, value) => { if (index >= 0) page.editStage = index + 1; }
-+                            Binding { target: stagePicker; property: "currentIndex"; value: page.editStage - 1 }
-+                        }
-+                    }
-+                    EditRow { field: page.stageKey("x"); title: "DPI X"; kind: "number"; low: 50; high: 42000; step: 50 }
-+                    EditRow { field: page.stageKey("y"); title: "DPI Y"; kind: "number"; low: 50; high: 42000; step: 50 }
-+                    SettingsRow {
-+                        rootObj: page.rootObj
-+                        title: page.tr("stage_color")
-+                        ClickButton {
-+                            buttonText: page.shown(page.stageKey("color")) || page.tr("choose")
-+                            enabled: page.ready
-+                            onClicked: {
-+                                colorPicker.selectedColor = page.shown(page.stageKey("color")) || "#008aff";
-+                                colorPicker.open();
++                    columns: width >= rootObj.s(850) ? 2 : 1
++                    columnSpacing: rootObj.s(12)
++                    rowSpacing: rootObj.s(12)
++                    ColumnLayout {
++                        Layout.fillWidth: true
++                        Layout.preferredWidth: 1
++                        Layout.alignment: Qt.AlignTop
++                        spacing: rootObj.s(8)
++                        SectionLabel { text: page.tr("dpi_stages") }
++                        SettingsBlob {
++                            EditRow { field: "rate"; title: page.tr("rate"); options: page.hardware ? page.hardware.rates : []; formatOption: value => value + " " + page.tr("hz") }
++                            EditRow { field: "count"; title: page.tr("stage_count"); options: page.range(1,6) }
++                            EditRow { field: "stage"; title: page.tr("active_stage"); options: page.range(1,page.stageCount) }
++                            SettingsRow {
++                                rootObj: page.rootObj
++                                title: page.tr("edit_stage")
++                            stackBelowWidth: 380
++                            verticalPadding: rootObj.s(9)
++                                RowLayout {
++                                    spacing: rootObj.s(4)
++                                    Repeater {
++                                        model: page.stageCount
++                                        delegate: ClickButton {
++                                            required property int index
++                                            buttonText: String(index + 1)
++                                            Layout.preferredWidth: rootObj.s(25)
++                                            implicitHeight: rootObj.s(30)
++                                            horizontalPadding: rootObj.s(3)
++                                            textFontSize: rootObj.s(11)
++                                            accentColor: page.editStage === index + 1 ? ThemeBackend.mauve : ThemeBackend.surface1
++                                            textColor: page.editStage === index + 1 ? ThemeBackend.crust : ThemeBackend.text
++                                            enabled: page.ready
++                                            onClicked: page.editStage = index + 1
++                                        }
++                                    }
++                                }
++                            }
++                            EditRow { field: page.stageKey("x"); title: "DPI X"; kind: "number"; low: 50; high: 42000; step: 50 }
++                            EditRow { field: page.stageKey("y"); title: "DPI Y"; kind: "number"; low: 50; high: 42000; step: 50 }
++                            SettingsRow {
++                                rootObj: page.rootObj
++                                title: page.tr("stage_color")
++                                stackBelowWidth: 380
++                                verticalPadding: rootObj.s(9)
++                                ClickButton {
++                                    buttonText: page.shown(page.stageKey("color")) || page.tr("choose")
++                                    enabled: page.ready
++                                    onClicked: {
++                                        colorPicker.selectedColor = page.shown(page.stageKey("color")) || "#008aff";
++                                        colorPicker.open();
++                                    }
++                                }
 +                            }
 +                        }
 +                    }
-+                }
-+                SectionLabel { visible: page.section === 0; text: page.tr("advanced") }
-+                SettingsBlob {
-+                    visible: page.section === 0
-+                    EditRow { field: "lod"; title: page.tr("lod"); options: [3,1,2]; formatOption: value => page.tr("lod_" + value) }
-+                    EditRow { field: "motion_sync"; title: page.tr("motion_sync"); kind: "toggle" }
-+                    EditRow { field: "angle_snap"; title: page.tr("angle_snap"); kind: "toggle" }
-+                    EditRow { field: "ripple"; title: page.tr("ripple"); kind: "toggle" }
-+                    EditRow { field: "debounce"; title: page.tr("debounce"); options: page.range(0,15); formatOption: value => value + " " + page.tr("ms") }
-+                    EditRow { field: "sleep"; title: page.tr("sleep"); options: [1,3,6,12,30,60,90]; formatOption: value => page.tr("sleep_" + value) }
-+                    EditRow { field: "sensor_mode"; title: page.tr("sensor_mode"); options: [0,1]; formatOption: value => page.tr("sensor_" + value) }
-+                    EditRow { field: "competition"; title: page.tr("competition"); kind: "toggle" }
-+                    EditRow { field: "long_range"; title: page.tr("long_range"); kind: "toggle" }
++                    ColumnLayout {
++                        Layout.fillWidth: true
++                        Layout.preferredWidth: 1
++                        Layout.alignment: Qt.AlignTop
++                        spacing: rootObj.s(8)
++                        SectionLabel { text: page.tr("advanced") }
++                        SettingsBlob {
++                            EditRow { field: "lod"; title: page.tr("lod"); options: [3,1,2]; formatOption: value => page.tr("lod_" + value) }
++                            EditRow { field: "motion_sync"; title: page.tr("motion_sync"); kind: "toggle" }
++                            EditRow { field: "angle_snap"; title: page.tr("angle_snap"); kind: "toggle" }
++                            EditRow { field: "ripple"; title: page.tr("ripple"); kind: "toggle" }
++                            EditRow { field: "debounce"; title: page.tr("debounce"); options: page.range(0,15); formatOption: value => value + " " + page.tr("ms") }
++                            EditRow { field: "sleep"; title: page.tr("sleep"); options: [1,3,6,12,30,60,90]; formatOption: value => page.tr("sleep_" + value) }
++                            EditRow { field: "sensor_mode"; title: page.tr("sensor_mode"); options: [0,1]; formatOption: value => page.tr("sensor_" + value) }
++                            EditRow { field: "competition"; title: page.tr("competition"); kind: "toggle" }
++                            EditRow { field: "long_range"; title: page.tr("long_range"); kind: "toggle" }
++                        }
++                    }
 +                }
 +
 +                SettingsBlob {
@@ -2263,10 +2877,10 @@ index e384926..2e4420b 100644
                                                      ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
 diff --git a/build/src/quickshell/overview/WorkspaceCard.qml b/build/src/quickshell/overview/WorkspaceCard.qml
 new file mode 100644
-index 0000000..589ca71
+index 0000000..954aa04
 --- /dev/null
 +++ b/build/src/quickshell/overview/WorkspaceCard.qml
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,187 @@
 +import QtQuick
 +import Quickshell
 +import Quickshell.Wayland
@@ -2281,11 +2895,43 @@ index 0000000..589ca71
 +    property string hoveredTitle: ""
 +    readonly property bool current: Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === group.id
 +    readonly property bool selected: overview.selectedWorkspaceId === group.id
-+    height: previewHeight + 46
-+    radius: 18
-+    color: ThemeBackend.crust
-+    border.width: selected ? 3 : 1
-+    border.color: selected ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.text, .16)
++    height: previewHeight + 72
++    radius: 16
++    color: selected ? Qt.tint(ThemeBackend.surface0, Qt.alpha(ThemeBackend.mauve, 0.13)) : ThemeBackend.surface0
++    border.width: selected ? 2 : 1
++    border.color: selected ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.text, .12)
++
++    Rectangle {
++        id: numberBadge
++        x: 10; y: 8; width: 32; height: 25; radius: 8
++        color: current ? ThemeBackend.mauve : ThemeBackend.surface2
++        Text {
++            anchors.centerIn: parent
++            text: card.group.id > 0 ? String(card.group.id).padStart(2, "0") : "S"
++            color: card.current ? ThemeBackend.crust : ThemeBackend.text
++            font.family: ThemeBackend.fontFamily
++            font.pixelSize: 13
++            font.bold: true
++        }
++    }
++    Text {
++        x: 50; y: 8; width: parent.width - 62; height: 25
++        text: card.current ? (card.overview.russian ? "Текущий" : "Current") : (card.group.id > 0 ? (card.overview.russian ? "Стол " : "Desk ") + card.group.name : card.group.name.replace("special:", ""))
++        verticalAlignment: Text.AlignVCenter
++        elide: Text.ElideRight
++        color: card.current ? ThemeBackend.mauve : ThemeBackend.text
++        font.family: ThemeBackend.fontFamily
++        font.pixelSize: 13
++        font.weight: Font.DemiBold
++    }
++    MouseArea {
++        anchors.top: parent.top
++        anchors.left: parent.left
++        anchors.right: parent.right
++        height: 38
++        cursorShape: Qt.PointingHandCursor
++        onClicked: card.overview.selectWorkspace(card.group.id)
++    }
 +
 +    Rectangle {
 +        id: desktop
@@ -2293,6 +2939,7 @@ index 0000000..589ca71
 +        anchors.left: parent.left
 +        anchors.right: parent.right
 +        anchors.margins: 8
++        anchors.topMargin: 38
 +        height: card.previewHeight - 8
 +        radius: 12
 +        color: ThemeBackend.base
@@ -2301,7 +2948,25 @@ index 0000000..589ca71
 +        readonly property real logicalWidth: monitor ? monitor.width / Math.max(1, monitor.scale) : 1920
 +        readonly property real logicalHeight: monitor ? monitor.height / Math.max(1, monitor.scale) : 1200
 +
-+        MouseArea { anchors.fill: parent; onClicked: card.overview.selectWorkspace(card.group.id) }
++        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: card.overview.selectWorkspace(card.group.id) }
++        Column {
++            anchors.centerIn: parent
++            spacing: 8
++            visible: card.group.windows.length === 0
++            Text {
++                anchors.horizontalCenter: parent.horizontalCenter
++                text: "+"
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: 28
++                color: ThemeBackend.subtext0
++            }
++            Text {
++                text: card.overview.russian ? "Свободный стол" : "Empty workspace"
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: 11
++                color: ThemeBackend.subtext0
++            }
++        }
 +
 +        Repeater {
 +            model: card.group.windows
@@ -2359,7 +3024,7 @@ index 0000000..589ca71
 +                    anchors.fill: parent
 +                    radius: 7
 +                    color: "transparent"
-+                    border.width: pointer.containsMouse ? 3 : 0
++                    border.width: pointer.containsMouse || card.overview.moveAddress === String(tile.modelData.address).replace(/^0x/, "") ? 2 : 0
 +                    border.color: ThemeBackend.mauve
 +                }
 +                MouseArea {
@@ -2369,48 +3034,46 @@ index 0000000..589ca71
 +                    cursorShape: Qt.PointingHandCursor
 +                    onEntered: card.hoveredTitle = tile.modelData.title || ""
 +                    onExited: card.hoveredTitle = ""
-+                    onClicked: card.overview.selectWindow(tile.modelData.address)
++                    acceptedButtons: Qt.LeftButton | Qt.RightButton
++                    onClicked: mouse => {
++                        if (mouse.button === Qt.RightButton) card.overview.armMove(tile.modelData.address, tile.modelData.title || "");
++                        else if (card.overview.moveAddress) card.overview.selectWorkspace(card.group.id);
++                        else card.overview.selectWindow(tile.modelData.address);
++                    }
 +                }
 +            }
 +        }
 +    }
-+    Rectangle {
-+        x: 16; y: card.previewHeight - 4
-+        width: (card.width - 32) * card.overview.hoverProgress
-+        height: 3; radius: 1.5
-+        color: ThemeBackend.mauve
-+        visible: card.overview.hoveredWorkspaceId === card.group.id
-+    }
-+    Rectangle {
-+        x: 14; y: parent.height - 32
-+        width: 24; height: 22; radius: 7
-+        color: current ? ThemeBackend.mauve : ThemeBackend.surface1
-+        Text {
-+            anchors.centerIn: parent
-+            text: card.group.id > 0 ? card.group.id : "S"
-+            color: card.current ? ThemeBackend.crust : ThemeBackend.text
-+            font.family: ThemeBackend.fontFamily
-+            font.pixelSize: 12
-+            font.bold: true
-+        }
-+    }
 +    Text {
-+        x: 48; y: parent.height - 32
-+        height: 22; width: parent.width - 66
++        x: 12; y: parent.height - 31
++        width: parent.width - 24; height: 24
 +        verticalAlignment: Text.AlignVCenter
-+        text: card.hoveredTitle || ((card.overview.russian ? "Рабочий стол " : "Workspace ") + (card.group.id > 0 ? card.group.name : card.group.name.replace("special:", "")) + " · " + card.group.windows.length)
-+        color: ThemeBackend.text
++        text: card.hoveredTitle || (card.group.windows.length
++            ? card.group.windows.length + (card.overview.russian ? " · " : " · ") + card.group.windows.map(w => {
++                let app = w.wayland ? w.wayland.appId : "";
++                let entry = AppMatcher.entry(app);
++                return entry ? entry.name : (app || w.title || "");
++            }).join(" / ")
++            : (card.overview.russian ? "Открыть стол" : "Open workspace"))
++        color: ThemeBackend.subtext0
 +        font.family: ThemeBackend.fontFamily
-+        font.pixelSize: 12
++        font.pixelSize: 11
 +        elide: Text.ElideRight
++    }
++    MouseArea {
++        anchors.bottom: parent.bottom
++        anchors.left: parent.left; anchors.right: parent.right
++        height: 30
++        cursorShape: Qt.PointingHandCursor
++        onClicked: card.overview.selectWorkspace(card.group.id)
 +    }
 +}
 diff --git a/build/src/quickshell/overview/WorkspaceOverview.qml b/build/src/quickshell/overview/WorkspaceOverview.qml
 new file mode 100644
-index 0000000..fa29ad8
+index 0000000..8d0f336
 --- /dev/null
 +++ b/build/src/quickshell/overview/WorkspaceOverview.qml
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,456 @@
 +import QtQuick
 +import QtQuick.Effects
 +import Quickshell
@@ -2432,6 +3095,10 @@ index 0000000..fa29ad8
 +    property int selectedWorkspaceId: 0
 +    property int hoveredWorkspaceId: 0
 +    property bool keyboardNavigated: false
++    property string moveAddress: ""
++    property string moveTitle: ""
++    readonly property int occupiedCount: groups.filter(g => g.windows.length > 0).length
++    readonly property int windowCount: groups.reduce((sum,g) => sum + g.windows.length, 0)
 +    property real hoverProgress: 0
 +    property bool pointerInitialized: false
 +    property point lastPointerPosition: Qt.point(0, 0)
@@ -2440,7 +3107,8 @@ index 0000000..fa29ad8
 +    readonly property bool russian: Config.getSetting("general", {}).language === "ru"
 +
 +    function press() {
-+        if (held || open) return;
++        if (open) { navigate(1, 0); return; }
++        if (held) return;
 +        held = true; longTriggered = false; latched = false;
 +        holdTimer.restart();
 +    }
@@ -2457,11 +3125,10 @@ index 0000000..fa29ad8
 +        if (!held && !longTriggered) return;
 +        if (!longTriggered) releaseTab();
 +        else if (open && keyboardNavigated && selectedWorkspaceId !== 0) selectWorkspace(selectedWorkspaceId);
-+        else cancel();
++        else { held = false; latched = true; }
++        // A hold opens a persistent overview. Only deliberate selection changes desks.
 +    }
 +    function clearHover() {
-+        hoverTimer.stop();
-+        hoverAnimation.stop();
 +        hoveredWorkspaceId = 0;
 +        hoverProgress = 0;
 +    }
@@ -2471,8 +3138,7 @@ index 0000000..fa29ad8
 +        selectedWorkspaceId = id;
 +        hoveredWorkspaceId = id;
 +        keyboardNavigated = false;
-+        hoverAnimation.start();
-+        hoverTimer.start();
++        // Hover highlights; only a click or keyboard confirmation switches.
 +    }
 +    function pointerMoved(position) {
 +        if (!open) return;
@@ -2511,6 +3177,7 @@ index 0000000..fa29ad8
 +        clearHover();
 +        open = false; held = false; longTriggered = false; latched = false;
 +        selectedWorkspaceId = 0; keyboardNavigated = false;
++        moveAddress = ""; moveTitle = "";
 +        pointerInitialized = false;
 +        snapshotUrl = "";
 +        groups = [];
@@ -2555,13 +3222,34 @@ index 0000000..fa29ad8
 +        let clean = String(address).replace(/^0x/, "");
 +        if (!/^[0-9a-fA-F]+$/.test(clean)) return;
 +        if (!Hyprland.toplevels.values.some(function(t) { return String(t.address).replace(/^0x/, "") === clean; })) return;
++        if (moveAddress !== "") {
++            let target = groups.find(g => g.windows.some(t => String(t.address).replace(/^0x/, "") === clean));
++            if (target) selectWorkspace(target.id);
++            return;
++        }
 +        pendingAddress = "address:0x" + clean;
 +        cancel();
 +        focusTimer.restart();
 +    }
++    function armMove(address, title) {
++        const clean = String(address).replace(/^0x/, "");
++        if (!/^[0-9a-fA-F]+$/.test(clean) || !Hyprland.toplevels.values.some(t => String(t.address).replace(/^0x/, "") === clean)) return;
++        moveAddress = moveAddress === clean ? "" : clean;
++        moveTitle = moveAddress ? title : "";
++    }
 +    function selectWorkspace(id) {
++        if (!(id >= 1 && id <= 10) && !groups.some(g => g.id === id)) return;
++        const moving = moveAddress;
++        if (moving) {
++            if (id <= 0 || !Hyprland.toplevels.values.some(t => String(t.address).replace(/^0x/, "") === moving)) {
++                moveAddress = ""; moveTitle = ""; return;
++            }
++        }
 +        cancel();
-+        Qt.callLater(function() { Hyprland.dispatch('hl.dsp.focus({ workspace = ' + JSON.stringify(String(id)) + ' })'); });
++        Qt.callLater(function() {
++            if (moving) Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + JSON.stringify(String(id)) + ', window = ' + JSON.stringify("address:0x" + moving) + ' })');
++            else Hyprland.dispatch('hl.dsp.focus({ workspace = ' + JSON.stringify(String(id)) + ' })');
++        });
 +    }
 +
 +    GlobalShortcut {
@@ -2602,19 +3290,12 @@ index 0000000..fa29ad8
 +            return JSON.stringify({open: root.open, held: root.held, longPress: root.longTriggered,
 +                capturing: capture.running, shortcutsInhibited: inhibitor.active, previewsReady: ready,
 +                selectedWorkspace: root.selectedWorkspaceId, hoveredWorkspace: root.hoveredWorkspaceId,
++                movePending: root.moveAddress !== "",
 +                hoverProgress: root.hoverProgress, keyboardNavigated: root.keyboardNavigated,
 +                workspaces: root.groups.map(function(g) { return {id: g.id, windows: g.windows.length}; })});
 +        }
 +    }
 +    Timer { id: holdTimer; interval: 230; onTriggered: root.showOverview() }
-+    Timer {
-+        id: hoverTimer; interval: root.hoverDelay
-+        onTriggered: {
-+            let id = root.hoveredWorkspaceId;
-+            if (root.open && id !== 0 && root.groups.some(function(g) { return g.id === id; })) root.selectWorkspace(id);
-+        }
-+    }
-+    NumberAnimation { id: hoverAnimation; target: root; property: "hoverProgress"; from: 0; to: 1; duration: root.hoverDelay }
 +    Timer {
 +        id: focusTimer; interval: 45
 +        onTriggered: {
@@ -2672,11 +3353,17 @@ index 0000000..fa29ad8
 +                }
 +            }
 +            Keys.onPressed: function(event) {
-+                if ((event.modifiers & Qt.MetaModifier) && event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
++                if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
 +                    root.selectWorkspace(event.key === Qt.Key_0 ? 10 : event.key - Qt.Key_0);
 +                    event.accepted = true;
 +                }
-+                else if (event.key === Qt.Key_Escape) { root.cancel(); event.accepted = true; }
++                else if (event.key === Qt.Key_Escape) {
++                    if (root.moveAddress) { root.moveAddress = ""; root.moveTitle = ""; }
++                    else root.cancel();
++                    event.accepted = true;
++                }
++                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.selectWorkspace(root.selectedWorkspaceId); event.accepted = true; }
++                else if (event.key === Qt.Key_Tab) { root.navigate(event.modifiers & Qt.ShiftModifier ? -1 : 1, 0); event.accepted = true; }
 +                else if (event.key === Qt.Key_Left) { root.navigate(-1, 0); event.accepted = true; }
 +                else if (event.key === Qt.Key_Right) { root.navigate(1, 0); event.accepted = true; }
 +                else if (event.key === Qt.Key_Up) { root.navigate(0, -1); event.accepted = true; }
@@ -2709,66 +3396,134 @@ index 0000000..fa29ad8
 +            Rectangle { anchors.fill: parent; color: Qt.alpha(ThemeBackend.base, 0.64) }
 +            MouseArea { anchors.fill: parent; onClicked: root.cancel() }
 +
-+            Column {
-+                id: heading
-+                anchors.top: parent.top
-+                anchors.topMargin: Math.max(32, panel.height * .055)
-+                anchors.horizontalCenter: parent.horizontalCenter
-+                spacing: 10
-+                Text {
-+                    anchors.horizontalCenter: parent.horizontalCenter
-+                    text: root.russian ? "Рабочие столы" : "Workspaces"
-+                    color: ThemeBackend.text
-+                    font.family: ThemeBackend.fontFamily
-+                    font.pixelSize: 28
-+                    font.bold: true
-+                }
-+                Text {
-+                    anchors.horizontalCenter: parent.horizontalCenter
-+                    text: root.russian ? "Наведение 1 с — открыть стол · Стрелки → отпустите Super · Esc — закрыть" : "Hover 1 s to open · Arrows, then release Super · Esc to close"
-+                    color: ThemeBackend.subtext0
-+                    font.family: ThemeBackend.fontFamily
-+                    font.pixelSize: 13
-+                }
-+            }
-+
-+            Item {
-+                id: stage
-+                anchors.top: heading.bottom
-+                anchors.topMargin: 34
-+                anchors.bottom: parent.bottom
-+                anchors.bottomMargin: 48
-+                anchors.left: parent.left
-+                anchors.right: parent.right
-+                anchors.margins: 48
-+                readonly property int cols: Math.max(1, Math.min(3, Math.ceil(Math.sqrt(root.groups.length * 1.5))))
-+                readonly property int rows: Math.max(1, Math.ceil(root.groups.length / cols))
-+                readonly property real ratio: root.targetScreen ? root.targetScreen.width / root.targetScreen.height : 1.6
-+                readonly property real cardWidth: Math.max(160, Math.min(760, (width - (cols - 1) * 24) / cols, ((height - (rows - 1) * 24) / rows - 46) * ratio))
-+                Grid {
-+                    id: cards
-+                    columns: stage.cols
-+                    spacing: 24
-+                    anchors.centerIn: parent
-+                    Repeater {
-+                        id: cardRepeater
-+                        model: root.open ? root.groups : []
-+                        delegate: WorkspaceCard {
-+                            required property var modelData
-+                            overview: root
-+                            group: modelData
-+                            width: stage.cardWidth
-+                            previewHeight: width / stage.ratio
++            Rectangle {
++                id: overviewFrame
++                anchors.centerIn: parent
++                readonly property int preferredCols: Math.max(1, Math.min(4, root.groups.length <= 2 ? root.groups.length : Math.ceil(root.groups.length / 2)))
++                width: Math.min(parent.width - 80, Math.max(850, 44 + preferredCols * 540 + (preferredCols - 1) * 14))
++                height: Math.min(parent.height - 70, stage.rows * (stage.cardWidth / stage.ratio + 72) + (stage.rows - 1) * 14 + 192)
++                radius: 24
++                color: Qt.alpha(ThemeBackend.base, 0.96)
++                border.width: 1
++                border.color: Qt.alpha(ThemeBackend.text, 0.13)
++                MouseArea { anchors.fill: parent }
++                Item {
++                    id: heading
++                    anchors.top: parent.top
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    anchors.margins: 22
++                    height: 66
++                    Text {
++                        anchors.top: parent.top
++                        text: "HYPRLAND  /  SERPANTINUM"
++                        color: ThemeBackend.mauve
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 11
++                        font.weight: Font.DemiBold
++                    }
++                    Text {
++                        anchors.bottom: parent.bottom
++                        text: root.russian ? "Рабочие столы" : "Workspaces"
++                        color: ThemeBackend.text
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 29
++                        font.bold: true
++                    }
++                    Rectangle {
++                        anchors.right: closeButton.left
++                        anchors.rightMargin: 12
++                        anchors.verticalCenter: parent.verticalCenter
++                        width: stats.implicitWidth + 26
++                        height: 38; radius: 19
++                        color: ThemeBackend.surface0
++                        Text {
++                            id: stats
++                            anchors.centerIn: parent
++                            text: root.russian
++                                ? root.occupiedCount + " столов  ·  " + root.windowCount + " окон"
++                                : root.occupiedCount + " workspaces  ·  " + root.windowCount + " windows"
++                            color: ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: 13
 +                        }
 +                    }
++                    Rectangle {
++                        id: closeButton
++                        anchors.right: parent.right
++                        anchors.verticalCenter: parent.verticalCenter
++                        width: 76; height: 38; radius: 12
++                        color: closeMouse.containsMouse ? ThemeBackend.surface2 : ThemeBackend.surface0
++                        Text { anchors.centerIn: parent; text: "Esc  ×"; color: ThemeBackend.text; font.family: ThemeBackend.fontFamily; font.pixelSize: 13 }
++                        MouseArea { id: closeMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true; onClicked: root.cancel() }
++                    }
 +                }
-+                Text {
-+                    anchors.centerIn: parent
-+                    visible: root.groups.length === 0
-+                    text: root.russian ? "Нет открытых окон" : "No open windows"
-+                    color: ThemeBackend.subtext0
-+                    font.family: ThemeBackend.fontFamily
-+                    font.pixelSize: 20
++                Item {
++                    id: stage
++                    anchors.top: heading.bottom
++                    anchors.topMargin: 18
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    anchors.leftMargin: 22
++                    anchors.rightMargin: 22
++                    anchors.bottom: footer.top
++                    anchors.bottomMargin: 14
++                    readonly property int cols: Math.max(1, Math.min(overviewFrame.preferredCols, Math.floor(width / 250)))
++                    readonly property int rows: Math.max(1, Math.ceil(root.groups.length / cols))
++                    readonly property real ratio: root.targetScreen ? root.targetScreen.width / root.targetScreen.height : 1.6
++                    readonly property real cardWidth: Math.max(120, Math.min(540, (width - (cols - 1) * 14) / cols, ((panel.height - 220 - (rows - 1) * 14) / rows - 72) * ratio))
++                    Item {
++                        id: cards
++                        width: stage.cols * stage.cardWidth + (stage.cols - 1) * 14
++                        height: stage.rows * (stage.cardWidth / stage.ratio + 72) + (stage.rows - 1) * 14
++                        anchors.centerIn: parent
++                        Repeater {
++                            id: cardRepeater
++                            model: root.open ? root.groups : []
++                            delegate: WorkspaceCard {
++                                required property var modelData
++                                required property int index
++                                readonly property int rowIndex: Math.floor(index / stage.cols)
++                                readonly property int rowCount: Math.min(stage.cols, root.groups.length - rowIndex * stage.cols)
++                                x: (cards.width - rowCount * width - (rowCount - 1) * 14) / 2 + (index % stage.cols) * (width + 14)
++                                y: rowIndex * (height + 14)
++                                overview: root
++                                group: modelData
++                                width: stage.cardWidth
++                                previewHeight: width / stage.ratio
++                            }
++                        }
++                    }
++                    Text {
++                        anchors.centerIn: parent
++                        visible: root.groups.length === 0
++                        text: root.russian ? "Нет открытых окон · 1–0 — перейти на стол" : "No open windows · 1–0 opens a desk"
++                        color: ThemeBackend.subtext0
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 16
++                    }
++                }
++
++                Rectangle {
++                    id: footer
++                    anchors.bottom: parent.bottom
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    anchors.margins: 22
++                    height: 34; radius: 10
++                    color: root.moveAddress ? Qt.alpha(ThemeBackend.mauve, 0.13) : ThemeBackend.surface0
++                    Text {
++                        anchors.fill: parent
++                        anchors.leftMargin: 12; anchors.rightMargin: 12
++                        verticalAlignment: Text.AlignVCenter
++                        text: root.moveAddress
++                            ? (root.russian ? "Перенос: " + root.moveTitle + "  ·  Выбери стол · Esc — отменить" : "Move: " + root.moveTitle + "  ·  Choose a desk · Esc cancels")
++                            : (root.russian ? "↑↓←→ Выбор  ·  Enter / отпустить Super — перейти  ·  1–0 Стол  ·  ПКМ по окну — перенести" : "↑↓←→ Select  ·  Enter / release Super to switch  ·  1–0 Desk  ·  Right-click a window to move")
++                        color: root.moveAddress ? ThemeBackend.mauve : ThemeBackend.subtext0
++                        font.family: ThemeBackend.fontFamily
++                        font.pixelSize: 12
++                        elide: Text.ElideRight
++                    }
 +                }
 +            }
 +        }
@@ -3103,14 +3858,67 @@ index d405acd..80bb0d3 100644
      readonly property bool requiresBottomExclusionLayer: name === "mango"
      readonly property bool supportsPerMonitorWorkspaceNumbering: name === "hyprland"
 diff --git a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
-index afc03a9..fede842 100644
+index afc03a9..6ca3bb1 100644
 --- a/official/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
 +++ b/build/src/quickshell/singletons/widgetcontrols/ShellRouter.qml
-@@ -116,8 +116,18 @@ QtObject {
+@@ -98,6 +98,8 @@ QtObject {
+     }
+ 
+     function closeAll() {
++        pendingNetwork = null;
++        networkReadyTimer.stop();
+         closeGroup("popover", "");
+         closeGroup("modal", "");
+         settingsWindowOpen = false;
+@@ -116,13 +118,70 @@ QtObject {
          return "";
      }
  
 -    function open(id, arg, screen) {
++    // The Connections plugin replaces the network component asynchronously.
++    // Avoid showing the legacy orbital panel while that replacement is loading.
++    property var pendingNetwork: null
++    property Timer networkReadyTimer: Timer {
++        interval: 100
++        repeat: true
++        onTriggered: {
++            let request = router.pendingNetwork;
++            if (!request) { stop(); return; }
++            let ctx = PluginManager.contextFor("serpantinum.connections");
++            if (ctx && ctx.main && typeof ctx.main.install === "function") ctx.main.install();
++            if (router.networkReplacementReady()) {
++                router.pendingNetwork = null;
++                stop();
++                router.open("network", request.arg, request.screen);
++            } else if (Date.now() > request.deadline) {
++                router.pendingNetwork = null;
++                stop();
++                SysNotif.send({app: "Serpantinum", title: "Connections", body: "Network panel is not ready. Try opening it again."});
++            }
++        }
++    }
++
++    function networkReplacementExpected() {
++        let cfg = Config.rawSettings && Config.rawSettings.plugins;
++        let setting = cfg && cfg["serpantinum.connections"];
++        return !PluginManager.globallyDisabled && setting && setting.enabled !== false
++            && !(setting.revoked || []).includes("network") && !(setting.revoked || []).includes("exec");
++    }
++
++    function networkReplacementReady() {
++        if (!networkReplacementExpected()) return true;
++        let ctx = PluginManager.contextFor("serpantinum.connections");
++        return !!(ctx && ctx.main && router.masterWindow && ctx.main.changed === router.masterWindow);
++    }
++
++    function deferNetwork(arg, screen) {
++        if (networkReplacementReady()) return false;
++        router.closeAll();
++        router.pendingNetwork = {arg: arg, screen: screen, deadline: Date.now() + 2500};
++        networkReadyTimer.restart();
++        return true;
++    }
++
 +    function _surface(id) {
          let surface = Registry.getSurface(id);
 +        if (surface && surface.id === "volume") {
@@ -3126,7 +3934,15 @@ index afc03a9..fede842 100644
          if (!surface) return;
  
          let effectiveArg = _effectiveArg(id, surface.id, arg);
-@@ -162,7 +172,7 @@ QtObject {
+         let scr = screen !== undefined ? screen : null;
+ 
++        if (surface.id === "network" && deferNetwork(effectiveArg, scr)) return;
++        if (surface.id !== "network") { pendingNetwork = null; networkReadyTimer.stop(); }
++
+         if (surface.id === "hidden") {
+             closeAll();
+             return;
+@@ -162,7 +221,7 @@ QtObject {
              closeAll();
              return;
          }
@@ -3135,7 +3951,7 @@ index afc03a9..fede842 100644
          if (!surface) return;
          if (surface.id === "guide") settingsWindowOpen = false;
          if (surface.host === "standalone") {
-@@ -175,7 +185,7 @@ QtObject {
+@@ -175,12 +234,15 @@ QtObject {
      }
  
      function toggle(id, arg, screen) {
@@ -3144,6 +3960,14 @@ index afc03a9..fede842 100644
          if (!surface) return;
  
          let effectiveArg = _effectiveArg(id, surface.id, arg);
+         let scr = screen !== undefined ? screen : null;
+ 
++        if (surface.id === "network" && deferNetwork(effectiveArg, scr)) return;
++        if (surface.id !== "network") { pendingNetwork = null; networkReadyTimer.stop(); }
++
+         if (surface.id === "hidden") {
+             closeAll();
+             return;
 diff --git a/official/src/quickshell/syspanel/SystemPanel.qml b/build/src/quickshell/syspanel/SystemPanel.qml
 index 12f08ce..c2ac40a 100644
 --- a/official/src/quickshell/syspanel/SystemPanel.qml

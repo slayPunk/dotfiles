@@ -13,3 +13,4 @@ git
 patch
 clang
 lld
+pyside6

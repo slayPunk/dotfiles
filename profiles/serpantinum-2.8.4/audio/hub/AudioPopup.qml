@@ -11,6 +11,45 @@ Popup {
     readonly property var peq: snap.peq || ({})
     readonly property var outputs: snap.outputs || []
     readonly property var streams: snap.streams || []
+    property var expandedGroups: ({})
+    readonly property var streamGroups: {
+        const groups = new Map();
+        for (const stream of streams) {
+            const key = stream.group || stream.app;
+            if (!groups.has(key)) groups.set(key, {key: key, app: stream.app, streams: []});
+            groups.get(key).streams.push(stream);
+        }
+        return Array.from(groups.values());
+    }
+    function toggleGroup(key) {
+        const next = Object.assign({}, expandedGroups);
+        if (next[key]) delete next[key];
+        else next[key] = true;
+        expandedGroups = next;
+    }
+    function outputLabel(s) {
+        if (s.name === "serpantinum_sink") return plugin.t("nativeEqOutput", "Serpantinum · built-in EQ");
+        if (s.name === "ram_audio_peq" || s.name === "serpantinum_audio_hub_peq") return plugin.t("peqOutput", "Audio Hub · parametric EQ");
+        return s.label;
+    }
+    function streamLabel(s) {
+        const group = streamGroups.find(g => g.key === (s.group || s.app));
+        const raw = s.detail || "";
+        const numbered = /^audio stream #([0-9]+)$/i.exec(raw);
+        let detail = numbered ? plugin.t("audioStream", "Audio stream") + " #" + numbered[1]
+            : raw.toLowerCase() === "playback" ? plugin.t("playbackStream", "Playback")
+            : raw || plugin.t("audioStream", "Audio stream");
+        if (group && group.streams.filter(x => (x.detail || "") === raw).length > 1)
+            detail += " · " + (group.streams.filter(x => (x.detail || "") === raw).findIndex(x => x.serial === s.serial) + 1);
+        return detail;
+    }
+    function eqLabel(s) {
+        const group = streamGroups.find(g => g.key === (s.group || s.app));
+        return group && group.streams.length > 1 ? s.app + " · " + streamLabel(s) : s.app;
+    }
+    function groupAction(operation, members, value) {
+        action(["group", operation, JSON.stringify(members.map(s => [s.id, s.serial])), value]);
+    }
     readonly property string page: main ? main.selectedPage : "playback"
     readonly property bool busy: main ? main.busy : true
     readonly property var profiles: [
@@ -847,7 +886,7 @@ Popup {
                             }
                         }
                         Section {
-                            text: plugin.t("mixer", "Applications") + " · " + streams.length
+                            text: plugin.t("mixer", "Applications") + " · " + root.streamGroups.length
                         }
                         Caption {
                             Layout.fillWidth: true
@@ -878,57 +917,149 @@ Popup {
                             }
                         }
                         Repeater {
-                            model: root.streams
+                            model: root.streamGroups
                             PluginCard {
                                 id: appCard
                                 required property var modelData
+                                readonly property var members: modelData.streams
+                                readonly property bool multiple: members.length > 1
+                                readonly property bool expanded: !!root.expandedGroups[modelData.key]
+                                readonly property bool canChange: members.every(s => !!s.serial) && !root.busy
+                                readonly property int lowVolume: Math.min(...members.map(s => s.volume))
+                                readonly property int highVolume: Math.max(...members.map(s => s.volume))
+                                readonly property bool muted: members.every(s => s.muted)
+                                readonly property bool mixedMute: !muted && members.some(s => s.muted)
+                                readonly property bool sharedSink: members.every(s => s.sink === members[0].sink)
+                                readonly property int sinkIndex: sharedSink ? root.outputs.findIndex(s => s.id === members[0].sink) : -1
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: appFields.implicitHeight + plugin.s(22)
                                 ColumnLayout {
                                     id: appFields
                                     anchors.fill: parent
                                     anchors.margins: plugin.s(11)
-                                    spacing: plugin.s(7)
+                                    spacing: plugin.s(8)
                                     RowLayout {
                                         Layout.fillWidth: true
                                         PluginIcon {
-                                            text: "󰝚"
-                                            font.pixelSize: plugin.s(17)
+                                            text: appCard.members[0].event ? "󰂚" : appCard.modelData.key === "steam:webhelper" ? "󰓓" : appCard.modelData.app.toLowerCase() === "spotify" ? "󰓇" : String(appCard.members[0].binary || "").startsWith("wine") ? "󰊖" : "󰝚"
+                                            font.pixelSize: plugin.s(19)
                                             color: plugin.theme.mauve
                                         }
-                                        Label {
+                                        ColumnLayout {
                                             Layout.fillWidth: true
-                                            text: appCard.modelData.app
-                                            font.bold: true
-                                            elide: Text.ElideRight
+                                            spacing: plugin.s(3)
+                                            Label {
+                                                Layout.fillWidth: true
+                                                text: appCard.modelData.app
+                                                font.bold: true
+                                                elide: Text.ElideRight
+                                            }
+                                            Caption {
+                                                Layout.fillWidth: true
+                                                text: (appCard.members[0].event ? plugin.t("systemEvent", "System event") + " · " : appCard.modelData.key === "steam:webhelper" ? plugin.t("steamInterface", "Steam interface") + " · " : "") + (appCard.multiple ? plugin.t("streamsCount", "Streams: ") + appCard.members.length : root.streamLabel(appCard.members[0])) + (appCard.mixedMute ? " · " + plugin.t("mixedMuted", "Partly muted") : "")
+                                                elide: Text.ElideRight
+                                            }
                                         }
                                         Label {
-                                            text: appCard.modelData.volume + "%"
+                                            text: appCard.lowVolume === appCard.highVolume ? appCard.highVolume + "%" : appCard.lowVolume + "–" + appCard.highVolume + "%"
                                             font.bold: true
-                                            color: appCard.modelData.volume > 100 ? root.warningText : root.accentText
+                                            color: appCard.highVolume > 100 ? root.warningText : root.accentText
                                         }
                                         Action {
-                                            icon: appCard.modelData.muted ? "󰖁" : "󰕾"
-                                            Accessible.name: appCard.modelData.app + ": " + (appCard.modelData.muted ? plugin.t("unmuteApp", "Unmute") : plugin.t("muteApp", "Mute"))
-                                            enabled: !root.busy
-                                            onClicked: root.action(["mute", appCard.modelData.id, appCard.modelData.serial])
+                                            icon: appCard.muted ? "󰖁" : "󰕾"
+                                            Accessible.name: appCard.modelData.app + ": " + (appCard.muted ? plugin.t("unmuteApp", "Unmute") : plugin.t("muteApp", "Mute"))
+                                            enabled: appCard.canChange
+                                            onClicked: root.groupAction("mute", appCard.members, appCard.muted ? "0" : "1")
+                                        }
+                                        Action {
+                                            visible: appCard.multiple
+                                            text: appCard.expanded ? plugin.t("hideStreams", "Hide") : plugin.t("showStreams", "Details")
+                                            icon: appCard.expanded ? "󰅃" : "󰅀"
+                                            onClicked: root.toggleGroup(appCard.modelData.key)
                                         }
                                     }
                                     VolumeControl {
                                         Layout.fillWidth: true
-                                        liveValue: appCard.modelData.volume
-                                        enabled: !root.busy
-                                        onCommitVolume: function (amount) {
-                                            root.action(["volume", appCard.modelData.id, appCard.modelData.serial, amount]);
+                                        liveValue: appCard.highVolume
+                                        enabled: appCard.canChange
+                                        Accessible.name: appCard.modelData.app + ": " + plugin.t("allStreamsVolume", "Set all stream volumes")
+                                        onCommitVolume: amount => root.groupAction("volume", appCard.members, amount)
+                                    }
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Caption { text: plugin.t("mixerOutput", "Output") }
+                                        Picker {
+                                            Layout.fillWidth: true
+                                            enabled: appCard.canChange
+                                            options: root.outputs.map(s => root.outputLabel(s))
+                                            currentIndex: appCard.sinkIndex
+                                            placeholderText: plugin.t("mixedOutputs", "Different outputs")
+                                            onSelected: function(index, v) {
+                                                if (index >= 0 && index < root.outputs.length)
+                                                    root.groupAction("route", appCard.members, root.outputs[index].name);
+                                            }
                                         }
                                     }
-                                    Picker {
+                                    Caption {
                                         Layout.fillWidth: true
-                                        options: root.outputs.map(s => s.label)
-                                        currentIndex: root.outputs.findIndex(s => s.id === appCard.modelData.sink)
-                                        onSelected: function (index, v) {
-                                            if (index >= 0 && index < root.outputs.length)
-                                                root.action(["route", appCard.modelData.id, appCard.modelData.serial, root.outputs[index].name]);
+                                        visible: appCard.multiple && appCard.lowVolume !== appCard.highVolume
+                                        text: plugin.t("mixedVolumeHint", "The slider sets one volume for all streams.")
+                                        wrapMode: Text.Wrap
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        visible: appCard.expanded && appCard.multiple
+                                        spacing: plugin.s(6)
+                                        Repeater {
+                                            model: appCard.expanded ? appCard.members : []
+                                            PluginCard {
+                                                id: channel
+                                                required property var modelData
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: channelFields.implicitHeight + plugin.s(16)
+                                                baseColor: plugin.theme.base
+                                                ColumnLayout {
+                                                    id: channelFields
+                                                    anchors.fill: parent
+                                                    anchors.margins: plugin.s(8)
+                                                    spacing: plugin.s(5)
+                                                    RowLayout {
+                                                        Layout.fillWidth: true
+                                                        Caption {
+                                                            Layout.fillWidth: true
+                                                            text: root.streamLabel(channel.modelData)
+                                                            elide: Text.ElideRight
+                                                        }
+                                                        Label { text: channel.modelData.volume + "%" }
+                                                        Action {
+                                                            icon: channel.modelData.muted ? "󰖁" : "󰕾"
+                                                            enabled: !!channel.modelData.serial && !root.busy
+                                                            Accessible.name: root.streamLabel(channel.modelData)
+                                                            onClicked: root.action(["mute", channel.modelData.id, channel.modelData.serial])
+                                                        }
+                                                    }
+                                                    VolumeControl {
+                                                        Layout.fillWidth: true
+                                                        liveValue: channel.modelData.volume
+                                                        enabled: !!channel.modelData.serial && !root.busy
+                                                        onCommitVolume: amount => root.action(["volume", channel.modelData.id, channel.modelData.serial, amount])
+                                                    }
+                                                    RowLayout {
+                                                        Layout.fillWidth: true
+                                                        Caption { text: plugin.t("mixerOutput", "Output") }
+                                                        Picker {
+                                                            Layout.fillWidth: true
+                                                            enabled: !!channel.modelData.serial && !root.busy
+                                                            options: root.outputs.map(s => root.outputLabel(s))
+                                                            currentIndex: root.outputs.findIndex(s => s.id === channel.modelData.sink)
+                                                            onSelected: function(index, v) {
+                                                                if (index >= 0 && index < root.outputs.length)
+                                                                    root.action(["route", channel.modelData.id, channel.modelData.serial, root.outputs[index].name]);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -966,7 +1097,7 @@ Popup {
                             spacing: plugin.s(5)
                             Picker {
                                 Layout.fillWidth: true
-                                options: root.eqStreams.map(item => item.app)
+                                options: root.eqStreams.map(item => root.eqLabel(item))
                                 currentIndex: root.eqStream ? root.eqStreams.findIndex(item => item.serial === root.eqStream.serial) : -1
                                 enabled: root.eqStreams.length > 0 && !root.busy
                                 onSelected: function(index, v) {
@@ -975,7 +1106,7 @@ Popup {
                                 }
                             }
                             Action {
-                                property bool routed: root.eqStream && root.eqOutput && root.eqStream.sink === root.eqOutput.id
+                                property bool routed: !!(root.eqStream && root.eqOutput && root.eqStream.sink === root.eqOutput.id)
                                 text: routed ? plugin.t("peqDirect", "Direct") : plugin.t("peqConnect", "Connect EQ")
                                 enabled: !root.busy && !!root.eqStream && peq.available !== false
                                 onClicked: {
